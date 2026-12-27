@@ -128,7 +128,7 @@ docs/struttura-del-progetto.md
                               mappa di dove vive ogni cosa e perche': le due basi di codice e il
                               presidio che le lega, le tre decisioni di architettura, come si prova
 docs/messa-in-rete.md        procedura passo per passo per portare l'applicazione in rete, con la
-                              decisione aperta sul metodo di pagamento e il registro dei passi
+                              decisione sul metodo di pagamento e il registro dei passi
 docs/wrangler.md             lo strumento a riga di comando di Cloudflare spiegato da zero: che cosa
                               succede durante l'accesso, dove vive il token, i diciotto permessi,
                               locale contro remoto, ogni comando e la sua diagnostica

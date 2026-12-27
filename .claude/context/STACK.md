@@ -7,7 +7,7 @@ covers-paths:
   - tools/**
   - app/src/**
   - app/wrangler.toml
-last-verified-commit: 6c53aaa
+last-verified-commit: 2449d8c
 ---
 
 # Stack e architettura

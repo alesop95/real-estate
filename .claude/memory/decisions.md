@@ -414,7 +414,7 @@ Contesto. Il proprietario ha chiesto di motivare la scelta rispetto alle alterna
 
 Decisione. Si resta su Cloudflare: accesso davanti all'applicazione, database e rilascio stanno sulla stessa piattaforma e nella fascia gratuita, le quote sono giornaliere e separate invece di un credito mensile unico che ferma tutto, e i termini ammettono l'uso commerciale, che il piano Hobby di Vercel esclude.
 
-Conseguenze. Resta aperta una questione emersa oggi: la guida ufficiale chiede un metodo di pagamento per attivare Zero Trust anche sul piano gratuito, mentre il progetto si era dato la regola di non collegarne nessuno. Decide il proprietario prima del passo 3 della messa in rete; l'alternativa senza carta è verificare nel Worker un'identità di Google, che richiede altro sviluppo.
+Conseguenze. Resta aperta una questione emersa oggi: la guida ufficiale chiede un metodo di pagamento per attivare Zero Trust anche sul piano gratuito, mentre il progetto si era dato la regola di non collegarne nessuno. Decide il proprietario prima del passo 3 della messa in rete; l'alternativa senza carta è verificare nel Worker un'identità di Google, che richiede altro sviluppo. La questione è chiusa da ADR-036.
 
 ## ADR-034, dove motore e foglio divergono si corregge chi sbaglia, e il divario si fissa in una prova
 
@@ -437,3 +437,15 @@ Decisione. Il salvataggio di un immobile porta la data della copia da cui è par
 Alternative scartate. Il blocco dell'immobile a chi lo apre per primo, perché chi chiude la scheda senza liberarlo lo lascia chiuso agli altri. L'ultimo salvataggio che vince, con un avviso, perché l'avviso arriva a lavoro già perso. L'elenco a pagine al posto del tetto, che resta il rimedio il giorno in cui un cliente ci arriva.
 
 Conseguenze. Il tetto è una scelta dell'agente ricavata da una misura in Node, non un limite della piattaforma, e conta le righe e non il loro peso: con ipotesi molto lunghe l'elenco può superare i dieci millisecondi anche sotto il tetto, quindi il tempo va misurato in esercizio. Chi scrive un altro programma che parla con il server deve mandare la versione. Resta da decidere che cosa offrire a chi stava modificando un immobile che un collega ha eliminato. Il racconto con il codice è la voce 24 dello studio didattico.
+
+## ADR-036, l'accesso è quello di Cloudflare, e il metodo di pagamento si collega solo per quello
+
+Data: 2026-12-27. Stato: accettata, scelta dal proprietario fra le due strade presentate dall'agente. Chiude la questione lasciata aperta da ADR-033 e corregge un presupposto di ADR-024.
+
+Contesto. Per attivare Zero Trust, cioè il controllo all'ingresso, la guida di Cloudflare chiede un metodo di pagamento anche sul piano gratuito. Il progetto si era dato la regola di non collegarne nessuno, perché così una spesa era impossibile.
+
+Decisione. Si accetta la richiesta, al passo 6 della messa in rete e per il solo piano Free di Zero Trust. Prima di confermare si controlla che il totale sia zero e si legge il testo del consenso.
+
+Alternative scartate. Un accesso senza carta verificato nel Worker: la sicurezza degli ingressi diventerebbe codice del progetto, da scrivere, provare e mantenere.
+
+Conseguenze. Una spesa non è più impossibile, richiede un gesto. Le difese che restano sono non passare a un piano a pagamento, restare entro le cinquanta persone, non attivare altri prodotti dal pannello, e `app/test/limiti.test.ts`, che legge la configurazione e non il pannello.

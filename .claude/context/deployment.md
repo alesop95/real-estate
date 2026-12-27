@@ -9,7 +9,7 @@ covers-paths:
   - app/package.json
   - app/wrangler.toml
   - .github/workflows/**
-last-verified-commit: 6c53aaa
+last-verified-commit: 2449d8c
 ---
 
 # Ambiente ed esecuzione
@@ -102,7 +102,7 @@ Una misura va presa in esercizio e non prima: il tempo di calcolo dell'elenco de
 
 I passi da 3 a 9 spettano al proprietario, perché agiscono sul suo account: creare il database e applicarvi lo schema, la prima distribuzione che deve rispondere di no a tutti, Zero Trust con l'elenco di chi entra, il primo superamministratore, i token. Un agente può preparare i file, cioè riportare l'identificativo del database e i due valori di Access in `app/wrangler.toml`, costruire e provare.
 
-Prima del passo 3 c'è una decisione aperta. La guida ufficiale di Cloudflare chiede i dati di pagamento per creare l'organizzazione Zero Trust anche sul piano gratuito, senza addebito, e questo contraddice la regola del progetto di non collegare mai un metodo di pagamento. Le strade sono due, accettarlo oppure verificare nel Worker un'identità che non passi da Access, che non è sviluppata; stanno in [`docs/messa-in-rete.md`](../../docs/messa-in-rete.md#la-decisione-da-prendere-prima-del-passo-3) e la scelta è del proprietario.
+Prima del passo 3 c'era una decisione da prendere, e il 27 dicembre 2026 il proprietario ha scelto di accettare il metodo di pagamento, con ADR-036. La guida ufficiale di Cloudflare chiede i dati di pagamento per creare l'organizzazione Zero Trust anche sul piano gratuito, senza addebito, e questo contraddice la regola del progetto di non collegare mai un metodo di pagamento. Le strade erano due, accettarlo oppure verificare nel Worker un'identità che non passi da Access, che non è sviluppata; stanno in [`docs/messa-in-rete.md`](../../docs/messa-in-rete.md#la-decisione-da-prendere-prima-del-passo-3).
 
 La catena è in tre pezzi. Vite costruisce l'interfaccia da `app/src/` verso `app/statico/`, che non è versionata; wrangler costruisce il Worker da `app/src/server/indice.ts` e lo distribuisce insieme a quelle risorse statiche, in un rilascio solo; le migrazioni in `app/migrazioni/` si applicano prima del codice, perché uno schema vecchio sotto codice nuovo rompe alla prima richiesta mentre uno schema nuovo sotto codice vecchio di norma non rompe niente.
 

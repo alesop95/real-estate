@@ -6,7 +6,7 @@
 
 Lo scopo di questa procedura è avere l'applicazione raggiungibile dal proprio browser per il tempo che serve a provarla e a mostrarla, senza spendere e potendo disfare tutto. Non è ancora la messa in vendita, e la differenza sta in quattro risposte.
 
-Che cosa è gratuito. Il Worker, cioè il programma, ha centomila richieste al giorno e dieci millisecondi di calcolo per richiesta; le pagine statiche non consumano quella quota. Il database D1 ha cinque milioni di righe lette e centomila scritte al giorno, cinquecento megabyte per database e il ritorno a un istante qualunque degli ultimi sette giorni. Access, che è il controllo all'ingresso, è gratuito fino a cinquanta persone e protegge anche un indirizzo `workers.dev`, quindi non serve comprare un dominio. I numeri sono stati letti il 25 dicembre 2026 e il confronto con le altre piattaforme sta in [`architettura-web.md`](architettura-web.md#perché-cloudflare-e-non-netlify-vercel-o-gli-altri).
+Che cosa è gratuito. Il Worker, cioè il programma, ha centomila richieste al giorno e dieci millisecondi di calcolo per richiesta; le pagine statiche non consumano quella quota. Il database D1 ha cinque milioni di righe lette e centomila scritte al giorno, cinquecento megabyte per database e il ritorno a un istante qualunque degli ultimi sette giorni. Access, che è il controllo all'ingresso, è gratuito fino a cinquanta persone, soglia che viene da fonti di terzi concordanti e va confermata nel pannello, e protegge anche un indirizzo `workers.dev`, quindi non serve comprare un dominio. I numeri sono stati letti il 25 dicembre 2026 e il confronto con le altre piattaforme sta in [`architettura-web.md`](architettura-web.md#perché-cloudflare-e-non-netlify-vercel-o-gli-altri).
 
 Che cosa succede quando una quota finisce. Si ferma ciò che la consuma, e non arriva una fattura. Finite le richieste del giorno, la pagina si apre ma ogni chiamata ai dati riceve l'errore 1027 di Cloudflare; finite le letture o le scritture di D1, falliscono le interrogazioni. Entrambe ripartono a mezzanotte UTC, cioè all'una di notte in Italia d'inverno e alle due d'estate. La cinquantunesima persona che prova a entrare viene respinta. I dati già scritti restano dove sono.
 
@@ -16,15 +16,17 @@ Come si torna indietro. Si cancellano il Worker, il database e l'applicazione di
 
 ## La decisione da prendere prima del passo 3
 
+Presa il 27 dicembre 2026: il proprietario accetta di collegare un metodo di pagamento, cioè la prima delle due strade qui sotto, registrata in ADR-036. Il ragionamento resta scritto perché dice quali difese restano da allora in poi.
+
 C'è un punto in cui la gratuità di questa procedura non è quella che il progetto si era data, e va saputo prima di creare qualunque cosa. La regola scritta finora era di non collegare mai un metodo di pagamento. La [guida di Cloudflare](https://developers.cloudflare.com/cloudflare-one/setup/), letta il 25 dicembre 2026, dice però che la creazione dell'organizzazione Zero Trust, che è il passo 6, si completa inserendo i dati di pagamento anche quando si sceglie il piano gratuito, e che in quel caso non si addebita niente. Nel forum di Cloudflare alcuni utenti riferiscono che alla conferma compare anche un consenso ad addebitare l'uso oltre la quota gratuita: quelle discussioni non si sono potute aprire, se ne conosce solo il riassunto di un motore di ricerca, quindi il testo va letto a video quando compare.
 
-Il fatto contraddice la regola, e la scelta spetta al proprietario: è una decisione aperta, da prendere prima del passo 3, e questa guida non la prende al suo posto. Le strade sono due.
+Il fatto contraddice la regola, e la scelta spettava al proprietario. Le strade erano due.
 
 La prima è accettare la richiesta. In questo caso la garanzia cambia natura. Il piano gratuito di Workers e di D1 continua a rispondere con un errore quando la quota finisce, ma una spesa smette di essere impossibile e diventa la conseguenza di un piano o di un servizio attivato. Le difese che restano sono non passare mai a un piano a pagamento, tenere gli ingressi entro le cinquanta persone, e non attivare altri prodotti dal pannello: R2, per esempio, ha una quota gratuita ma quello che la supera si paga. Il controllo automatico in `app/test/limiti.test.ts` rifiuta una configurazione che dichiari R2, Workers KV, Workers AI o gli altri prodotti del suo elenco, ma legge il file e non il pannello: ciò che si attiva cliccando non lo vede.
 
 La seconda è un accesso senza carta, verificato nel Worker. L'applicazione controllerebbe da sé un'identità rilasciata da un altro fornitore, per esempio Google, invece del token di Access. Non è sviluppato. Una parte del codice si riusa, cioè la verifica della firma in `app/src/server/jwt.ts`, che non sa niente di Access; restano da scrivere la pagina di ingresso, la sessione e l'elenco di chi può entrare, cioè la parte che si era scelto di non scrivere perché un errore lì non si vede. Vanno inoltre verificate sulla documentazione del fornitore le condizioni per usarlo, che qui non sono state lette. In cambio la regola di non collegare un metodo di pagamento resterebbe intera.
 
-Finché la decisione non è presa, i passi da 3 a 5 funzionerebbero ma si fermerebbero a un'applicazione che dice di no a tutti, proprietario compreso: senza Access non c'è modo di entrare, ed è voluto. Conviene quindi non cominciare, e usare l'applicazione in locale.
+I passi da 3 a 5 si fermano a un'applicazione che dice di no a tutti, proprietario compreso: senza Access, che arriva al passo 6, non c'è modo di entrare, ed è voluto.
 
 ## Come funziona questa procedura
 
@@ -66,6 +68,8 @@ Come si verifica. Il comando `whoami` mostra l'indirizzo di posta dell'account e
 
 Dopo l'aggiornamento di wrangler alla versione 4 questo passo va ricontrollato, perché la versione nuova chiede tre permessi che l'accesso di settembre non aveva. Se `whoami` avvisa che ne mancano alcuni, si può ripetere `npx wrangler login`; quei tre riguardano prodotti che qui non si usano, quindi l'avviso non blocca i passi che seguono.
 
+Se si cambia computer il passo si ripete, perché il token resta sulla macchina dove è stato rilasciato: nel registro è la riga 2 bis. Sulla macchina che non si usa più si lancia `npx wrangler logout`.
+
 ## Passo 3. Creare il database
 
 Perché esiste. D1 è il database dell'applicazione. La creazione restituisce un identificativo che deve finire in `app/wrangler.toml`, dove oggi c'è un segnaposto: finché quel segnaposto è lì i comandi remoti falliscono, ed è voluto, perché un comando che fallisce è meglio di un comando che scrive nel database sbagliato.
@@ -79,7 +83,7 @@ npx wrangler whoami
 npx wrangler d1 create valutazione-immobili --location weur
 ```
 
-Il comando stampa un blocco di configurazione e non modifica nessun file, perché wrangler sa scrivere da sé soltanto nelle configurazioni in formato JSON. Da quel blocco si copia una cosa sola, il valore di `database_id`, al posto di `da-compilare-alla-creazione` in `app/wrangler.toml`. Il blocco intero non va incollato: propone come nome del legame `valutazione_immobili`, mentre il codice cerca `DB`. L'identificativo non è un segreto e può stare nel repository.
+Il comando stampa un blocco di configurazione e non modifica nessun file, perché wrangler sa scrivere da sé soltanto nelle configurazioni in formato JSON. Da quel blocco si copia una cosa sola, il valore di `database_id`, al posto di `da-compilare-alla-creazione` in `app/wrangler.toml`. Il blocco intero non va incollato: propone come nome del legame `valutazione_immobili`, mentre il codice cerca `DB`. L'identificativo non è un segreto e può stare nel repository: si committa sul ramo di lavoro quando il passo 4 è chiuso, e lo stesso si fa con i due valori del passo 7.
 
 Che cosa si deve vedere. La versione 4.35.0, il proprio indirizzo in `whoami`, il messaggio «Successfully created DB», e poi il database in questo elenco, una volta sola e con lo stesso identificativo scritto nel file.
 
@@ -237,7 +241,7 @@ Che cosa fare. Tre cose, tutte del proprietario e in quest'ordine, perché la te
 
 La seconda è conservarlo su GitHub, in Settings, Secrets and variables, Actions, con il nome esatto `CLOUDFLARE_API_TOKEN`. Non va in un file né in una conversazione, e se si sospetta che sia uscito si revoca invece di cambiargli i permessi.
 
-La terza è portare il flusso su `main`: il 25 dicembre 2026 sta solo sui branch di lavoro, e GitHub mostra il pulsante di avvio manuale soltanto per i flussi presenti nel branch predefinito. La fusione arriva con `wrangler.toml` già compilato, cioè con i valori dei passi 3 e 7.
+La terza è portare il flusso su `main`: il 25 dicembre 2026 sta solo sui branch di lavoro, e GitHub mostra il pulsante di avvio manuale soltanto per i flussi presenti nel branch predefinito. La fusione arriva con `wrangler.toml` già compilato, cioè con i valori dei passi 3 e 7. Finché questo passo non si fa, la richiesta di unione resta aperta: senza il token la distribuzione si ferma, e senza i valori del passo 7 metterebbe in rete un'applicazione che rifiuta tutti.
 
 Che cosa si deve vedere. Nella scheda Actions, la corsa partita con la fusione su `main` arriva in fondo a entrambi i lavori, e così un avvio manuale; l'indirizzo continua a chiedere l'accesso e a mostrare i dati di prima.
 
@@ -290,7 +294,8 @@ Una riga per passo, con la data e l'esito. Si aggiorna appena un passo si chiude
 |---|---|---|---|
 | 1. Account senza metodo di pagamento | fatto | 2026-09-14 | Account nuovo, creato con una registrazione ordinaria. Nessun metodo di pagamento collegato, e nessuno da scollegare. Resta così fino al passo 6, dove Zero Trust lo chiede. |
 | 2. Riga di comando autorizzata | fatto | 2026-09-14 | Accesso OAuth concesso dal browser e token salvato nel profilo utente della macchina di sviluppo. `whoami` conferma l'account della registrazione del passo 1, con i quindici permessi predefiniti di Wrangler. L'identificativo dell'account non è trascritto qui perché il repository è pubblico e perché non serve: con l'accesso interattivo wrangler lo ricava da sé, e la riga che lo dichiarerebbe in `app/wrangler.toml` resta commentata. |
-| Decisione sul metodo di pagamento per Zero Trust | aperta, del proprietario | | |
+| Decisione sul metodo di pagamento per Zero Trust | presa | 2026-12-27 | Si collega un metodo di pagamento, solo al passo 6 e solo per il piano Free di Zero Trust (ADR-036). |
+| 2 bis. Riga di comando autorizzata sulla postazione in uso | da fare | | Il token del passo 2 è rimasto sull'altra macchina, quindi l'accesso si ripete su questa. |
 | 3. Database creato | da fare | | |
 | 4. Schema applicato in locale e in remoto | da fare | | |
 | 5. Prima distribuzione, rifiuto predefinito verificato | da fare | | |

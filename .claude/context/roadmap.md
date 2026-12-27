@@ -5,7 +5,7 @@ generated-date: 2026-09-01
 covers-paths:
   - src/**
   - app/**
-last-verified-commit: 6c53aaa
+last-verified-commit: 2449d8c
 ---
 
 # Direzione
@@ -24,7 +24,7 @@ Unisce la direzione già scritta con ciò che è stato chiesto a dicembre. L'app
 | 2. Server | Schema, rotte autorizzate, livelli di accesso, dati di particella | scritto e provato in locale |
 | 3. Interfaccia | Sei aree: immobile, costo, finanziamento, reddito, decisione, portafoglio | scritta e percorsa in un browser con Worker e database locali |
 | 4. Ponte dei dati | Registro, applicazione e workbook sullo stesso documento JSON | scritto e provato |
-| 5. Messa in rete temporanea e gratuita | Passi 3-9 di [`docs/messa-in-rete.md`](../../docs/messa-in-rete.md) | aspetta il proprietario: account, metodo di pagamento per l'accesso, comandi |
+| 5. Messa in rete temporanea e gratuita | Passi 3-9 di [`docs/messa-in-rete.md`](../../docs/messa-in-rete.md) | in corso dal 27 dicembre 2026, accesso di Cloudflare scelto con ADR-036; i comandi sull'account sono del proprietario |
 | 6. Prova d'uso reale | Il proprietario usa l'applicazione al posto del file per una valutazione vera e annota che cosa manca | dopo la tappa 5 |
 | 7. Pronta per la vendita | Dominio proprio, licenza diversa da MIT, termini di Zornade, ambienti separati, copie di sicurezza verificate, informativa sui dati | da pianificare dopo la tappa 6 |
 

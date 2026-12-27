@@ -2,9 +2,21 @@
 
 > Append-only, in ordine cronologico inverso. Ogni voce riporta data, file toccati, motivo.
 
+## 2026-12-27, scelto l'accesso di Cloudflare con il metodo di pagamento
+
+Il proprietario ha scelto la prima delle due strade, registrata in ADR-036, e i documenti che davano la questione aperta sono stati aggiornati. Su questa postazione wrangler non è autenticato, perché il token del passo 2 è rimasto sull'altra macchina: l'accesso va ripetuto prima del passo 3. A fine giornata non era ancora fatto e su Cloudflare non esiste niente.
+
+Corretta un'indicazione sbagliata: la richiesta di unione si fonde al passo 9 e non dopo il 3, perché la fusione avvia la distribuzione e prima del passo 9 manca il token.
+
+Corretta la ripresa automatica: la riscrittura di `index.md` del 27 dicembre aveva tolto la riga «Commit di riferimento», e senza quella `verifica-ripresa.py` non può dire se lo snapshot è vecchio. La riga è tornata, nella forma del modello.
+
+**Didattica:** nessuna, è una scelta di esercizio già discussa nella voce 13.
+
+File toccati: `docs/messa-in-rete.md`, `docs/architettura-web.md`, `CLAUDE.md`, `.claude/memory/index.md`, `.claude/memory/decisions.md`, `.claude/context/current-work.md`, `.claude/context/deployment.md`, `.claude/context/roadmap.md`. **Template:** nessuna
+
 ## 2026-12-27, la prima corsa su GitHub cade sull'ultima cifra dei vettori
 
-La corsa sulla richiesta di unione ha passato installazione, tipi e prove dell'applicazione, ed è caduta su `genera-motore.py --check`, che dava per scaduto il solo `app/test/vettori.analisi.json`. Il controllo confrontava il testo dei file, e Windows e Linux calcolano le potenze con librerie matematiche diverse. Che la differenza fosse l'ultima cifra è un'inferenza: su questa macchina non c'è un Linux su cui guardare i valori. La conferma verrà dalla corsa successiva. Ora i numeri si confrontano entro la tolleranza dichiarata dai vettori. Provato su una copia: con 51.924 numeri spostati di un'ultima cifra il controllo di prima cade e quello nuovo passa, e con un'aliquota cambiata quello nuovo cade. Le prove Python su Linux non sono ancora mai girate, perché il passo precedente le fermava; ora partono comunque.
+La corsa sulla richiesta di unione ha passato installazione, tipi e prove dell'applicazione, ed è caduta su `genera-motore.py --check`, che dava per scaduto il solo `app/test/vettori.analisi.json`. Il controllo confrontava il testo dei file, e Windows e Linux calcolano le potenze con librerie matematiche diverse. Che la differenza fosse minima era un'inferenza, confermata dalla corsa successiva: entro la tolleranza di un miliardesimo il controllo su Linux passa. Ora i numeri si confrontano entro la tolleranza dichiarata dai vettori. Provato su una copia: con 51.924 numeri spostati di un'ultima cifra il controllo di prima cade e quello nuovo passa, e con un'aliquota cambiata quello nuovo cade. Le prove Python su Linux non erano mai girate, perché il passo precedente le fermava; ora partono comunque, e nella corsa sul commit `2449d8c` sono passate insieme a tutto il resto.
 
 **Didattica:** nessuna, è la correzione di un controllo e non un cambio di disegno. studio-didattico-master.md: verificata, nessun cambio.
 

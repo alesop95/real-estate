@@ -7,8 +7,8 @@ covers-paths:
   - tools/**
   - docs/**
   - app/**
-last-verified-commit: 6c53aaa
-stato: applicazione web autenticata su Cloudflare; motore, server, sei aree e ponte dei dati scritti e provati in locale, niente in rete. Lavoro sul branch web-allineamento-catasto, non ancora committato
+last-verified-commit: 2449d8c
+stato: applicazione web autenticata su Cloudflare; motore, server, sei aree e ponte dei dati scritti e provati in locale, niente in rete. Lavoro sul branch web-allineamento-catasto, pubblicato, con la richiesta di unione verso main aperta
 ---
 
 # Lavoro in corso
@@ -65,13 +65,13 @@ Stato al 27 dicembre 2026. I rilievi della revisione finale sono stati corretti,
 - [x] Rilievi della revisione finale sull'applicazione, corretti e provati il 27 dicembre 2026: tipo del corpo delle scritture, tetto all'elenco e all'importazione, campi che Costo non mostra, pulsante Nuovo fuori dall'area Immobile, ruolo cambiato a se stessi, errori di rete in italiano, prove Python e gruppo di concorrenza nel flusso di distribuzione. Le scelte sono in ADR-035
 - [x] Rilievi della stessa revisione sul modello, corretti e provati il 27 dicembre 2026 in Python, in TypeScript e nel foglio: costi in quota del ricavo nella simulazione e nel tornado, moltiplicatore IMU per categoria, reddito dichiarato e locazione breve al 26 per cento portati nel workbook, imponibile IRPEF del canone concordato al 66,5 per cento, gestione affidata a terzi nei fogli Scenari e Confronto immobili
 - [x] Fase quattro: passaggio dal registro all'applicazione, con le verifiche comunali già lette, e dall'applicazione al workbook, per ADR-032
-- [ ] Decisione sul metodo di pagamento chiesto per attivare Zero Trust, da prendere prima del passo 3 della messa in rete
+- [x] Decisione sul metodo di pagamento chiesto per attivare Zero Trust: accettato dal proprietario il 27 dicembre 2026, ADR-036
 - [ ] Fase cinque: una voce didattica per ogni passo che introduce un pattern, con il codice reale prima e dopo. Al 27 dicembre 2026 lo studio arriva alla voce 24
 - [ ] Licenza rivista, perché MIT permette a chiunque di rivendere lo stesso codice
 
 ### Decisioni che aspettano il proprietario
 
-Bloccano la messa in rete la scelta sul metodo di pagamento chiesto per attivare Zero Trust, prima del passo 3, e la revisione del diff con i commit. Bloccano la vendita la licenza, i termini di Zornade e gli ambienti separati. La chiave di Zornade accende la parte catastale. La pulizia della storia git dai dati reali già pubblicati non blocca niente ma non migliora aspettando.
+Nessuna blocca più la messa in rete. Bloccano la vendita la licenza, i termini di Zornade e gli ambienti separati. La chiave di Zornade accende la parte catastale. La pulizia della storia git dai dati reali già pubblicati non blocca niente ma non migliora aspettando.
 
 Da confermare o correggere le decisioni da ADR-030 ad ADR-035, tutte proposte dall'agente, compreso il tetto di cinquecento immobili per organizzazione.
 
@@ -87,7 +87,7 @@ Aggiornamento fiscale del 2027. Dal 1° gennaio si applica il testo unico approv
 
 ### Punti aperti che non aspettano una decisione
 
-- [ ] Prima corsa su GitHub del flusso nuovo: gruppo di concorrenza e prove Python su Linux, compresa la durata di quelle che scrivono un workbook
+- [x] Prima corsa su GitHub del flusso nuovo: la prima è caduta sull'ultima cifra dei vettori, la seconda, sul commit `2449d8c`, è passata in ogni passo in un minuto e trentadue secondi, prove Python su Linux comprese. Il lavoro di distribuzione non è mai partito, perché parte solo da `main`
 - [ ] Tempo di calcolo della rotta dell'elenco, da misurare in esercizio contro i dieci millisecondi del piano
 - [ ] Forma vera delle risposte di Zornade, compresi i caratteri ammessi nell'identificativo di particella: il server accetta lettere, cifre, punto, trattino e trattino basso
 - [ ] Unione di due versioni nell'area Messa a reddito: scegliendo un regime concordato mentre un collega dichiara il canone concordato vero, resta la copia del canone libero. Letto nel codice, non eseguito
@@ -175,7 +175,7 @@ Stato al 1 settembre 2026, seconda parte della giornata: non c'è una feature ap
 
 ## Riconciliazione
 
-L'ultima è del 27 dicembre 2026: sei schede sono ancorate a `6c53aaa`. Lo studio didattico resta ancorato ad `a0b3420`. Lo stato di ciascuna lo dice `python tools/verifica-schede.py`.
+L'ultima è del 27 dicembre 2026: `design-and-security.md` è ancorata a `6c53aaa`, le altre cinque a `2449d8c`, il commit che ha corretto le verifiche su GitHub. Lo studio didattico resta ancorato ad `a0b3420`. Lo stato di ciascuna lo dice `python tools/verifica-schede.py`.
 
 La precedente è del 1 settembre 2026. Allora le sette schede di questa cartella, cioè [`STACK.md`](STACK.md), [`design-and-security.md`](design-and-security.md), [`deployment.md`](deployment.md), [`dev-testing.md`](dev-testing.md), `current-work.md`, [`roadmap.md`](roadmap.md) e [`studio-didattico-master.md`](studio-didattico-master.md), ebbero `generated-from-commit` e `last-verified-commit` ancorati ad `a0b3420`, al posto dei segnaposto. Prima di ancorarle, `design-and-security.md` e `deployment.md` sono state allineate al lavoro della giornata, perché erano le due schede che non avevo toccato ma che il lavoro aveva reso in parte non più vere: la prima sul criterio con cui si sceglie cosa chiedere al modello locale e sul limite di copertura della doppia implementazione, la seconda sulla terza scadenza ricorrente e sul principio che una funzione di rete non entra nella catena che produce un artefatto.
 
@@ -191,7 +191,7 @@ L'approssimazione che questa scheda segnalava nella tabella sul prezzo del fogli
 
 La simulazione del rischio applicata alla locazione breve usa le volatilità pensate per quella lunga, quindi sottostima l'incertezza di quel caso. Correggerla richiede una misura della volatilità dell'occupazione breve, che il progetto non ha da una fonte.
 
-La decisione sul metodo di pagamento per Zero Trust, con le due strade, è scritta in [`docs/messa-in-rete.md`](../../docs/messa-in-rete.md#la-decisione-da-prendere-prima-del-passo-3) e spetta al proprietario, come le altre raccolte sopra, in «Decisioni che aspettano il proprietario».
+La decisione sul metodo di pagamento per Zero Trust, con le due strade, è scritta in [`docs/messa-in-rete.md`](../../docs/messa-in-rete.md#la-decisione-da-prendere-prima-del-passo-3) ed è presa con ADR-036; le altre sono raccolte sopra, in «Decisioni che aspettano il proprietario».
 
 Il piano del Simulatore mutuo si ferma a quarant'anni di rate, e sotto la modalità che riduce la durata un rialzo forte può non chiudere il piano entro la tabella. Dal 1 settembre il foglio lo dichiara con due righe di esito, ma non lo risolve: risolverlo richiederebbe una tabella più lunga di quanto abbia senso per un mutuo residenziale.
 
@@ -199,8 +199,8 @@ Nel foglio Confronto immobili restano globali l'opzione prezzo-valore e la quali
 
 ## Prossima azione concreta
 
-La messa in rete, che comincia dalla decisione del proprietario sull'accesso. La [richiesta di unione verso `main`](https://github.com/alesop95/real-estate/pull/1) è aperta e si fonde dopo il passo 3, quando esiste l'identificativo del database. Per rifare il giro nel browser servono `npm run migra:locale` una volta, poi `npm run anteprima` per il Worker e il database locali e `npm run sviluppo` per l'interfaccia.
+La messa in rete, dal passo 3, dopo l'accesso di wrangler sulla postazione in uso. La [richiesta di unione verso `main`](https://github.com/alesop95/real-estate/pull/1) è aperta e si fonde al passo 9, quando `wrangler.toml` porta i valori dei passi 3 e 7 e il token è fra i segreti del repository. Per rifare il giro nel browser servono `npm run migra:locale` una volta, poi `npm run anteprima` per il Worker e il database locali e `npm run sviluppo` per l'interfaccia.
 
-Spetta al proprietario la messa in rete temporanea e gratuita: prima la decisione sul metodo di pagamento, poi i passi da 3 a 8 di [`messa-in-rete.md`](../../docs/messa-in-rete.md). Il passo 9 serve solo se l'applicazione resta in piedi. Lo stato di avanzamento è il registro in fondo a quel documento.
+Il login della riga di comando, la carta, il pannello di Access e i segreti sono gesti del proprietario. I comandi sull'account li lancia lui, oppure l'agente quando lui lo chiede per quel comando. Sono i passi da 3 a 8 di [`messa-in-rete.md`](../../docs/messa-in-rete.md). Il passo 9 serve solo se l'applicazione resta in piedi, e fino ad allora la richiesta di unione resta aperta. Lo stato di avanzamento è il registro in fondo a quel documento.
 
 Sull'uso dello strumento di oggi, che resta il banco di prova, manca la rendita catastale sugli immobili a registro. Dal 25 dicembre c'è un comando che può leggerla, `valuta.py visura`, da valutare con le cautele di [`docs/catasto-e-visure.md`](../../docs/catasto-e-visure.md); la via ordinaria resta chiederla all'agenzia. L'aliquota IMU del Comune si legge dal collegamento che `valuta.py comune` costruisce e si annota con la data.

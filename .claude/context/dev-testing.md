@@ -8,7 +8,7 @@ covers-paths:
   - app/test/**
   - app/vitest.config.ts
   - app/vitest.workers.config.ts
-last-verified-commit: 6c53aaa
+last-verified-commit: 2449d8c
 ---
 
 # Verifica
@@ -29,7 +29,7 @@ Il terzo livello sono i test automatici in Python, in sei file sotto `tests/`. `
 
 Dal 25 dicembre 2026 ci sono altri tre file. `tests/test_simulatore.py` copre simulatore del mutuo, surroga, regimi, proiezione, prezzo massimo e scenari, e tiene i valori letti da Excel sulle stesse ipotesi. `tests/test_catasto.py` copre i clienti di Zornade e di `visura-api` con risposte costruite dalla documentazione, quindi prova che il codice legge quella forma e non che i servizi rispondano così; contiene anche il controllo che il codice dell'applicazione non nomini l'indirizzo di `visura-api`. `tests/test_ponte.py` copre il passaggio fra registro, applicazione e workbook, compreso ciò che dal registro non deve uscire.
 
-Il conto si rifà con `python -m pytest tests --collect-only -q`. Il 27 dicembre 2026, fra le 12:00 e le 12:04, sull'albero non committato, erano 349 prove tutte passate, eseguite in tre gruppi: 54 in `test_calcoli.py`, 173 in `test_catasto.py`, 25 in `test_ponte.py`, 31 in `test_rischio.py`, 37 in `test_simulatore.py` e 29 in `test_workbook.py`. Le ultime e quelle del ponte scrivono workbook interi e a macchina carica sembrano ferme: ciascuno dei due file ha richiesto quasi un minuto.
+Il conto si rifà con `python -m pytest tests --collect-only -q`. Il 27 dicembre 2026, fra le 12:00 e le 12:04, sull'albero non committato, erano 349 prove tutte passate, eseguite in tre gruppi: 54 in `test_calcoli.py`, 173 in `test_catasto.py`, 25 in `test_ponte.py`, 31 in `test_rischio.py`, 37 in `test_simulatore.py` e 29 in `test_workbook.py`. La sera, con la prova sulla tolleranza dei vettori in `test_rischio.py`, sono diventate 350. Si usa il Python dell'ambiente del progetto, `.venv/Scripts/python`: con uno senza `openpyxl` tre file non si caricano e il conto si ferma a 123. Le ultime e quelle del ponte scrivono workbook interi e a macchina carica sembrano ferme: ciascuno dei due file ha richiesto quasi un minuto.
 
 Una famiglia di test aggiunta il 1 settembre 2026 merita una nota di metodo, perché presidia una classe di difetto e non un calcolo. Sono i test che verificano come una formula cita altre celle, e sono scritti in termini di etichette e non di numeri di riga, così che continuino a valere dopo un riordino del foglio. Il test sul verdetto del Cruscotto verifica che il nome definito `conf_differenza` punti alla riga la cui etichetta è "Differenza a favore dell'acquisto", che è l'asserzione che avrebbe intercettato il difetto reale trovato quel giorno, cioè una coordinata fissa che era diventata la riga del patrimonio comprando e faceva dire al primo foglio del workbook il contrario di quello che il foglio di dettaglio concludeva. Il test sul conto economico della locazione verifica che il reddito operativo netto sommi esattamente le righe comprese fra il ricavo effettivo e se stesso, su tutte e quattro le colonne dei regimi e non solo sulla prima. Il test sulla tabella dei tre scenari è generico e non enumera le formule: estrae con un'espressione regolare tutti i riferimenti di colonna e verifica che ciascuno cada dentro la tabella e prima della riga che lo cita.
 
