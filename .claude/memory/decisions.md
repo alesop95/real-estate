@@ -373,3 +373,67 @@ Decisione. Nasce una seconda famiglia di livelli, di piattaforma e non di organi
 Motivazione. La scelta di sostanza è il perimetro, non l'esistenza del livello. Su un prodotto venduto, chi lo vende ha bisogno di creare il contenitore di un cliente e non ha bisogno di leggerne le trattative, e concedere il secondo insieme al primo sarebbe comodo oggi e indifendibile il giorno in cui un cliente chiedesse chi può vedere i suoi dati. Vale però enunciare il limite senza addolcirlo: un superamministratore può aggiungersi da solo, quindi la protezione non è impossibilità ma tracciabilità. La forma che renderebbe impossibile la lettura, cioè cifrare i dati con una chiave che il fornitore non possiede, è una scelta diversa e più costosa che questo progetto non ha preso, e dichiararlo serve a che nessuno, fra sei mesi, prometta a un cliente la cosa sbagliata. I due livelli invece di uno hanno una ragione minore ma reale: un livello solo non è una gerarchia, è un valore booleano travestito, e la prima volta che servisse distinguere fra chi guarda e chi cambia andrebbe migrata la tabella.
 
 Conseguenze. La migrazione `0002_gestori.sql` aggiunge la tabella dei livelli di piattaforma, e il passo 8 di [`messa-in-rete.md`](../../docs/messa-in-rete.md) cambia di conseguenza: resta una sola scrittura a mano nella vita del sistema, cioè il primo superamministratore, e tutto il resto si fa dal pannello. La rotta `/api/io` riporta anche il livello, perché l'interfaccia deve sapere se mostrare il pannello prima di poterlo chiedere, e una rotta che rispondesse "non ti è permesso" costringerebbe a trattare un rifiuto come esito ordinario. Il guscio lascia passare chi ha un livello anche senza appartenenze, altrimenti il primo superamministratore sarebbe fermato dalla schermata che dice che non appartiene a nulla e non raggiungerebbe mai il pannello con cui crearsi un'organizzazione. La schermata di amministrazione ha un contratto proprio e non riusa quello delle sei aree, perché allargare quello avrebbe consegnato il cliente dell'interfaccia di programmazione anche a esse, cioè disfatto ADR-028.
+
+Precisazione del 27 dicembre 2026, da una rilettura del codice. Il testo sopra dice che un superamministratore può aggiungersi da solo ai membri di un'organizzazione. Le rotte non lo permettono: l'aggiunta chiede il ruolo di amministratore dentro quell'organizzazione, quindi deve farsi aggiungere. Il superamministratore nomina soltanto il primo amministratore, quando crea l'organizzazione. Il testo sopra dice anche che il supporto legge chi fa parte di un'organizzazione: le rotte di piattaforma danno il numero dei membri e degli amministratori, non i loro indirizzi. Ne segue una domanda aperta per il proprietario: se l'unico amministratore di un cliente se ne va, oggi serve una scrittura SQL a mano; una rotta che permetta al superamministratore di nominarne un altro la eviterebbe, e gli darebbe anche il modo di nominare se stesso.
+
+## ADR-030, i dati di particella arrivano nell'applicazione passando dal Worker
+
+Data: 2026-12-25. Stato: proposta dall'agente nel lavoro autonomo chiesto dal proprietario, da confermare.
+
+Contesto. Zornade offre per particella geometria, rischio, valori di zona e andamento, che il registro non aveva. La chiave è personale e la quota è una sola per tutta l'installazione.
+
+Decisione. Il browser non parla mai con il fornitore. Due rotte sotto l'organizzazione, con ruolo minimo di membro, chiedono i dati per suo conto; la chiave è il segreto facoltativo `ZORNADE_API_KEY`, e senza di essa l'applicazione funziona e lo dice. La scheda scelta si conserva fra le ipotesi dell'immobile, con l'attribuzione obbligatoria della fonte. Lo stesso fornitore si interroga anche da riga di comando, con `valuta.py catasto`.
+
+Conseguenze. La rendita e gli intestatari non ci sono, perché il fornitore non li dà. Nessuna chiamata vera è stata fatta: la forma delle risposte va confermata alla prima chiave. Prima di vendere vanno riletti i termini d'uso del fornitore.
+
+## ADR-031, visura-api resta sulla macchina di chi la usa
+
+Data: 2026-12-25. Stato: proposta dall'agente nel lavoro autonomo chiesto dal proprietario, da confermare.
+
+Contesto. La rendita catastale è il dato che manca a tutti gli immobili del registro, e visura-api la ricava da SISTER entrando con le credenziali personali di chi lo lancia.
+
+Decisione. Si usa solo da riga di comando, con `valuta.py visura`, verso un servizio in ascolto sulla stessa macchina. Non entra nell'applicazione web e non viene ridistribuito, perché ha licenza AGPL-3.0. Nessuna richiesta si ripete da sola e gli intestatari non finiscono in un file tracciato.
+
+Conseguenze. L'automazione può violare le condizioni di SISTER, e quella valutazione spetta a chi possiede le credenziali: il progetto non la dà per risolta. Un'agenzia che volesse le visure nell'applicazione avrebbe bisogno di un fornitore con contratto proprio.
+
+## ADR-032, registro, applicazione e workbook si scambiano un documento solo
+
+Data: 2026-12-25. Stato: proposta dall'agente nel lavoro autonomo chiesto dal proprietario, da confermare.
+
+Contesto. L'applicazione non sostituisce il workbook finché qualcuno vuole un file di Excel, e il registro locale contiene immobili che nessuno deve ridigitare.
+
+Decisione. Un solo formato JSON con nome e versione, letto e scritto dai due lati: `valuta.py app esporta` e `valuta.py app workbook` in Python, l'area Portafoglio nell'applicazione. Dal registro non escono prezzo obiettivo, agenzia, contatto, note e link. L'importazione mostra un'anteprima, riconosce ciò che esiste già e crea solo dopo conferma.
+
+Conseguenze. Il workbook ammette quattro regimi di locazione e l'applicazione sei: il ponte traduce e avverte, invece di lasciare che un valore ignoto cada in una colonna qualunque. La surroga resta nell'applicazione, perché il workbook non la modella.
+
+## ADR-033, Cloudflare confermato dopo il confronto con Netlify e Vercel
+
+Data: 2026-12-25. Stato: proposta dall'agente nel lavoro autonomo chiesto dal proprietario, da confermare. Conferma ADR-024.
+
+Contesto. Il proprietario ha chiesto di motivare la scelta rispetto alle alternative più note. Il confronto è stato rifatto su pagine ufficiali lette il 25 dicembre 2026 e sta in [`docs/architettura-web.md`](../../docs/architettura-web.md).
+
+Decisione. Si resta su Cloudflare: accesso davanti all'applicazione, database e rilascio stanno sulla stessa piattaforma e nella fascia gratuita, le quote sono giornaliere e separate invece di un credito mensile unico che ferma tutto, e i termini ammettono l'uso commerciale, che il piano Hobby di Vercel esclude.
+
+Conseguenze. Resta aperta una questione emersa oggi: la guida ufficiale chiede un metodo di pagamento per attivare Zero Trust anche sul piano gratuito, mentre il progetto si era dato la regola di non collegarne nessuno. Decide il proprietario prima del passo 3 della messa in rete; l'alternativa senza carta è verificare nel Worker un'identità di Google, che richiede altro sviluppo.
+
+## ADR-034, dove motore e foglio divergono si corregge chi sbaglia, e il divario si fissa in una prova
+
+Data: 2026-12-25. Stato: proposta dall'agente nel lavoro autonomo chiesto dal proprietario, da confermare.
+
+Contesto. Portando nel motore simulatore, scenari e regimi, il confronto con Excel ha trovato errori da entrambi i lati.
+
+Decisione. Corretti nel foglio il debito finale e gli interessi quando la rata non li copre, e l'utile nella tabella sul prezzo, che ignorava l'accantonamento di fine ciclo. Corretto nel motore il condominio sulla locazione breve, che resta tutto al proprietario. I valori letti da Excel stanno nelle prove.
+
+Conseguenze. Le valutazioni della locazione breve fatte prima di oggi con il riepilogo o con la scheda erano ottimiste della quota di condominio. Restano differenze volute e scritte nel codice, fra cui la plusvalenza non tassata sull'abitazione principale.
+
+## ADR-035, una scrittura si difende da sé: versione dichiarata, tetto e tipo del corpo
+
+Data: 2026-12-27. Stato: proposta dall'agente nel lavoro autonomo chiesto dal proprietario, da confermare.
+
+Contesto. La revisione finale ha trovato tre modi in cui una scrittura riusciva quando non doveva. Due colleghi sullo stesso immobile si cancellavano il lavoro. L'elenco degli immobili non aveva un massimo, e il piano gratuito concede dieci millisecondi di calcolo a richiesta. Una pagina di un altro sito poteva mandare una scrittura come testo, con la sessione di chi la apriva.
+
+Decisione. Il salvataggio di un immobile porta la data della copia da cui è partito: se la riga ne ha un'altra il server risponde 409 e non scrive, e senza quella data risponde 422. L'interfaccia rilegge, unisce campo per campo e chiede di ricontrollare, senza salvare da sola. Un'organizzazione ha al massimo cinquecento immobili, e lo stesso numero vale per le voci di un'importazione. Ogni scrittura con un corpo non dichiarato `application/json` riceve 415. La versione, il tetto e la presenza di un altro amministratore si controllano nella condizione della scrittura e non in una lettura fatta prima. Fa eccezione l'identificativo di un'organizzazione nuova, che si legge prima per dare un messaggio chiaro: contro due creazioni insieme lo protegge la chiave primaria.
+
+Alternative scartate. Il blocco dell'immobile a chi lo apre per primo, perché chi chiude la scheda senza liberarlo lo lascia chiuso agli altri. L'ultimo salvataggio che vince, con un avviso, perché l'avviso arriva a lavoro già perso. L'elenco a pagine al posto del tetto, che resta il rimedio il giorno in cui un cliente ci arriva.
+
+Conseguenze. Il tetto è una scelta dell'agente ricavata da una misura in Node, non un limite della piattaforma, e conta le righe e non il loro peso: con ipotesi molto lunghe l'elenco può superare i dieci millisecondi anche sotto il tetto, quindi il tempo va misurato in esercizio. Chi scrive un altro programma che parla con il server deve mandare la versione. Resta da decidere che cosa offrire a chi stava modificando un immobile che un collega ha eliminato. Il racconto con il codice è la voce 24 dello studio didattico.

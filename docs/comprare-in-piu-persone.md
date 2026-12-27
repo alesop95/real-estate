@@ -52,7 +52,7 @@ Va deciso anche chi tiene i rapporti con l'inquilino, chi firma il contratto di 
 
 Questa è la parte che il foglio `Comproprietà` calcola, e la ragione per cui la calcola una riga per persona invece che una sola volta per l'immobile.
 
-Il reddito da locazione si dichiara pro quota. L'opzione per la cedolare secca si esercita disgiuntamente da ciascun comproprietario e produce effetti solo per chi l'ha esercitata: in un immobile posseduto in due, uno può stare in cedolare al ventuno per cento e l'altro in IRPEF ordinaria, e la scelta giusta dipende dall'aliquota marginale di ciascuno. Chi ha un reddito basso può trovare conveniente l'ordinaria, chi sta nel terzo scaglione quasi certamente no.
+Il reddito da locazione si dichiara pro quota. L'opzione per la cedolare secca si esercita disgiuntamente da ciascun comproprietario e produce effetti solo per chi l'ha esercitata: in un immobile posseduto in due, uno può stare in cedolare al ventuno per cento e l'altro in IRPEF ordinaria, e la scelta giusta dipende dall'aliquota marginale di ciascuno. Chi ha un reddito così basso da non pagare IRPEF, o detrazioni che altrimenti perderebbe, può trovare conveniente l'ordinaria, chi sta nel terzo scaglione quasi certamente no.
 
 Il massimale della detrazione degli interessi passivi è riferito all'immobile e si ripartisce fra i cointestatari del mutuo: con due intestatari al cinquanta per cento ciascuno detrae il diciannove per cento su duemila euro, non su quattromila. E spetta solo a chi è insieme acquirente e intestatario del mutuo, e solo se l'immobile è abitazione principale.
 

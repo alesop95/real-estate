@@ -80,23 +80,26 @@ Per la strutturazione automatica di un annuncio incollato serve un'istanza di Ol
 $env:OLLAMA_HOST = "http://indirizzo-della-macchina:porta"
 ```
 
-I test si eseguono con pytest, e se pytest non è installato i due file di test si lanciano direttamente, perché ciascuno porta in fondo un blocco che esegue le proprie funzioni e riporta il conto.
+I test si eseguono con pytest, e il comando li prende tutti. Quattro dei sei file, cioè `test_calcoli.py`, `test_rischio.py`, `test_simulatore.py` e `test_workbook.py`, si possono lanciare anche direttamente se pytest non è installato.
 
 ```
 python -m pytest tests
-python tests/test_calcoli.py
-python tests/test_workbook.py
 ```
+
+I servizi catastali sono facoltativi e si configurano con variabili d'ambiente, come spiega [`catasto-e-visure.md`](catasto-e-visure.md). L'applicazione web è un impianto a parte, con Node al posto di Python, e la sua mappa sta in [`struttura-del-progetto.md`](struttura-del-progetto.md).
 
 ## La cartella, che cosa c'è dove
 
 ```
 src/immobiliare/     la libreria: parametri, calcoli, generatore del workbook, registro,
-                     OMI, tassi, indicatori, modello locale, scheda di trattativa
-tools/               i due eseguibili: valuta.py, che e' la riga di comando, e
-                     verifica-excel.ps1, che apre il workbook con Excel
+                     OMI, tassi, indicatori, modello locale, scheda di trattativa,
+                     servizi catastali, passaggio dei dati con l'applicazione
+tools/               gli eseguibili: valuta.py, che e' la riga di comando,
+                     verifica-excel.ps1, che apre il workbook con Excel, e gli
+                     strumenti di controllo elencati in tools/README.md
+app/                 l'applicazione web in TypeScript
 scripts/             build e setup dell'ambiente LaTeX, quattro script
-tests/               i due file di test
+tests/               i sei file di test in Python
 docs/                le schede di dominio e le guide in Markdown, compreso questo file
 docs/matematica/     la trattazione LaTeX e il PDF che ne esce
 data/annunci.csv     il registro degli immobili, non versionato
@@ -109,7 +112,7 @@ _notes/              materiale personale, non versionato, con la mappa in INDICE
 .claude/             memoria di progetto, decisioni, schede di contesto, regole
 ```
 
-Sulla divisione fra `src/` e `tools/` vale una riga, perché è una domanda ricorrente. Sotto `src/immobiliare/` sta la libreria, cioè moduli che si importano e non si eseguono: è il layout `src`, adottato perché impedisce di importare per sbaglio il pacchetto dalla cartella di lavoro invece che da quello installato, che è la causa più comune di test che passano in locale e falliscono altrove. Sotto `tools/` stanno invece i due eseguibili, cioè ciò che si lancia: `valuta.py`, che è l'unica interfaccia del progetto, e `verifica-excel.ps1`, che non è nemmeno Python. Mettere `tools/` dentro `src/` mescolerebbe le due nature, e renderebbe `verifica-excel.ps1` un file PowerShell dentro un pacchetto Python.
+Sulla divisione fra `src/` e `tools/` vale una riga, perché è una domanda ricorrente. Sotto `src/immobiliare/` sta la libreria, cioè moduli che si importano e non si eseguono: è il layout `src`, adottato perché impedisce di importare per sbaglio il pacchetto dalla cartella di lavoro invece che da quello installato, che è la causa più comune di test che passano in locale e falliscono altrove. Sotto `tools/` sta invece ciò che si lancia: `valuta.py`, che è la riga di comando dello strumento, `verifica-excel.ps1`, che non è nemmeno Python, e gli strumenti che controllano o generano file del progetto. Mettere `tools/` dentro `src/` mescolerebbe le due nature, e renderebbe `verifica-excel.ps1` un file PowerShell dentro un pacchetto Python.
 
 Le cartelle `data/` e `output/` non stanno in git per ragioni diverse. `output/` perché si rigenera da un comando e peserebbe sulla storia. `data/annunci.csv` perché porta i link agli immobili in trattativa e la colonna del prezzo obiettivo, che è la propria strategia di acquisto e non ha ragione di stare in una repository pubblica; chi lavora in un repository privato può togliere la riga dal `.gitignore`.
 
@@ -297,6 +300,47 @@ Due comportamenti sono voluti. La scheda calcola col motore Python e non legge i
 
 Il file finisce in `output/immobili/<id>/`, insieme al workbook precompilato dello stesso immobile, così che tutto ciò che riguarda una casa stia in una cartella sola. Quella cartella non è versionata, ed è voluto: la scheda porta il prezzo obiettivo, che è la propria strategia di acquisto.
 
+### app, il passaggio con l'applicazione web
+
+```
+python tools/valuta.py app esporta
+python tools/valuta.py app esporta --id house_6,house_7 --output "output/due-immobili.json"
+python tools/valuta.py app workbook --file "percorso/immobili.json"
+python tools/valuta.py app workbook --file "percorso/immobili.json" --id "parte del titolo" --output "output/prova.xlsx"
+```
+
+`esporta` legge il registro e scrive un file che l'area portafoglio dell'applicazione sa importare. Senza `--id` prende tutti gli annunci, e senza `--output` scrive in `output/immobili-per-app.json`. A video dice quali ipotesi ha dovuto mettere per ogni immobile e che cosa non è uscito: prezzo obiettivo, agenzia, contatto, note e link restano nel registro. Il file contiene comunque indirizzi e prezzi richiesti, quindi non si condivide.
+
+`workbook` fa il percorso inverso: prende il file scaricato dall'applicazione e ne ricava un workbook con gli input già riempiti, in `output/Valutazione-da-app.xlsx` se non si indica altro. `--file` è obbligatorio. `--id` sceglie l'immobile con l'identificativo o con una parte del titolo. Il workbook conosce quattro regimi di locazione e l'applicazione sei: l'aliquota della locazione breve, 21 o 26 per cento, passa nella cella dell'unità destinata alla locazione breve, e il reddito dichiarato in quella degli altri redditi, così l'imposta è la stessa. Resta senza corrispondente l'IRPEF con canone concordato, che diventa IRPEF ordinaria: il comando lo dichiara, e va letto prima dei numeri.
+
+### catasto, particella, rischio e quotazioni
+
+```
+python tools/valuta.py catasto stato
+python tools/valuta.py catasto cerca --comune "NOME DEL COMUNE" --foglio 12 --particella 345
+python tools/valuta.py catasto punto --lat 41.90 --lng 12.50
+python tools/valuta.py catasto scheda --fid IDENTIFICATIVO
+python tools/valuta.py catasto confronta --id house_6 --fid IDENTIFICATIVO
+```
+
+Interroga il servizio in rete Zornade con una chiave personale, letta dalla variabile `ZORNADE_API_KEY`. `stato` dice se la chiave c'è e se il servizio risponde, e si lancia per primo. `cerca` e `punto` trovano la particella, dai dati catastali o da una coordinata, e ne danno l'identificativo da passare a `--fid`. `scheda` mostra rischio, quotazioni e andamento. `confronta` mette la quotazione accanto al prezzo di un annuncio del registro. `--sezione` serve nei Comuni che ne hanno più di una. Come si crea la chiave, quanto costano le chiamate e come si legge un rischio non dichiarato stanno in `catasto-e-visure.md`.
+
+### visura, rendita, categoria e intestatari
+
+```
+python tools/valuta.py visura stato
+python tools/valuta.py visura immobile --provincia "NOME" --comune "NOME" --foglio 12 --particella 345 --attendi
+python tools/valuta.py visura immobile --provincia "NOME" --comune "NOME" --foglio 12 --particella 345 --aggiorna-annuncio house_6
+python tools/valuta.py visura esito --richiesta IDENTIFICATIVO
+python tools/valuta.py visura intestati --provincia "NOME" --comune "NOME" --foglio 12 --particella 345 --subalterno 6
+```
+
+Parla con `visura-api`, un programma di terzi che gira sulla propria macchina ed entra nel portale dell'Agenzia delle Entrate con le proprie credenziali. Prima di usarlo si legge la parte sui rischi di `catasto-e-visure.md`, perché l'accesso automatico può violare le condizioni del servizio e chi ne risponde è il titolare delle credenziali. L'alternativa è sempre chiedere la rendita all'agenzia.
+
+La provincia si scrive per esteso. `--tipo` vale `F` per i fabbricati, che è il predefinito, `T` per i terreni, `entrambi` per due interrogazioni. Senza `--attendi` il comando accoda la richiesta ed esce con un identificativo, che si riprende con `esito`; con `--secondi` si cambia l'attesa massima. `--belfiore` toglie l'ambiguità fra Comuni omonimi. `--aggiorna-annuncio` scrive rendita e categoria nell'annuncio indicato e aspetta l'esito da sé. `--subalterno` è obbligatorio per gli intestati di un fabbricato. Gli intestati sono dati di altre persone: escono a video, e `--salva` li conserva soltanto sotto `_notes/visure`, che non è versionata.
+
+L'indirizzo del programma si cambia con `VISURA_API_URL` e la sua chiave sta in `VISURA_API_KEY`.
+
 ### verifica-excel.ps1, il controllo del workbook
 
 ```
@@ -331,7 +375,7 @@ Il registro è un CSV con punto e virgola come separatore, che è quello che Exc
 | `prezzo_obiettivo` | a mano, è la propria strategia | il prezzo che il foglio di confronto usa in tutti i calcoli, quando è compilato |
 | `quotazione_omi_min`, `quotazione_omi_max` | da `annunci omi` | lo scarto sulla zona |
 | `rendita_catastale` | a mano, va chiesta | il prezzo-valore, che è la leva fiscale più grossa dell'operazione |
-| `categoria` | a mano | il moltiplicatore catastale e l'esclusione dall'agevolazione per le categorie di lusso |
+| `categoria` | a mano | il moltiplicatore dell'IMU e l'esclusione dall'agevolazione per le categorie di lusso |
 | `piano`, `classe_energetica` | a mano o dal modello | niente nel calcolo |
 | `spese_condominio_anno` | dal consuntivo condominiale | i costi operativi nel foglio di confronto |
 | `canone_atteso_mese` | a mano | rendimento lordo, ricavo effettivo, tutto il conto economico |
@@ -448,6 +492,8 @@ Se la modifica riguarda una funzionalità che dipende da un input dell'utente, l
 **`annunci importa` falla con il modello non disponibile.** Si verifica con `llm stato`. Se l'istanza è su un'altra macchina, va esportata la variabile `OLLAMA_HOST`.
 
 **`omi cerca` non trova il Comune.** Il confronto sui nomi è tollerante, quindi la causa più probabile è che la fornitura in cache non copra quella provincia, oppure che si stia cercando in un semestre che non è quello caricato. Si controlla con `omi zone` sullo stesso Comune.
+
+**`catasto` o `visura` non ottengono dati.** Si lancia per primo `stato` dello stesso comando, che distingue la chiave assente dal servizio che non risponde. Gli esiti che si incontrano e che cosa fare di ciascuno stanno in `catasto-e-visure.md`.
 
 **Lo scarto sulla zona OMI è enorme in valore assoluto.** Se la zona non è compilata, le quotazioni sono quelle dell'intero Comune, che è una forbice larghissima, e lo scarto non significa niente. Si assegna la zona con `omi zone` e poi `annunci omi`.
 

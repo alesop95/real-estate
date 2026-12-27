@@ -1,6 +1,6 @@
 # Indice della documentazione
 
-> Che cos'è ciascun file di questa cartella, per chi è scritto, e quando si apre. Si legge per primo quando non si sa dove cercare. I documenti sono quindici e non c'è ragione di leggerli tutti: ognuno risponde a una domanda diversa, e la tabella qui sotto serve a capire quale.
+> Che cos'è ciascun file di questa cartella, per chi è scritto, e quando si apre. Si legge per primo quando non si sa dove cercare. I documenti sono venti, più questo indice, e non c'è ragione di leggerli tutti: ognuno risponde a una domanda diversa, e la tabella qui sotto serve a capire quale.
 
 ## La regola per orientarsi
 
@@ -10,7 +10,7 @@ Chi si chiede **come si fa** una cosa apre il manuale operativo. Chi si chiede *
 
 Tenerli separati è una scelta e non un accumulo: la stessa cosa spiegata in due posti diverge, e il modo di evitarlo è che ogni documento risponda a una domanda sola e rimandi agli altri per il resto.
 
-## I quattro percorsi di lettura
+## I cinque percorsi di lettura
 
 **Non ho mai usato lo strumento e devo cominciare.** [`da-zero.md`](da-zero.md), sette passi dall'ambiente vuoto alla prima valutazione. Poi [`guida-al-workbook.md`](guida-al-workbook.md) per capire il workbook mentre lo si compila.
 
@@ -18,9 +18,11 @@ Tenerli separati è una scelta e non un accumulo: la stessa cosa spiegata in due
 
 **Devo usare il foglio di calcolo, o spiegarlo a chi compra con me.** [`guida-al-workbook.md`](guida-al-workbook.md), l'unico documento scritto per essere letto da fuori: si manda come file e si legge da solo.
 
+**Devo mettere in rete l'applicazione, o capire come è fatta.** [`struttura-del-progetto.md`](struttura-del-progetto.md) per la mappa, [`messa-in-rete.md`](messa-in-rete.md) per la procedura, che si apre con una decisione da prendere, e [`wrangler.md`](wrangler.md) per i comandi.
+
 **Devo intervenire sul codice, o verificare un calcolo.** [`guida-tecnica(catena-calcolo-e-normativa).md`](<guida-tecnica(catena-calcolo-e-normativa).md>) per l'architettura e il riferimento di ogni voce, `matematica/matematica-finanziaria.tex` per le derivazioni, [`metodo-e-metriche.md`](metodo-e-metriche.md) per le scelte metodologiche.
 
-## I diciannove documenti
+## I venti documenti
 
 ### Guide d'uso, per chi usa lo strumento
 
@@ -28,7 +30,7 @@ Tenerli separati è una scelta e non un accumulo: la stessa cosa spiegata in due
 |---|---|---|
 | [`da-zero.md`](da-zero.md) | chi parte senza niente installato | La prima volta, e mai più. Sette passi dall'ambiente vuoto alla prima valutazione completa. |
 | [`manuale-operativo.md`](manuale-operativo.md) | chi usa i comandi | Ogni volta che serve un comando, un'opzione, il significato di un campo del registro o di un errore. È il documento del *come*, e contiene i due diagrammi del percorso. |
-| [`guida-al-workbook.md`](guida-al-workbook.md) | chi usa il foglio di calcolo, e chi compra insieme | Mentre si compila, e da mandare a un'altra persona. In tre parti: giro guidato scheda per scheda, riferimento delle cinquantuno celle di input, come si legge il risultato con un giro su un immobile reale. |
+| [`guida-al-workbook.md`](guida-al-workbook.md) | chi usa il foglio di calcolo, e chi compra insieme | Mentre si compila, e da mandare a un'altra persona. In tre parti: giro guidato scheda per scheda, riferimento delle cinquantadue celle di input, come si legge il risultato, con un giro su un esempio inventato e calcolato dal motore. |
 
 ### Schede di dominio, per il perché di un numero
 
@@ -43,6 +45,7 @@ Sono la parte di conoscenza del progetto: spiegano la materia, non il codice. Si
 | [`aste-immobiliari.md`](aste-immobiliari.md) | La vendita giudiziaria: i quattro rischi che il prezzo deve pagare, come si legge un avviso, quanto sconto serve. Sta sotto il foglio Asta. |
 | [`comprare-in-piu-persone.md`](comprare-in-piu-persone.md) | Comunione o società, maggioranze, scioglimento, fisco pro quota, quando serve davvero una società. Sta sotto il foglio Comproprietà. |
 | [`raccolta-annunci.md`](raccolta-annunci.md) | Il registro degli annunci, i vincoli dell'acquisizione automatica, le quotazioni OMI, il riconoscimento dei duplicati. |
+| [`catasto-e-visure.md`](catasto-e-visure.md) | Due servizi esterni e facoltativi: Zornade per particella, rischio e quotazioni, `visura-api` per rendita, categoria e intestatari. Che cosa danno, come si configurano, quanto costano, i rischi sulle condizioni d'uso e che cosa non è ancora provato. |
 
 ### Metodo e costruzione, per chi verifica
 
@@ -54,8 +57,8 @@ Sono la parte di conoscenza del progetto: spiegano la materia, non il codice. Si
 | [`vault-obsidian.md`](vault-obsidian.md) | Come questa cartella si dispone in un vault Obsidian: la struttura, i due hub, il frontmatter già presente, che cosa si rompe e la configurazione minima. Si legge se si valuta di aprire il progetto in Obsidian. |
 | [`struttura-del-progetto.md`](struttura-del-progetto.md) | La mappa del repository e la ragione di ogni cartella: le due basi di codice, Python come riferimento e TypeScript come porto, il presidio che le tiene allineate, le tre decisioni di architettura dell'applicazione, e come si prova senza account. Si apre prima di toccare un file la prima volta, e quando si aggiunge una cartella. |
 | [`messa-in-rete.md`](messa-in-rete.md) | La procedura per portare l'applicazione dal disco al proprio indirizzo, passo per passo: per ciascuno la ragione tecnologica, l'azione esatta, che cosa riportare e come si verifica. In fondo il registro di ciò che è stato fatto, con le date. Si apre quando si esegue un passo, e quando si vuole sapere che cosa era stato fatto. |
-| [`wrangler.md`](wrangler.md) | Lo strumento a riga di comando con cui si parla con Cloudflare, spiegato da zero: che cos'è e perché non si fa tutto dal pannello, che cosa succede davvero durante l'accesso, dove vive il token e che cosa significa ciascuno dei quindici permessi, la differenza fra locale e remoto, ogni comando del progetto con quello che fa e quello che stampa, e la diagnostica degli errori. Si apre la prima volta che si esegue un comando `wrangler`, e quando uno di quei comandi fa qualcosa di inatteso. |
-| [`architettura-web.md`](architettura-web.md) | Lo studio dello stack per portare lo strumento in rete: che cosa cambia nel vincolo di riservatezza, le fasce gratuite misurate con le due piattaforme escluse e il perché, lo stack scelto con le alternative rifiutate, dove vive il motore di calcolo, e che fine fanno i cinque limiti dichiarati. Si apre prima di scrivere una riga dell'applicazione, e quando una di quelle scelte viene rimessa in discussione. |
+| [`wrangler.md`](wrangler.md) | Lo strumento a riga di comando con cui si parla con Cloudflare, spiegato da zero: che cos'è e perché non si fa tutto dal pannello, che cosa succede davvero durante l'accesso, dove vive il token e che cosa significa ciascuno dei diciotto permessi, la differenza fra locale e remoto, ogni comando del progetto con quello che fa e quello che stampa, e la diagnostica degli errori. Si apre la prima volta che si esegue un comando `wrangler`, e quando uno di quei comandi fa qualcosa di inatteso. |
+| [`architettura-web.md`](architettura-web.md) | Lo studio dello stack per portare lo strumento in rete: che cosa cambia nel vincolo di riservatezza, le fasce gratuite misurate con le due piattaforme escluse e il perché, lo stack scelto con le alternative rifiutate e il confronto con Netlify e Vercel, dove vive il motore di calcolo, e che fine fanno i cinque limiti dichiarati. Si apre quando una di quelle scelte viene rimessa in discussione. |
 | [`fonti.md`](fonti.md) | Da dove viene ogni dato: cosa fornisce ciascuna fonte, dove atterra nel codice o nel workbook, con quale grado di verifica, e le lacune dichiarate. Si apre prima di fidarsi di un numero, e obbligatoriamente prima di modificare un parametro fiscale. |
 
 ## Che cosa non sta qui

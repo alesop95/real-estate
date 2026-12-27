@@ -4,7 +4,8 @@ generated-from-branch: main
 generated-date: 2026-09-01
 covers-paths:
   - src/**
-last-verified-commit: a0b3420
+  - app/**
+last-verified-commit: bea2cfc
 ---
 
 # Direzione
@@ -13,9 +14,23 @@ last-verified-commit: a0b3420
 
 Ogni aggiunta deve rispondere a una domanda che oggi resta senza risposta, non aggiungere una funzione perché è possibile. Lo strumento vale finché resta leggibile: un modello che nessuno riesce più a verificare produce numeri che nessuno dovrebbe usare.
 
-## In corso: l'applicazione web da vendere
+## Piano unificato, dal 25 dicembre 2026
 
-Dal 4 settembre 2026 la direzione principale non è più un'aggiunta al workbook ma il passaggio a un'applicazione web autenticata, con il doppio scopo di usare lo strumento dal browser e di venderlo a un'agenzia immobiliare. Lo studio con le piattaforme misurate, le alternative scartate e il piano in cinque fasi sta in [`docs/architettura-web.md`](../../docs/architettura-web.md); la piattaforma è Cloudflare per ADR-024 e la scelta di prodotto è ADR-025. Il lavoro vive sul branch `web` e la prima fase, indipendente dalla piattaforma, è il motore di calcolo in TypeScript con i vettori di riscontro generati da quello Python.
+Unisce la direzione già scritta con ciò che è stato chiesto a dicembre. L'applicazione web autenticata resta la direzione principale, per i due scopi di ADR-025: usare lo strumento dal browser e venderlo a un'agenzia. Il ragionamento sulla piattaforma, compreso il confronto con Netlify e Vercel, sta in [`docs/architettura-web.md`](../../docs/architettura-web.md).
+
+| Tappa | Contenuto | Stato al 25 dicembre 2026 |
+|---|---|---|
+| 1. Motore | Calcolo in TypeScript con vettori generati da Python; da dicembre anche simulatore, surroga, regimi, proiezione, prezzo massimo e scenari | scritto e provato |
+| 2. Server | Schema, rotte autorizzate, livelli di accesso, dati di particella | scritto e provato in locale |
+| 3. Interfaccia | Sei aree: immobile, costo, finanziamento, reddito, decisione, portafoglio | scritta e percorsa in un browser con Worker e database locali |
+| 4. Ponte dei dati | Registro, applicazione e workbook sullo stesso documento JSON | scritto e provato |
+| 5. Messa in rete temporanea e gratuita | Passi 3-9 di [`docs/messa-in-rete.md`](../../docs/messa-in-rete.md) | aspetta il proprietario: account, metodo di pagamento per l'accesso, comandi |
+| 6. Prova d'uso reale | Il proprietario usa l'applicazione al posto del file per una valutazione vera e annota che cosa manca | dopo la tappa 5 |
+| 7. Pronta per la vendita | Dominio proprio, licenza diversa da MIT, termini di Zornade, ambienti separati, copie di sicurezza verificate, informativa sui dati | da pianificare dopo la tappa 6 |
+
+La messa in rete della tappa 5 è temporanea in un senso preciso: usa l'indirizzo gratuito della piattaforma, si ferma invece di addebitare quando finisce la quota del piano gratuito, e si smonta con i comandi scritti nella stessa guida.
+
+Restano piccole e senza una tappa: la griglia tasso per canone e il canone minimo del foglio Scenari, non ancora nell'applicazione; la simulazione del rischio sulla locazione breve, che usa volatilità pensate per quella lunga; il confronto fra comprare e affittare, che nel motore è più semplice che nel foglio.
 
 La voce che stava sotto "più avanti" e prevedeva una versione parallela per l'agente immobiliare non è più una direzione facoltativa: è diventata lo scopo, e in questa forma la sostituisce.
 
@@ -23,11 +38,9 @@ La voce che stava sotto "più avanti" e prevedeva una versione parallela per l'a
 
 Le tre voci che stavano qui sono chiuse al 1 settembre 2026, e restano registrate perché la roadmap serve anche a ricordare cosa si è deciso di fare e non solo cosa manca. La suite di test automatici esiste e conta sessantuno test in due file. Il confronto fra più immobili è il foglio Confronto immobili, alimentato dal registro annunci, che dal 1 settembre porta il blocco delle quotazioni OMI di zona e il regime di acquisto dichiarato per riga. Il tasso variabile con scenario di risalita è il percorso a gradini del foglio Simulatore mutuo, con la misura del rialzo presa dalla serie storica dell'Euribor invece che dall'intuizione, secondo ADR-015 e la voce 11 dello studio didattico.
 
-Non resta quindi nulla in questa sezione, e questo è un fatto sullo stato del progetto e non un invito a riempirla. Le voci qui sotto vanno promosse solo se una domanda concreta le rende necessarie, secondo il principio di selezione in testa a questo documento.
+Dal 25 dicembre 2026 è chiusa anche la surroga, che stava fra le voci di più avanti: il motore la calcola con il mese di pareggio e l'area Finanziamento la mostra. Non resta quindi nulla in questa sezione, e questo è un fatto sullo stato del progetto e non un invito a riempirla. Le voci qui sotto vanno promosse solo se una domanda concreta le rende necessarie, secondo il principio di selezione in testa a questo documento.
 
 ## Più avanti, se il progetto lo giustifica
-
-Ammortamento della surroga. L'estinzione parziale anticipata è invece modellata dal 28 agosto, con il versamento una tantum e le due modalità di imputazione del rimborso; la surroga no, e richiederebbe di modellare due piani in sequenza con il debito residuo del primo come capitale del secondo, più i costi di trasferimento, che sono nulli per legge ma non nella pratica dei tempi. È la voce più vicina a essere utile, perché un rialzo del tasso simulato con il percorso a gradini rende immediata la domanda successiva, cioè quanto convenga surrogare a quel punto del piano.
 
 Riconoscimento semantico dei duplicati fra portali, per cui il cliente del modello locale espone già il calcolo dell'embedding ma manca la procedura che lo applica al registro.
 

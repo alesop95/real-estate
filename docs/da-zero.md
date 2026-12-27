@@ -26,7 +26,7 @@ Una sola, e si installa in pochi secondi.
 pip install openpyxl
 ```
 
-Chi vuole anche eseguire i test aggiunga `pytest`, che però non è necessario: i due file di test si eseguono anche direttamente.
+Chi vuole anche eseguire i test aggiunga `pytest`, che però non è necessario: quattro dei sei file di prova si eseguono anche direttamente.
 
 ## Passo 3: il progetto
 
@@ -137,7 +137,7 @@ python -m pytest tests
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\verifica-excel.ps1
 ```
 
-Il primo esegue quaranta test sul motore di calcolo e sulla struttura del workbook. Il secondo apre il file con Excel, forza il ricalcolo e segnala ogni cella in errore: serve perché la libreria che genera il file scrive le formule ma non le valuta.
+Il primo esegue i sei file di prova sul motore di calcolo, sulla struttura del workbook, sui servizi catastali e sul passaggio dei dati con l'applicazione. Il secondo apre il file con Excel, forza il ricalcolo e segnala ogni cella in errore: serve perché la libreria che genera il file scrive le formule ma non le valuta.
 
 Se la rigenerazione fallisce con un errore di permesso, è Excel rimasto aperto da una verifica precedente: va chiuso il processo.
 

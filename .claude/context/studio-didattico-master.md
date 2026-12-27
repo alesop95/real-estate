@@ -241,3 +241,65 @@ Tre cose minori con lo stesso carattere. L'invariante che un'organizzazione non 
 Un difetto trovato da una prova che sembrava sbagliata e non lo era. Due prove non trovavano un campo per nome: quando un'etichetta avvolge il proprio controllo, il nome accessibile del controllo diventa tutto il testo contenuto, quindi il campo "Ruolo", con sotto la riga che spiega che cosa quel ruolo permette, si chiamava "Ruolo Tutto quello che fa un membro, più invitare e revocare colleghi ed eliminare immobili." Non lo trovava la prova, e non lo trova nemmeno chi naviga con un lettore di schermo, che se lo sente leggere per intero a ogni tabulazione. La regola generale che se ne ricava: una prova che non trova un elemento per il suo nome sta quasi sempre dicendo che quel nome non è quello che credi, e il nome che una prova vede è lo stesso che sente chi non guarda lo schermo.
 
 Dove leggere il dettaglio: [`refactor-19-livelli-e-perimetro.md`](refactor-19-livelli-e-perimetro.md).
+
+## 20. Un documento solo fra registro, applicazione e workbook
+
+Contesto. Il 25 dicembre 2026 la stessa casa può stare in tre posti: il registro locale, l'applicazione e il workbook. Chi ha già raccolto gli immobili non deve ridigitarli, e chi usa l'applicazione può volere ancora un file di Excel.
+
+Com'era e perché era fragile. I tre posti non si parlavano, e la forma naturale di farli parlare è un convertitore per ogni coppia, ciascuno con la propria idea di immobile. Un convertitore scritto in fretta ha poi due difetti che non si vedono. Copia tutti i campi, quindi porta fuori dal registro anche il prezzo obiettivo e i recapiti di terzi. E passa i valori così come sono: il workbook conosce quattro regimi di locazione e l'applicazione sei, e la formula che sceglie la colonna ha un ultimo ramo senza condizione, quindi un regime sconosciuto avrebbe letto in silenzio la colonna della locazione breve.
+
+Il salto senior e perché è meglio. Il formato è uno, con nome e versione dichiarati, e i due lati lo scrivono e lo leggono. Dato che Python e TypeScript non possono importarsi, una prova per lato rilegge le costanti dal sorgente dell'altro. Ciò che esce dal registro si elenca campo per campo, così un campo riservato aggiunto domani resta dentro finché qualcuno non decide il contrario. Il regime che il workbook non ha viene tradotto con un avviso. Il workbook si riempie solo dopo aver controllato tutti i nomi, perché un file riempito a metà mostrerebbe i numeri di due case. E l'importazione mostra prima che cosa farebbe, riconoscendo dagli identificativi ciò che esiste già.
+
+Il principio generale riguarda ogni passaggio fra due sistemi con vocabolari di ampiezza diversa: prima di collegarli si guarda che cosa fa quello di arrivo con un valore che non conosce. Se lo rifiuta, l'errore si vedrà; se sceglie qualcosa, la traduzione va scritta subito.
+
+Dove leggere il dettaglio: [`refactor-20-un-documento-solo.md`](refactor-20-un-documento-solo.md).
+
+## 21. La chiave del fornitore resta nel Worker
+
+Contesto. L'applicazione guadagna i dati di particella, cioè rischio, valori di zona e andamento, da un servizio esterno che si interroga con una chiave personale e una quota unica per tutta l'installazione.
+
+Com'era e perché era fragile. Chiamare il servizio dal browser è la strada più corta, e consegna la chiave a chiunque apra gli strumenti di sviluppo. Spostare la chiamata sul server non basta da solo: un rinvio seguito in automatico può portare l'intestazione con la chiave a un altro indirizzo, e un 401 del fornitore inoltrato tale e quale dice all'utente che la sua sessione è scaduta, mentre il problema è la nostra chiave.
+
+Il salto senior e perché è meglio. Il browser parla solo con il Worker. Le due rotte chiedono il ruolo di membro anche se leggono soltanto, perché ogni richiesta spende la quota di tutti, e il ruolo segue la spesa. I rinvii non si seguono, né nel Worker né nel client Python. Ogni rifiuto del fornitore diventa uno dei quattro stati che il tipo dell'errore ammette, e il 401 non è fra quelli. Senza chiave la rotta lo dichiara e il resto dell'applicazione non se ne accorge.
+
+Il limite va detto. Nessuna chiamata vera è stata fatta, perché una chiave non c'è: le prove girano su risposte costruite dalla documentazione, e la forma reale si conferma alla prima esecuzione. Il principio generale è che chi fa da tramite traduce anche gli errori, perché lo stesso codice significa cose diverse ai due capi.
+
+Dove leggere il dettaglio: [`refactor-21-la-chiave-resta-nel-worker.md`](refactor-21-la-chiave-resta-nel-worker.md).
+
+## 22. Il terzo testimone
+
+Contesto. Simulatore del mutuo, scenari e confronto dei regimi esistevano solo come formule del workbook. Portarli nel motore ha dato per la prima volta due implementazioni indipendenti delle stesse grandezze, e il confronto con Excel ha trovato errori in entrambe.
+
+Com'era e perché era fragile. I vettori della voce 14 garantiscono che TypeScript e Python concordino, e concordavano anche dove sbagliavano: sulla locazione breve entrambi caricavano al proprietario solo la quota di condominio della locazione lunga, che sul caso di riferimento vale 720 euro l'anno a favore della breve. Il foglio quella regola la applicava bene, e aveva errori suoi. Leggeva il debito finale di un mutuo come il minimo della colonna, corretto finché il debito scende e molto sbagliato quando la rata non copre più gli interessi; e nella tabella sul prezzo lasciava ferma una voce di costo che del prezzo è una quota.
+
+Il salto senior e perché è meglio. Nessuna delle due parti è stata dichiarata riferimento a priori. Per il debito ha deciso un'identità contabile, cioè che pagato più dovuto è uguale a capitale più interessi; per il condominio la regola del contratto. Si è corretto chi sbagliava, e i numeri letti da Excel sono entrati nelle prove come valori copiati, perché a renderli utili è proprio il fatto di venire da un altro programma. È ADR-034.
+
+Il principio generale: una prova che confronta due copie della stessa idea misura la fedeltà della copia. Per sapere se l'idea è giusta serve qualcosa che non discenda da nessuna delle due.
+
+Dove leggere il dettaglio: [`refactor-22-il-terzo-testimone.md`](refactor-22-il-terzo-testimone.md).
+
+## 23. Lo stato che appartiene a un'organizzazione porta la sua chiave
+
+Contesto. Chi appartiene a due organizzazioni passa dall'una all'altra senza ricaricare la pagina. Il server autorizza ogni richiesta, ma ciò che resta sullo schermo dopo il cambio lo decide il browser.
+
+Com'era e perché era fragile. Un effetto azzerava l'immobile aperto, e solo quello. Restavano fuori due casi. La bozza di un immobile nuovo non ripartiva, perché l'impronta di una scheda mai salvata è la stessa in ogni organizzazione, e il testo scritto per la prima si poteva salvare nella seconda. E una creazione conclusa dopo il cambio aggiungeva la propria riga all'elenco sbagliato. Aggiungere un azzeramento per ogni caso funziona fino al primo che si dimentica, e quello non dà errore.
+
+Il salto senior e perché è meglio. La scrivania ha come chiave l'organizzazione, quindi al cambio viene smontata con tutto il suo stato, compreso quello che le aree future aggiungeranno. L'elenco da tenere a mente si rovescia: si dichiara che cosa sopravvive, cioè la sola area aperta, che è salita di un livello. Dimenticare qualcosa in questo elenco dà un fastidio visibile, mentre dimenticarlo nell'altro mescolava due archivi. Perché buttare via tutto non costi una bozza a chi cambia per errore, il guscio chiede prima di lasciare modifiche non salvate; chi prosegue è protetto dalla chiave. La prova della creazione in volo è stata a sua volta provata: senza la chiave, fallisce.
+
+Il principio generale: quando uno stato appartiene per intero a un contesto, lo si lega alla sua identità invece di ripulirlo a ogni cambio.
+
+Dove leggere il dettaglio: [`refactor-23-lo-stato-porta-la-sua-chiave.md`](refactor-23-lo-stato-porta-la-sua-chiave.md).
+
+## 24. Un salvataggio dice da quale versione è partito
+
+Contesto. L'applicazione nasce per essere usata da più persone della stessa agenzia, e due di loro possono avere aperto lo stesso immobile.
+
+Com'era e perché era fragile. Il salvataggio mandava l'intero immobile e il server lo scriveva. Chi salvava per secondo riportava ai valori vecchi tutto ciò che il primo aveva cambiato, con una risposta 200 per entrambi. Le prove erano verdi perché ognuna salvava da sola, e il difetto si vedeva solo leggendo il codice con due persone in mente.
+
+Il salto senior e perché è meglio. La richiesta porta la data della copia da cui si è partiti, e quella data entra nella condizione della scrittura: se la riga ne ha un'altra il server risponde 409 e non scrive. Il controllo non è una lettura fatta prima, che lascerebbe lo spazio per un terzo salvataggio. Il browser, al rifiuto, rilegge l'immobile e unisce campo per campo ciò che si è scritto con ciò che è arrivato, poi lascia a chi scriveva la decisione di salvare. L'unione avviene in `useLayoutEffect`, perché con `useEffect` esiste un istante in cui la pagina mostra la bozza vecchia con la data nuova, e un clic in quell'istante riaprirebbe il difetto.
+
+Due errori dell'unione valgono oltre questo caso. Mescolava due schede catastali in una particella inesistente, perché trattava come indipendenti campi che hanno senso solo insieme. E cancellava la nota di un collega, perché la bozza conteneva un valore vuoto che nessuno aveva scritto. Il principio generale: prima di unire due versioni si decide che cosa è indivisibile, e si tiene nella bozza soltanto ciò che una persona ha toccato.
+
+La prova sull'istante intermedio usa un `MutationObserver`, che registra la pagina a ogni modifica invece di guardarla quando si è fermata. Prima che esistesse, `useEffect` e `useLayoutEffect` davano la stessa suite verde.
+
+Dove leggere il dettaglio: [`refactor-24-il-salvataggio-dice-da-dove-parte.md`](refactor-24-il-salvataggio-dice-da-dove-parte.md).

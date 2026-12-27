@@ -10,7 +10,7 @@ Il perimetro è deliberatamente definito. Sono coperti l'acquisto da privato e d
 
 Dal 4 settembre 2026 il progetto ha un secondo scopo, che convive con il primo e ne cambia i requisiti: lo stesso motore diventa un'applicazione web autenticata da vendere a un'agenzia immobiliare. La valutazione personale resta il banco di prova, perché uno strumento che non serve a chi lo scrive non serve a nessuno, ma da qui in avanti ogni scelta tecnica va giudicata anche come scelta di prodotto: costo di esercizio nullo, isolamento fra clienti, e termini di licenza della piattaforma che ammettano l'uso commerciale. La direzione, le piattaforme misurate e le alternative scartate stanno in [`docs/architettura-web.md`](docs/architettura-web.md), e il lavoro vive sul branch `web`.
 
-Il progetto adotta il sistema di progetto portabile del template `E:\template-claude-developing`: memoria e schede di contesto versionate, regole modulari, e il pacchetto `studio-didattico`, cioè il registro delle evoluzioni di progetto con i relativi approfondimenti nel codice reale.
+Il progetto adotta il sistema di progetto portabile del template `template-claude-developing`, allineato al commit registrato in `.claude/allineamento-template.json`: memoria e schede di contesto versionate, regole modulari, e il pacchetto `studio-didattico`, cioè il registro delle evoluzioni di progetto con i relativi approfondimenti nel codice reale.
 
 Due invarianti del generatore, imparate correggendo difetti reali e non scelte a priori, vanno conosciute prima di toccare `excel_builder.py`. Un riferimento da un foglio a un altro si scrive per nome definito e mai per coordinata di cella; la riga di una tabella costruita da un helper si prende dal valore che l'helper restituisce e mai calcolandola come ancoraggio più una costante. La ragione, distesa in ADR-013 e nella voce 8 dello studio didattico, è che le due forme vietate non sbagliano rumorosamente: producono un riferimento valido a una cella diversa, quindi un numero plausibile su un foglio che si apre senza errori.
 
@@ -31,7 +31,7 @@ L'identità git, l'indirizzo dell'istanza Ollama e il remoto sono specifici dell
 
 ## Procedura di ripresa in una sessione nuova
 
-Lo stato del progetto è interamente recuperabile su disco. Si legge per primo [`.claude/memory/index.md`](.claude/memory/index.md), che da' branch, stato di verifica di ogni scheda e punto di ripresa. Si legge poi [`.claude/context/current-work.md`](.claude/context/current-work.md) se c'è una feature attiva. Le schede di dominio sotto `docs/` si aprono solo quando il task tocca la materia che descrivono, mai tutte insieme. Il registro [`.claude/memory/progress.md`](.claude/memory/progress.md) e quello delle decisioni [`.claude/memory/decisions.md`](.claude/memory/decisions.md) forniscono storia e motivazioni quando servono.
+Lo stato del progetto è interamente recuperabile su disco. Si legge per primo [`.claude/memory/index.md`](.claude/memory/index.md), che dà branch, stato di verifica di ogni scheda e punto di ripresa. Si legge poi [`.claude/context/current-work.md`](.claude/context/current-work.md) se c'è una feature attiva. Le schede di dominio sotto `docs/` si aprono solo quando il task tocca la materia che descrivono, mai tutte insieme. Il registro [`.claude/memory/progress.md`](.claude/memory/progress.md) e quello delle decisioni [`.claude/memory/decisions.md`](.claude/memory/decisions.md) forniscono storia e motivazioni quando servono.
 
 Prima di toccare un parametro fiscale si legge [`docs/fonti.md`](docs/fonti.md) e si verifica la fonte: nessun numero entra nel modello senza una fonte citata e una data di verifica.
 
@@ -51,10 +51,14 @@ python tools/valuta.py tassi --risalita             peggiori risalite storiche d
 python tools/valuta.py indicatori                  euro short-term rate e inflazione ISTAT
 python tools/valuta.py omi cerca --comune ...      quotazioni OMI della zona
 python tools/valuta.py comune --nome ...           atti IMU e imposta di soggiorno del Comune
+python tools/valuta.py catasto stato               particella, rischio, quotazioni da Zornade, con chiave
+python tools/valuta.py visura stato                rendita e intestatari, da visura-api in locale
+python tools/valuta.py app esporta                 dal registro a un file per l'applicazione
+python tools/valuta.py app workbook --file ...     da un file dell'applicazione a un workbook
 python tools/valuta.py llm stato                   raggiungibilita' del modello locale
 python tools/genera-motore.py                      parametri, vettori, verifiche e predefiniti
 python tools/genera-motore.py --check              dice se i vettori sono scaduti
-cd app && npm test                                 motore, interfaccia, rotte, identita', limiti
+cd app && npm test                                 le due suite: test:motore in Node, test:server in workerd
 cd app && npm run tipi                             controllo dei tipi dell'applicazione
 cd app && npm run costruisci                       costruisce l'interfaccia in app/statico/
 cd app && npm run sviluppo                         interfaccia con ricarica, sulla porta 5173
@@ -62,7 +66,7 @@ cd app && npm run anteprima                        Worker locale con D1 e risors
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\verifica-excel.ps1
 ```
 
-L'ultimo comando è la verifica del workbook: apre il file con Excel, forza il ricalcolo completo e segnala ogni cella in errore. Va eseguito dopo ogni modifica a `excel_builder.py`, perché la libreria che genera il file scrive le formule ma non le valuta. I test automatici si eseguono con `python -m pytest tests`, oppure lanciando direttamente i due file se pytest non è installato.
+L'ultimo comando è la verifica del workbook: apre il file con Excel, forza il ricalcolo completo e segnala ogni cella in errore. Va eseguito dopo ogni modifica a `excel_builder.py`, perché la libreria che genera il file scrive le formule ma non le valuta. I test automatici si eseguono con `python -m pytest tests`.
 
 Il materiale personale, cioè il dossier delle trattative, i riferimenti di terzi e i segnalibri, vive sotto `_notes/` ed è interamente ignorato da git. La mappa di cosa contiene, con trascritta l'informazione dei file che sono vuoti e la portano nel nome, sta in [`_notes/INDICE-MATERIALE.md`](_notes/INDICE-MATERIALE.md).
 
@@ -78,8 +82,8 @@ LICENSE      licenza MIT, con la nota che delimita cosa la licenza non garantisc
 Schede di dominio, sotto `docs/`. Sono la parte di conoscenza del progetto: spiegano la materia, non il codice. L'indice di questa cartella, con che cos'è ciascun file, per chi è scritto e quando si apre, sta in [`docs/README.md`](docs/README.md): è il file da aprire quando non si sa dove cercare.
 
 ```
-docs/README.md               indice della documentazione: i quattro percorsi di lettura,
-                              i diciannove documenti per tipo di domanda, le sovrapposizioni note
+docs/README.md               indice della documentazione: percorsi di lettura, documenti per
+                              tipo di domanda, sovrapposizioni note
 docs/da-zero.md              avvio da zero: cosa installare, quali documenti procurarsi,
                               la prima valutazione completa in sette passi
 docs/fiscalita-acquisto.md   imposte di trasferimento, prezzo-valore, prima casa, mutuo,
@@ -96,14 +100,15 @@ docs/metodo-e-metriche.md    scelte metodologiche, denominatore dei rendimenti, 
                               e loro lettura, limiti dichiarati del modello
 docs/raccolta-annunci.md     registro degli annunci, vincoli dell'acquisizione automatica,
                               quotazioni OMI, riconoscimento dei duplicati
+docs/catasto-e-visure.md     Zornade e visura-api: che cosa danno, configurazione, costi, rischi
+                              sulle condizioni d'uso, che cosa non e' ancora provato
 docs/comprare-in-piu-persone.md
                               acquisto in comproprieta': comunione o societa', maggioranze,
                               scioglimento, fisco pro quota, quando serve una societa'
 docs/guida-al-workbook.md    guida d'uso completa del foglio di calcolo, in tre parti: il giro
-                              guidato scheda per scheda, il riferimento delle cinquantuno celle
-                              di input una per una, e come si legge il risultato con un giro
-                              su un immobile reale. Nata dalla fusione di guida-non-tecnica
-                              e guida-per-il-socio, di cui conserva tutto il contenuto
+                              guidato scheda per scheda, il riferimento delle celle di input
+                              una per una, e come si legge il risultato con un giro
+                              su un esempio inventato
 docs/matematica/matematica-finanziaria.tex
                               trattazione LaTeX: ogni formula del modello derivata da zero,
                               dalla capitalizzazione alla graduatoria, con la tavola che lega
@@ -118,15 +123,15 @@ docs/guida-tecnica(catena-calcolo-e-normativa).md
 docs/vault-obsidian.md       il vault Obsidian aperto sulla radice: struttura, hub, frontmatter,
                               che cosa si rompe, e la forma del grafo misurata
 docs/architettura-web.md     studio dello stack per portare lo strumento in rete: fasce gratuite
-                              misurate, stack scelto, dove vive il motore, sorte dei cinque limiti
+                              misurate, confronto con Netlify e Vercel, dove vive il motore
 docs/struttura-del-progetto.md
                               mappa di dove vive ogni cosa e perche': le due basi di codice e il
                               presidio che le lega, le tre decisioni di architettura, come si prova
 docs/messa-in-rete.md        procedura passo per passo per portare l'applicazione in rete, con la
-                              ragione di ogni passo e il registro di cio' che e' stato fatto
+                              decisione aperta sul metodo di pagamento e il registro dei passi
 docs/wrangler.md             lo strumento a riga di comando di Cloudflare spiegato da zero: che cosa
-                              succede durante l'accesso, dove vive il token, i quindici permessi uno
-                              per uno, locale contro remoto, ogni comando e la sua diagnostica
+                              succede durante l'accesso, dove vive il token, i diciotto permessi,
+                              locale contro remoto, ogni comando e la sua diagnostica
 docs/fonti.md                registro completo delle fonti: cosa fornisce ciascuna, dove
                               atterra nel codice o nel workbook, stato di verifica, lacune
 ```
@@ -144,8 +149,8 @@ Schede tecniche, sotto `.claude/context/`, con frontmatter di riconciliazione.
 ```
 .claude/context/STACK.md                stack, moduli, flussi di codice
 .claude/context/design-and-security.md  paradigmi di design e limiti legali dell'acquisizione
-.claude/context/deployment.md           ambiente, esecuzione, e le due scadenze ricorrenti:
-                                        fiscale annuale, quotazioni OMI semestrali
+.claude/context/deployment.md           ambiente, esecuzione, e le quattro scadenze ricorrenti:
+                                        fiscale, OMI, parametri comunali, Euribor
 .claude/context/dev-testing.md          come si verifica il modello, doppia implementazione
 .claude/context/current-work.md         feature attiva, definition of done, domande aperte
 .claude/context/roadmap.md              direzione e priorita'
@@ -153,49 +158,62 @@ Schede tecniche, sotto `.claude/context/`, con frontmatter di riconciliazione.
 
 Pacchetto `studio-didattico`, sotto `.claude/context/`. È il registro delle evoluzioni di progetto: il file master porta le voci numerate in ordine cronologico, ciascuna con contesto, com'era e perché era fragile, il salto compiuto e il rimando all'approfondimento. Gli approfondimenti mostrano il codice reale, prima e dopo, e chiudono con il modo di estendere il pattern. Si legge quando si deve capire perché una scelta è fatta così, prima di rifarla diversamente.
 
+Il punto d'ingresso è [`studio-didattico-master.md`](.claude/context/studio-didattico-master.md), con le voci numerate e il rimando di ciascuna alla propria scheda `refactor-NN-<argomento>.md` nella stessa cartella. L'elenco delle schede non si ricopia qui: lo tiene il master, e `tools/lint-didattica.py` segnala una scheda che il master non cita.
+
+Regole modulari sotto `.claude/rules/`. Le prime si caricano a ogni sessione, le seconde portano un `paths` nel frontmatter e si caricano solo quando si legge un file che vi corrisponde.
+
 ```
-studio-didattico-master.md                  indice narrativo, diciannove voci numerate
-refactor-01-formule-vive.md                 workbook come modello, non come rapporto
-refactor-02-denominatore.md                 il denominatore dei rendimenti
-refactor-03-verifica-con-excel.md           automazione COM e locale italiano
-refactor-04-agevolazione-unica.md           una sola fonte di verita' per l'agevolazione
-refactor-05-doppio-conteggio.md             un costo ricorrente sta in un posto solo
-refactor-06-contratto-posizionale.md        il contratto fra registro annunci e foglio
-refactor-07-simulazione-riproducibile.md    simulazione riproducibile e interattiva
-refactor-08-riferimenti-per-nome.md         nomi definiti invece di coordinate fisse
-refactor-09-regime-per-riga.md              il regime di acquisto e il terzo stato
-refactor-10-prezzo-massimo-esatto.md        soluzione chiusa invece di proporzione
-refactor-11-scenario-misurato.md            il rialzo del tasso preso dalla serie storica
-refactor-12-indice-navigabile.md            l'indice del workbook e i collegamenti interni
-refactor-13-fasce-gratuite-misurate.md      come si misura una fascia gratuita, e perche' la
-                                            misura ha cambiato l'architettura
-refactor-14-vettori-di-riscontro.md         due implementazioni dello stesso modello, e il
-                                            presidio che le tiene insieme
-refactor-15-autorizzazione-in-un-posto-solo.md
-                                            l'autorizzazione dichiarata invece che ripetuta,
-                                            e la forma sbagliata resa impossibile
-refactor-16-estrazioni-come-ingresso.md     la casualita' si passa invece di contenerla, e
-                                            cosi' una simulazione diventa confrontabile
-refactor-17-una-regola-due-lati.md          una regola che vale da due lati si scrive una
-                                            volta, e dove i lati non condividono il
-                                            linguaggio si genera invece di ricopiarla
-refactor-18-contesto-nel-guscio.md          alla seconda area una soluzione diventa un
-                                            pattern: il contesto passa al guscio e la
-                                            conservazione diventa l'unica strada
-refactor-19-livelli-e-perimetro.md          i quattro livelli di accesso, e il perimetro
-                                            del livello di piattaforma definito per
-                                            sottrazione invece che per addizione
+interaction-style.md         stile di ogni file scritto qui: registro, paragrafo su riga unica,
+                             tipografia italiana
+chat-non-e-memoria.md        che cosa si persiste nei file e quando, invece di lasciarlo in chat
+anonymization.md             che cosa non entra in un file tracciato di un repository pubblico
+documenti-personali.md       trattamento dei documenti personali incontrati lavorando
+git-commands-format.md       come si consegnano all'utente i comandi git, un comando per riga
+recupero-dei-fatti.md        dove cercare un fatto prima di chiederlo o di affermarlo
+revisione-del-codice.md      quando e come si rilegge il codice prima di consegnarlo
+token-economy.md             uso del contesto e degli strumenti di lettura
+artefatti-temporanei.md      dove vivono i file di lavoro e quando si cancellano
+browser-senza-finestra.md    niente finestre del browser aperte sullo schermo dell'utente
+
+con paths:
+security-permissions.md      modalità di permesso e limiti del sandbox
+markdown-format.md           forma dei file Markdown
+manual-screenshots.md        schermate per i passi manuali e visivi
+disclosure-progressiva.md    livelli di dettaglio nei documenti
+parita-client.md             parità fra Claude Code e Codex
+design-non-generico.md       scelte visive dell'interfaccia in app/
 ```
 
-Regole modulari sotto `.claude/rules/`, che sono cinque e che questo indice elencava soltanto come cartella. [`.claude/rules/interaction-style.md`](.claude/rules/interaction-style.md) fissa lo stile di ogni file scritto qui dentro, dal registro al paragrafo su riga unica alla tipografia italiana. [`.claude/rules/git-identity-and-repo.md`](.claude/rules/git-identity-and-repo.md) dice con quale identità si firma e con quale alias SSH si parla al remoto, e [`.claude/rules/git-commands-format.md`](.claude/rules/git-commands-format.md) come si consegnano all'utente i comandi, perché restino copiabili su qualunque terminale. [`.claude/rules/security-permissions.md`](.claude/rules/security-permissions.md) descrive le modalità di permesso e i limiti del sandbox su questa piattaforma. [`.claude/rules/token-economy.md`](.claude/rules/token-economy.md) raccoglie le pratiche di risparmio del contesto. Lo standard di sistema completo resta in `E:\template-claude-developing\.claude\PROJECT-SYSTEM.md`.
+I casi osservati che giustificano le regole stanno in `.claude/norme/`, che non si carica all'avvio. Lo standard di sistema completo è [`.claude/PROJECT-SYSTEM.md`](.claude/PROJECT-SYSTEM.md). I pacchetti adottati, rifiutati e rimandati, ciascuno con il motivo, sono in `.claude/pacchetti.json`. [`AGENTS.md`](AGENTS.md), `.agents/` e `.codex/` sono la versione per Codex: si rigenerano con `python .claude/templates/tools/codex-parita.py --project-root .` e non si modificano a mano.
+
+Norme caricate su richiesta, una riga per situazione con le parole con cui si presenta, così che il caricamento non dipenda dal ricordare che la norma esista.
+
+- `git worktree list` mostra più di un albero, se ne crea o se ne rimuove uno, si deve decidere da dove leggere la memoria versionata: skill `alberi-di-lavoro`.
+- Va prodotto, modificato o convertito un artefatto visivo o documentale, cioè un documento, una presentazione, un PDF, un'immagine, un'animazione, un audio o un impaginato, oppure si sta per scrivere uno script o installare una libreria per farlo: skill `craft-apps`, che prima verifica in locale le applicazioni Craft installate e le usa senza rete né token.
+- Un recupero web fallisce con 403 o con una pagina di verifica anti-bot, la fonte sta su Reddit o su Discord, serve la trascrizione di un video, si sta per annotare una fonte non letta: skill `fonti-non-recuperabili`.
+- Apertura di sessione: le righe di `python .claude/templates/tools/verifica-pacchetti.py --riepilogo` entrano nella prima risposta; se dicono «Gate dovuto» si avvia la skill `gate-pacchetti`.
+- Si imposta o si verifica user.name e user.email, si collega o si cambia il remoto o l'alias SSH, si inizializza un repository, un push fallisce per permessi, `/status` mostra un account Claude diverso da quello atteso, si autentica o si usa `gh`: skill `identita-git`.
+- Il progetto gira su una VM o su un server, si sta sviluppando sulla macchina remota, si sposta lo sviluppo sulla postazione, si rilascia sulla macchina, si ammette un client o un nome, si irrobustisce la macchina: skill `progetti-su-vm`.
+- Si scrive o si valuta una prova automatica, si chiude un difetto, una verifica manuale smentisce una suite verde, si sta per dichiarare completo un intervento il cui scopo era un effetto misurabile, si progetta il controllo in esercizio di un servizio, si indaga un guasto e si deve stabilire che cosa dicono davvero le prove raccolte: skill `prove-che-misurano`.
+- Si inizializza o si allinea il progetto, oppure cambia il modo in cui si prova e si rilascia, e va deciso come separare test e produzione: skill `separazione-ambienti`.
+- Si aggiunge o si cambia un controllo prima del commit, un passo di `.github/workflows/` o la distribuzione su Cloudflare: skill `pipeline-app`.
+- Si aggiorna il `README.md`, o cambia qualcosa che il README afferma: skill `sync-readme`.
+- Si compila o si modifica la trattazione in `docs/matematica/`: skill `latex-build`.
+- Si riapre il lavoro, o si vuole sapere dove eravamo: skill `riprendi`; se il codice coperto da una scheda è cambiato: skill `sync-context`.
+- Si sta per scrivere uno strumento non specifico del progetto: skill `cerca-pacchetto`.
+
+Gli strumenti di verifica portati dai pacchetti stanno sotto `tools/`, e [`tools/README.md`](tools/README.md) dice di ciascuno che cosa controlla e se riscrive. Prima di consegnare si eseguono tutti insieme con `powershell -NoProfile -ExecutionPolicy Bypass -File tools/chiudi-sessione.ps1 -SoloControlli`, che non committa e non pulisce niente; senza quell'opzione lo script esegue anche commit, push e pulizia della sessione, e lo lancia soltanto l'utente.
 
 ## Vincoli di team
+
+Il repository è pubblico: verificato il 25 dicembre 2026 con una lettura anonima dell'API di GitHub. Nessun dato di terzi né numero di trattativa entra in un file tracciato, secondo [`.claude/rules/anonymization.md`](.claude/rules/anonymization.md).
+<!-- visibilita: public, verificata il 2026-12-25 -->
 
 Il perimetro della riservatezza è cambiato il 4 settembre 2026, e va letto per intero perché prima vietava ciò che ora è previsto. Lo strumento diventa un'applicazione web autenticata, e lo diventa con due scopi dichiarati: usarlo dal browser invece che da un file, e venderlo a un'agenzia immobiliare. Ne segue che pubblicare non è più vietato in blocco, ma è vietato pubblicare le cose sbagliate, e la distinzione è questa. Può stare in rete il modello di calcolo, che è pubblico per costruzione e documentato in questo repository, e possono starci i dati che un utente inserisce nel proprio account, protetti dall'autenticazione e isolati per organizzazione. Non ci stanno, e non ci vanno messi nemmeno per comodità di prova, il registro `data/annunci.csv` con la colonna del prezzo obiettivo, il materiale sotto `_notes/`, i recapiti di terzi e qualunque documento di una trattativa reale: quelli restano su questa macchina, e nell'applicazione entrano solo se e quando l'utente li inserisce come propri dati. Resta vietato pubblicare la documentazione su piattaforme di terzi, che era e resta una scelta separata dal servire un'applicazione.
 
 Poiché lo strumento sarà venduto, due conseguenze diventano vincoli e non opinioni. La piattaforma scelta deve permettere l'uso commerciale sulla propria fascia gratuita, ed è la ragione per cui il piano Hobby di Vercel è escluso invece di essere solo sconsigliato. E i dati di un cliente non sono materiale di prova: gli ambienti di sviluppo e di esercizio restano separati, e nessun dato reale di un'agenzia entra in un ambiente di sviluppo.
 
-Le operazioni di `git add`, commit e push restano manuali dell'utente: l'agente prepara i file, non committa. L'identità git va impostata a livello locale del repository secondo [`.claude/rules/git-identity-and-repo.md`](.claude/rules/git-identity-and-repo.md). Lo stile di documentazione e di interazione è quello di [`.claude/rules/interaction-style.md`](.claude/rules/interaction-style.md), e vale per ogni file scritto qui dentro. Claude non scrive autonomamente nei file di memoria e di contesto: li aggiorna solo su richiesta esplicita.
+Le operazioni di `git add`, commit e push restano manuali dell'utente: l'agente prepara i file, non committa. L'identità git va impostata a livello locale del repository secondo [`.claude/skills/identita-git/RIFERIMENTO.md`](.claude/skills/identita-git/RIFERIMENTO.md). Lo stile di documentazione e di interazione è quello di [`.claude/rules/interaction-style.md`](.claude/rules/interaction-style.md), e vale per ogni file scritto qui dentro. I file di memoria e di contesto li aggiorna l'agente da sé, nel giro in cui il contenuto nasce, secondo [`.claude/rules/chat-non-e-memoria.md`](.claude/rules/chat-non-e-memoria.md): il controllo dell'utente sta sul diff e sul commit.
 
 Il materiale personale, raccolto sotto `_notes/` dopo il riordino del 28 agosto 2026, non è versionato e non va pubblicato: contiene documentazione di trattative reali, fogli di calcolo di terzi e conversazioni. Nemmeno `data/annunci.csv` entra in git, perché porta i link agli immobili in trattativa e la colonna del prezzo obiettivo, che è la propria strategia di acquisto e non ha ragione di stare in una repository pubblica.
 

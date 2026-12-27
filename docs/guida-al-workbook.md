@@ -227,9 +227,9 @@ I quattro regimi, in breve.
 
 La **cedolare secca al 21 per cento** su contratto a canone libero, di solito quattro anni più quattro. È la scelta semplice: un'imposta fissa che sostituisce IRPEF, addizionali, imposta di registro e bollo. In cambio rinunci ad aggiornare il canone all'inflazione per tutta la durata.
 
-Il **canone concordato con cedolare al 10 per cento**, contratto di tre anni più due. Il canone non lo decidi tu ma l'accordo territoriale del Comune, e serve l'attestazione di un'associazione firmataria. In cambio l'imposta è dimezzata e nella maggior parte dei Comuni l'IMU scende del venticinque per cento. Conviene o no a seconda di quanto è più basso il canone concordato rispetto al libero nella tua zona, e il foglio ti mette le due colonne affiancate proprio per farti vedere il confronto.
+Il **canone concordato con cedolare al 10 per cento**, contratto di tre anni più due. Il canone non lo decidi tu ma l'accordo territoriale del Comune, e serve l'attestazione di un'associazione firmataria. In cambio l'imposta è meno della metà e l'IMU scende del venticinque per cento, per legge in tutti i Comuni. Conviene o no a seconda di quanto è più basso il canone concordato rispetto al libero nella tua zona, e il foglio ti mette le due colonne affiancate proprio per farti vedere il confronto.
 
-L'**IRPEF ordinaria**, in cui l'affitto si somma al tuo reddito. Conviene solo se hai un reddito basso. Per tutti gli altri è la scelta peggiore, e nell'esempio caricato nel file l'utile netto è addirittura negativo.
+L'**IRPEF ordinaria**, in cui l'affitto si somma al tuo reddito. Conviene solo se il tuo reddito è così basso da non pagare IRPEF, o se hai detrazioni che altrimenti andrebbero perse: anche nel primo scaglione l'aliquota effettiva supera quella della cedolare. Per tutti gli altri è la scelta peggiore, e nell'esempio caricato nel file l'utile netto è addirittura negativo.
 
 La **locazione breve**, cioè contratti sotto i trenta giorni. Ha il rendimento lordo più alto e i costi più alti, e dal 2026 ha regole nuove che vanno conosciute prima di costruirci sopra un piano. L'aliquota è il 21 per cento sulla prima unità e il 26 dalla seconda. Il regime copre al massimo **due** unità: dalla terza scatta la presunzione di attività d'impresa con obbligo di partita IVA. Serve il codice identificativo nazionale in ogni annuncio, la comunicazione degli ospiti alla questura, e i dispositivi di sicurezza obbligatori. Va infine letto il regolamento condominiale, perché se è di tipo contrattuale può vietare l'uso turistico e cancellare il piano in una riga.
 
@@ -242,6 +242,8 @@ Nel foglio **Metriche** c'è anche un controllo che non riguarda questo immobile
 **Metriche** dà gli indicatori. Il **rendimento netto** è il numero da usare per decidere: è l'utile dopo tutti i costi e le imposte, diviso il costo totale. Fra il lordo che leggi negli annunci e questo netto si perdono di solito due punti e mezzo, e chi ti promette un netto vicino al lordo sta contando male. Il **cash on cash** dice quanto rende il denaro tuo che hai messo. Il **tasso interno di rendimento** è l'unico numero che puoi confrontare con il rendimento di un investimento finanziario, perché tiene conto anche di quanto vale l'immobile alla fine.
 
 **Confronto affitto** risponde alla domanda se convenga comprare o restare in affitto investendo la differenza. Va letto sapendo che dipende quasi solo da tre ipotesi: quanto rende il portafoglio alternativo, quanto si rivaluta l'immobile e quanto pagheresti di affitto. Cambiando la prima di un punto l'esito spesso si rovescia, e questo dice che va usato come mappa, non come sentenza.
+
+Il canone che pagheresti va scritto comprese le spese condominiali che da inquilino rimborseresti al proprietario. Il foglio infatti mette a carico di chi compra il condominio intero, perché chi abita casa propria non ha nessuno che gliene rimborsi una parte: se dall'altro lato scrivi il solo canone, chi affitta sembra abitare senza spese e il confronto pende verso l'affitto.
 
 Se compri senza mutuo, in quella scheda compare da sola una riga di avvertenza, e conviene darle peso. Il confronto è costruito mettendo a paragone chi compra a debito e chi affitta investendo la differenza: senza mutuo la differenza non c'è più, perché tutto il capitale è già nell'immobile dal primo giorno, e il conto che esce risponde a un'altra domanda. In quel caso il numero da guardare è il tasso interno di rendimento nella scheda Metriche, confrontato con quanto renderebbe lo stesso capitale investito altrove.
 
@@ -291,7 +293,7 @@ Il costo di tutta la verifica sta fra le seicento e le millecinquecento euro. Se
 
 # Parte seconda: riferimento, cella per cella
 
-Questa parte non si legge, si consulta. Sono le cinquantuno celle che accettano un valore, divise per foglio, con che cosa scrivere e perché serve. Le voci non sono scritte a memoria: sono estratte dal workbook generato, leggendo etichetta, colore di riempimento e nota di ogni cella di input, quindi l'elenco è completo per costruzione. Quando si aggiunge una cella al generatore, questa parte va rigenerata dalla stessa fonte.
+Questa parte non si legge, si consulta. Sono le quarantasei celle dei fogli Immobile, Mutuo e Locazione che accettano un valore, più quattro colonne della tabella Comproprietà, con che cosa scrivere e perché serve. Le voci non sono scritte a memoria: sono estratte dal workbook generato, leggendo etichetta, colore di riempimento e nota di ogni cella di input, quindi l'elenco è completo per costruzione. Quando si aggiunge una cella al generatore, questa parte va rigenerata dalla stessa fonte.
 
 ## Foglio Immobile, diciotto celle
 
@@ -315,7 +317,7 @@ Dalla visura, non dall'annuncio.
 
 | Cella | Che cosa scrivere | Perché serve |
 |---|---|---|
-| Categoria catastale (azzurra) | Si sceglie dall'elenco: da A/1 a A/11. | A/1, A/8 e A/9 sono escluse dall'agevolazione prima casa e scontano IVA al ventidue per cento. Decide anche il moltiplicatore del valore catastale. |
+| Categoria catastale (azzurra) | Si sceglie dall'elenco: le abitazioni da A/1 a A/11, gli uffici A/10, il gruppo B degli edifici a uso collettivo, i negozi C/1 e le altre categorie C. | A/1, A/8 e A/9 sono escluse dall'agevolazione prima casa e scontano IVA al ventidue per cento. Decide anche il moltiplicatore dell'IMU: 160 per le abitazioni, 80 per gli uffici, 55 per i negozi. Le imposte di acquisto restano invece quelle di un'abitazione, quindi per una categoria non abitativa vanno chieste al notaio. |
 | Rendita catastale (gialla) | L'importo in euro che si legge nella visura. | È la cella più importante del foglio. Serve al prezzo-valore, che è la leva fiscale più grossa dell'operazione, e all'IMU. Senza, le imposte si calcolano sul prezzo intero e si paga di più. |
 
 ### Il prezzo
@@ -370,7 +372,7 @@ Tutte vengono dal preventivo della banca, e vale la pena farsi dare il PIES, il 
 | Polizza vita o impiego, premio annuo (gialla) | Zero se non la si prende. | È facoltativa per legge: la banca non può subordinare la concessione del credito alla sua sottoscrizione. Se insiste, è una pratica scorretta e va contestata. |
 | Reddito netto mensile del richiedente (gialla) | Il netto in busta. | Serve al rapporto rata-reddito, che diventa rosso sopra il trentacinque per cento perché è lì che le banche si fermano. |
 
-## Foglio Locazione, diciassette celle
+## Foglio Locazione, diciotto celle
 
 Solo se l'immobile si mette a reddito. Confronta quattro modi di tassare lo stesso affitto, e il risultato dipende anche dalla posizione fiscale personale di chi compra: per due persone diverse il regime migliore può non essere lo stesso.
 
@@ -381,8 +383,9 @@ Solo se l'immobile si mette a reddito. Confronta quattro modi di tassare lo stes
 | Canone mensile atteso, canone libero (gialla) | Quello che si pensa di ottenere. | Da verificare sulle quotazioni OMI di locazione della zona e sugli annunci di affitto comparabili, non a sentimento. |
 | Canone mensile a canone concordato (gialla) | Quello dell'accordo territoriale. | Deriva dall'accordo del Comune, con attestazione di un'associazione firmataria. Di norma inferiore del dieci-venti per cento al libero, in cambio di un'aliquota più bassa. |
 | Ricavi lordi annui da locazione breve (gialla) | Tariffa media per notte per le notti occupate attese. | Va stimata sui dati reali della zona su tutto l'anno, non sul picco di agosto. È l'errore più comune di chi valuta il breve. |
+| Unità destinata alla locazione breve (azzurra) | `prima` oppure `successiva`. | La cedolare ridotta al 21 per cento vale per una sola unità, scelta in dichiarazione: su un'altra unità destinata alla locazione breve l'aliquota è il 26, e la cella sotto la mostra. |
 | Mesi di sfitto attesi all'anno (gialla) | Un mese è l'assunzione prudenziale standard. | Non è pessimismo: fra un contratto e l'altro il vuoto reale è di norma più lungo. Metterlo a zero è la prima cosa che falsa un rendimento. |
-| Accantonamento per morosità (gialla) | Tre per cento è un riferimento. | Uno sfratto per morosità richiede circa un anno e mezzo, durante il quale il canone non entra ma le imposte si pagano lo stesso. |
+| Accantonamento per morosità (gialla) | Tre per cento è un riferimento. | Uno sfratto per morosità richiede circa un anno e mezzo, durante il quale il canone non entra. L'imposta su quel canone non si paga solo se l'intimazione di sfratto o l'ingiunzione di pagamento parte entro il termine della dichiarazione: chi aspetta la paga su denaro mai incassato. |
 
 ### Quanto esce
 
@@ -391,18 +394,18 @@ Le prime due sono le celle da non lasciare mai al valore predefinito.
 | Cella | Che cosa scrivere | Perché serve |
 |---|---|---|
 | Spese condominiali annue totali (gialla) | Dal consuntivo, non dalla stima dell'agenzia. | Chiedere anche il verbale dell'ultima assemblea: i lavori già deliberati e non ancora fatti sono un costo tuo che arriva dopo il rogito, e non compare in nessun annuncio. |
-| Aliquota IMU deliberata dal Comune (gialla) | Dalla delibera comunale dell'anno in corso, che `valuta.py comune --nome "..."` raggiunge con un collegamento diretto. | Non dal valore base di legge. I Comuni possono azzerarla o portarla all'1,06 per cento: sul valore base l'IMU stimata può sbagliare di un quarto, ogni anno per tutta la durata del possesso. |
+| Aliquota IMU deliberata dal Comune (gialla) | Dalla delibera comunale dell'anno in corso, che `valuta.py comune --nome "..."` raggiunge con un collegamento diretto. | Non dal valore base di legge. I Comuni possono azzerarla o portarla all'1,06 per cento, e all'1,14 dove è rimasta la maggiorazione ex TASI: sul valore base l'IMU stimata può sbagliare di un quarto, ogni anno per tutta la durata del possesso. |
 | Quota a carico del proprietario (gialla) | Quaranta per cento è un riferimento. | La ripartizione fra proprietario e inquilino segue la tabella degli oneri accessori: la straordinaria al proprietario, l'ordinaria all'inquilino. |
 | Manutenzione ordinaria, quota del valore (gialla) | Un per cento del valore l'anno. | È la regola empirica, e copre caldaia, infissi, elettrodomestici e tinteggiature fra un inquilino e l'altro. |
 | Assicurazione fabbricato (gialla) | Il premio annuo. | Esiste anche senza mutuo, e a zero il conto economico è ottimistico. |
-| Gestione affidata a terzi, quota del canone (gialla) | Zero se si gestisce da soli. | Un property manager costa il dieci per cento sul lungo periodo, il venti sul breve. |
+| Gestione affidata a terzi, quota del canone (gialla) | Zero se si gestisce da soli. | Un property manager costa il dieci per cento sul lungo periodo, il venti sul breve. È una quota del ricavo, quindi nei fogli Rischio e Scenari cala quando il canone cala, e nel foglio Confronto immobili segue il canone di ciascun annuncio. |
 | Costi variabili della locazione breve (gialla) | Quindici per cento è un riferimento. | Pulizie, biancheria, utenze, commissioni dei portali, consumabili. Sono calcolati sui ricavi e non sull'utile. |
 
 ### Il proprio tempo, e la propria posizione fiscale
 
 | Cella | Che cosa scrivere | Perché serve |
 |---|---|---|
-| Aliquota marginale IRPEF del contribuente (gialla) | Lo scaglione in cui cade l'ultimo euro di reddito. | Ventitré per cento fino a ventottomila euro, trentatré fino a cinquantamila, quarantatré oltre. Serve solo al confronto con il regime ordinario, ma è la cella che rende il confronto personale e non generico. |
+| Altri redditi IRPEF del proprietario (gialla) | Il reddito imponibile annuo senza questo canone. | Il foglio calcola da qui l'aliquota IRPEF che grava sul canone: ventitré per cento fino a ventottomila euro, trentatré fino a cinquantamila, quarantatré oltre, e una media se il canone attraversa uno scaglione. Serve solo al confronto con il regime ordinario, ma è la cella che rende il confronto personale e non generico. |
 | Ore all'anno dedicate alla gestione (gialla) | Trenta è l'ordine di grandezza di una locazione lunga che va liscia. | Una locazione breve gestita in proprio sta su un altro ordine di grandezza, dalle duecento ore in su. |
 | Valore di un'ora del proprio tempo (gialla) | Zero per escludere la voce dal conto. | Un riferimento onesto è il proprio costo orario netto, oppure quanto si pagherebbe qualcuno per farlo al posto proprio. |
 | Moltiplicatore del tempo per la locazione breve (gialla) | Sei volte il tempo della locazione lunga. | La locazione breve non è un investimento passivo: è più vicina a un mestiere, e va confrontata con gli altri regimi tenendone conto. |
@@ -451,40 +454,40 @@ E poi, prima di firmare, due contatori che non sono numeri di rendimento ma di l
 
 Il file arriva con valori d'esempio ovunque, e vanno tutti sostituiti. Due però meritano di essere ripetute perché sono quelle che più spesso si lasciano come sono e falsano il risultato: l'**aliquota IMU**, che va presa dalla delibera del tuo Comune, e le **spese condominiali**, che vanno prese dal consuntivo.
 
-## Un immobile vero, dall'inizio alla fine
+## Un immobile d'esempio, dall'inizio alla fine
 
-Trilocale di settantacinque metri quadri a Civitanova Marche, in via Martiri di Belfiore. Richiesta ottantanovemila euro, già locato e arredato, primo e ultimo piano. È l'immobile `house_1` del registro, e lo si usa qui perché è l'unico dei quattordici a registro che ha un canone: il canone è il dato che sblocca il rendimento.
+I numeri di questo capitolo sono inventati, e lo sono apposta: servono a vedere come si legge il risultato, e un esempio scritto in un documento pubblico non deve raccontare una trattativa vera. Sono però calcolati dal motore del progetto, quindi si possono rifare inserendo gli stessi dati.
 
-Ipotesi dichiarate: prezzo trattato ottantaduemila euro, mutuo di sessantacinquemilaseicento all'ottanta per cento del prezzo, tasso 3,2 per cento su venticinque anni, canone cinquecentocinquanta euro al mese, cedolare secca. L'aliquota IMU è quella base di legge perché la delibera del Comune non è ancora stata letta: è uno dei quattro controlli che il foglio segnala come non superati.
+Trilocale di settantacinque metri quadri, richiesta centomila euro, già locato. Ipotesi dichiarate: acquisto da privato senza agevolazione prima casa, mutuo di ottantamila euro, tasso 3,2 per cento su venticinque anni, canone seicentocinquanta euro al mese, cedolare secca sul canone libero, un mese di sfitto l'anno e tre per cento di morosità. Rendita catastale e spese condominiali non sono ancora note, come succede quasi sempre al primo contatto, e il foglio le segnala fra i controlli non superati.
 
 | Grandezza | Valore | Lettura |
 |---|---|---|
-| Costo reale | 90.705 € | contro 82.000 di prezzo: 10,6 per cento di costi accessori |
-| Cassa al rogito | 25.105 € | da avere sul conto il giorno dell'atto |
-| Rendimento netto | 3,23 % | nominale; 1,21 per cento reale, al netto del due di inflazione |
-| Cap rate | 4,59 % | il rendimento dell'immobile, prima del debito e delle imposte |
-| Cash on cash | -3,52 % | sul capitale proprio: la cassa del primo anno è negativa |
-| Cash flow annuo | -883 € | cioè settantaquattro euro al mese di tasca propria |
-| DSCR | 1,09 | sopra uno: il reddito operativo copre la rata |
-| Prezzo massimo | 70.524 € | per rendere il quattro per cento netto: sconto da ottenere 11.476 |
+| Costo reale | 118.160 € | contro 100.000 di prezzo: 18,2 per cento di costi accessori, metà dei quali è l'imposta di registro al nove per cento |
+| Cassa al rogito | 38.160 € | da avere sul conto il giorno dell'atto |
+| Rendimento netto | 2,92 % | nominale; 0,90 per cento reale, al netto del due di inflazione |
+| Cap rate | 4,15 % | il rendimento dell'immobile, prima del debito e delle imposte |
+| Cash on cash | -3,16 % | sul capitale proprio: la cassa del primo anno è negativa |
+| Cash flow annuo | -1.207 € | cioè centouno euro al mese di tasca propria |
+| DSCR | 1,05 | sopra uno: il reddito operativo copre la rata |
+| Prezzo massimo | 79.799 € | per rendere il quattro per cento netto: sconto da ottenere 20.201 |
 
 ### Come si legge questa tabella
 
-C'è una cosa che sembra una contraddizione e non lo è, e capirla è capire come funziona la leva. Il cap rate è 4,59 per cento e il denaro costa 3,2: l'immobile rende più del mutuo, quindi il debito dovrebbe aiutare. E invece il cash on cash è negativo e ogni mese escono settantaquattro euro.
+C'è una cosa che sembra una contraddizione e non lo è, e capirla è capire come funziona la leva. Il cap rate è 4,15 per cento e il denaro costa 3,2: l'immobile rende più del mutuo, quindi il debito dovrebbe aiutare. E invece il cash on cash è negativo e ogni mese escono centouno euro.
 
-Le due cose convivono perché misurano periodi diversi. Il cap rate confronta il reddito con il costo del denaro, cioè i soli interessi. La rata, invece, contiene anche la quota capitale: quei settantaquattro euro al mese non sono una perdita, sono risparmio forzato che va a ridurre il debito e che alla rivendita si ritrova. Il DSCR a 1,09 dice la stessa cosa dall'altro lato: il reddito operativo copre la rata, e il cash flow diventa negativo solo dopo aver pagato l'imposta sul canone.
+Le due cose convivono perché misurano grandezze diverse. Il cap rate confronta il reddito con il costo del denaro, cioè i soli interessi. La rata, invece, contiene anche la quota capitale: quei centouno euro al mese non sono una perdita, sono risparmio forzato che va a ridurre il debito e che alla rivendita si ritrova. Il DSCR a 1,05 dice la stessa cosa dall'altro lato: il reddito operativo copre la rata, e il cash flow diventa negativo solo dopo aver pagato l'imposta sul canone.
 
-La lettura pratica è quindi che l'operazione è sana ma assorbe cassa nei primi anni, e la domanda non è se conviene ma se quei settantaquattro euro al mese si possono sostenere per anni anche in un anno in cui l'immobile resta vuoto tre mesi invece di uno. A quella domanda risponde il foglio Scenari, e va guardata prima di fare la proposta.
+La lettura pratica è quindi che l'operazione si regge ma assorbe cassa nei primi anni, e la domanda non è solo se conviene ma se quei centouno euro al mese si possono sostenere per anni, anche in un anno in cui l'immobile resta vuoto tre mesi invece di uno. A quella domanda risponde il foglio Scenari, e va guardata prima di fare la proposta.
 
-### Perché lo scarto sulla zona qui non dice niente
+### Quando lo scarto sulla zona non dice niente
 
-La scheda riporta uno scarto di meno 43,5 per cento sulla quotazione di zona, e sembra un affare enorme. Non lo è: la zona OMI di questo immobile non è ancora stata assegnata, e in sua assenza il modello usa la forbice dell'intero Comune, che va da novecento a tremilatrecento euro il metro quadro. Su un intervallo così largo lo scarto è quasi privo di significato. Assegnare la zona richiede di guardare dove cade l'indirizzo sulla mappa delle zone omogenee, e via Martiri di Belfiore non compare in nessuna delle tredici descrizioni: va determinata, non indovinata.
+Se la zona OMI dell'immobile non è ancora stata assegnata, il modello usa la forbice dell'intero Comune, che può andare per esempio da novecento a tremilatrecento euro il metro quadro. Il nostro trilocale, a milletrecentotrentatré euro il metro, risulterebbe del trentasette per cento sotto il valore centrale e sembrerebbe un affare enorme. Non lo è: su un intervallo così largo lo scarto è quasi privo di significato. Assegnare la zona richiede di guardare dove cade l'indirizzo sulla mappa delle zone omogenee, e quando la via non compare in nessuna descrizione va determinata, non indovinata.
 
 ### Che cosa manca, e che cosa cambierebbe
 
-La rendita catastale: senza, il prezzo-valore non si applica e le imposte sono calcolate sul prezzo intero, cioè millesettecentoquaranta euro invece dei circa millecento che si pagherebbero con l'opzione. È la voce che, arrivando, abbassa di più il costo.
+La rendita catastale: senza, il prezzo-valore non si applica e le imposte di trasferimento sono calcolate sul prezzo intero, cioè 9.100 euro invece dei 5.203 che si pagherebbero con una rendita di 450 euro. Arrivando abbassa quindi il costo, ma porta anche l'IMU, che senza rendita vale zero e con quella rendita, all'aliquota massima, vale circa 801 euro l'anno: per questo un risultato calcolato senza rendita è ottimista e non prudente.
 
-La zona OMI, che rende leggibile lo scarto, oggi illeggibile. Le spese condominiali, oggi a zero, quindi il reddito operativo netto di quattromilacentosessantacinque euro è sovrastimato di tutto il loro importo: su un trilocale in condominio parliamo di sette-novecento euro l'anno, che si mangiano un quinto del reddito operativo. La categoria catastale, che decide il moltiplicatore del valore catastale e l'eventuale esclusione dall'agevolazione.
+La zona OMI, che rende leggibile lo scarto. Le spese condominiali, oggi a zero, quindi il reddito operativo netto di 4.902 euro è sovrastimato di tutta la quota che resta al proprietario. La categoria catastale, che decide il moltiplicatore del valore catastale e l'eventuale esclusione dall'agevolazione.
 
 Sono quattro dati, si ottengono con una mail e una visura, e finché mancano ogni numero qui sopra va letto come provvisorio. La scheda di trattativa lo dichiara in testa, in giallo, invece di far finta di essere completa.
 
