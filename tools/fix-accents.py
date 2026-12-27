@@ -60,6 +60,45 @@ import os
 import re
 import sys
 
+
+# Le macro LaTeX il cui argomento e' un identificatore e non prosa. Il loro contenuto
+# non va mai accentato ne' normalizzato: un'etichetta accentata compila soltanto se
+# ogni riferimento viene riscritto insieme a essa, e un riferimento rimasto indietro
+# produce due punti di domanda nel PDF senza che nulla lo segnali. E' lo stesso
+# principio per cui nei file Markdown si salta il contenuto dei blocchi recintati:
+# dentro un file convivono due linguaggi, e soltanto uno dei due vuole gli accenti.
+IDENTIFICATORI_TEX = re.compile(
+    r"\\(?:label|ref|pageref|eqref|autoref|cite|nocite|input|include"
+    r"|includegraphics|bibitem|hypertarget|hyperlink|url|href|usepackage"
+    r"|documentclass|newcommand|renewcommand|newenvironment|begin|end)"
+    r"(?:\[[^\]]*\])?"
+    r"\{[^{}]*\}")
+
+
+def maschera_identificatori(testo):
+    """Sostituisce gli argomenti-identificatore con segnaposto inerti.
+
+    Il segnaposto non contiene lettere accentabili, apostrofi ne' trattini, quindi
+    nessuna regola degli strumenti lo tocca. Restituisce il testo mascherato e la
+    lista degli originali, nell'ordine in cui vanno ripristinati.
+    """
+    salvati = []
+
+    def sostituisci(m):
+        salvati.append(m.group(0))
+        return "%sTEXID%d%s" % (SEGNAPOSTO, len(salvati) - 1, SEGNAPOSTO)
+
+    return IDENTIFICATORI_TEX.sub(sostituisci, testo), salvati
+
+
+def ripristina_identificatori(testo, salvati):
+    for i, originale in enumerate(salvati):
+        testo = testo.replace("%sTEXID%d%s" % (SEGNAPOSTO, i, SEGNAPOSTO), originale)
+    return testo
+
+
+SEGNAPOSTO = chr(0)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # ---------------------------------------------------------------------------
@@ -161,6 +200,18 @@ def per_suffisso(parola):
 # non seguita da un'altra lettera (per non colpire l'elisione come dell'area).
 CANDIDATO = re.compile(r"\b([A-Za-z]+)['’](?![A-Za-z])")
 
+# Il residuo della doppia correzione, che nessuna delle due liste sopra può cogliere
+# perché la parola non finisce più con una lettera ASCII. Nasce così: un testo scritto
+# nella convenzione con l'apostrofo, per esempio perche', riceve prima la correzione
+# degli accenti mancanti, che accenta la vocale e lascia l'apostrofo dov'era, e il
+# risultato è perché seguito da apostrofo. In italiano quella sequenza non esiste mai,
+# perché l'apostrofo dopo una vocale già accentata non sostituisce nulla e non elide
+# nulla, quindi la correzione è togliere l'apostrofo e non decidere fra due letture.
+# La causa è stata rimossa in `fix-missing-accents.py`, che ora non tocca una parola
+# seguita da apostrofo; questo resta perché i file corrotti prima di quella correzione
+# esistono, e un difetto senza il suo rimedio è un difetto che si porta a mano.
+RESIDUO_DOPPIA_CORREZIONE = re.compile(r"([àèéìòù])['’](?![A-Za-z])")
+
 # Impostata dalla riga di comando. Quando è vera, dà viene trattata
 # come indicativo e convertita. Resta falsa per default perché la
 # scelta prudente è non decidere al posto di chi conosce il testo.
@@ -189,10 +240,21 @@ def segmenta_markdown(testo):
     """
     tratti = []
     dentro_recinto = False
+    # Il front matter e' metadato e non prosa: un tag accentato e' un tag diverso, e
+    # due tag che differiscono per un accento non si uniscono in alcun indice. Si
+    # riconosce solo in apertura di file, perche' altrove tre trattini sono una linea.
+    dentro_front = testo.startswith('---' + chr(10))
+    prima_riga = True
     recinto = None
     # Si itera conservando l'a capo dentro la riga, così la concatenazione è esatta.
     for riga in testo.splitlines(keepends=True):
         nudo = riga.rstrip("\n")
+        if dentro_front:
+            tratti.append(("verbatim", riga))
+            if not prima_riga and nudo.strip() == '---':
+                dentro_front = False
+            prima_riga = False
+            continue
         m = re.match(r"^\s*(`{3,}|~{3,})", nudo)
         if not dentro_recinto and m:
             dentro_recinto, recinto = True, m.group(1)[0] * 3
@@ -209,6 +271,22 @@ def segmenta_markdown(testo):
                 continue
             tratti.append(("verbatim" if pezzo.startswith("`") else "prosa", pezzo))
     return tratti
+
+
+def togli_residuo(testo, statistiche):
+    """Toglie l'apostrofo rimasto dopo una vocale gia' accentata.
+
+    Non decide nulla e non ha casi ambigui, che e' la ragione per cui non riporta
+    residui: una vocale accentata seguita da apostrofo non e' una forma dell'italiano,
+    quindi l'unica lettura possibile e' che l'apostrofo sia di troppo. Il conteggio
+    entra nelle statistiche sotto una chiave propria, cosicche' una corsa dichiari
+    quante volte ha riparato invece di quante volte ha convertito.
+    """
+    def sostituisci(m):
+        statistiche["residuo-apostrofo"] = statistiche.get("residuo-apostrofo", 0) + 1
+        return m.group(1)
+
+    return RESIDUO_DOPPIA_CORREZIONE.sub(sostituisci, testo)
 
 
 def converti_prosa(testo, statistiche, residui, ambigui, per_regola=None):
@@ -242,7 +320,8 @@ def converti_prosa(testo, statistiche, residui, ambigui, per_regola=None):
         residui[chiave] = residui.get(chiave, 0) + 1
         return m.group(0)
 
-    return CANDIDATO.sub(sostituisci, testo)
+    testo = CANDIDATO.sub(sostituisci, testo)
+    return togli_residuo(testo, statistiche)
 
 
 def elabora(percorso, statistiche, residui, ambigui):
@@ -254,6 +333,14 @@ def elabora(percorso, statistiche, residui, ambigui):
     corpo = grezzo[3:] if bom else grezzo
     crlf = b"\r\n" in corpo
     testo = corpo.decode("utf-8").replace("\r\n", "\n")
+
+    # Su un file .tex gli identificatori si mascherano prima di convertire: il nome di
+    # un'etichetta o di una chiave bibliografica non e' prosa, e riscriverlo produce un
+    # riferimento irrisolto silenzioso invece di un errore.
+    tex = percorso.lower().endswith((".tex", ".sty", ".cls", ".lytex"))
+    salvati = []
+    if tex:
+        testo, salvati = maschera_identificatori(testo)
 
     if percorso.lower().endswith(".py"):
         nuovo = converti_python(testo, statistiche, residui, ambigui)
@@ -270,6 +357,9 @@ def elabora(percorso, statistiche, residui, ambigui):
     else:
         nuovo = converti_prosa(testo, statistiche, residui, ambigui)
 
+    if tex:
+        nuovo = ripristina_identificatori(nuovo, salvati)
+        testo = ripristina_identificatori(testo, salvati)
     if nuovo == testo:
         return False, None
     uscita = nuovo.replace("\n", "\r\n") if crlf else nuovo
@@ -308,6 +398,16 @@ _AP = chr(39) + chr(0x2019)
 CANDIDATO_CODICE = re.compile(
     r"(?<![A-Za-z" + _AP + r"])([A-Za-z]+)[" + _AP + r"](?![A-Za-z])")
 
+# Una citazione fra apici singoli dentro una stringa, un docstring o un commento, aperta da
+# un apice che non segue una lettera. Il riconoscitore qui sopra guarda solo il carattere
+# prima della parola, quindi proteggeva 'tipo' ma non 'nessuna lingua': la seconda parola
+# della citazione non e' preceduta dall'apice, e il suo apice di chiusura diventava un
+# accento. Il 2026-10-20, in un progetto istanziato, f"{d['nessuna lingua']}" e' diventato
+# una stringa non terminata. Lo stesso valeva per il residuo: in 'meta' + accento l'apice
+# dopo la vocale accentata e' la chiusura, non un apostrofo di troppo. La citazione intera
+# quindi non si tocca.
+CITAZIONE_SINGOLA = re.compile(r"(?<![A-Za-z])[" + _AP + r"][^" + _AP + r"\n]*[" + _AP + r"]")
+
 STRINGA_DOPPIA = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 DOCSTRING = re.compile(r'"""(?:.|\n)*?"""')
 
@@ -344,7 +444,16 @@ def converti_lista_bianca(testo, statistiche, residui, ambigui):
         residui[chiave] = residui.get(chiave, 0) + 1
         return m.group(0)
 
-    return CANDIDATO_CODICE.sub(sostituisci, testo)
+    def converti(pezzo):
+        return togli_residuo(CANDIDATO_CODICE.sub(sostituisci, pezzo), statistiche)
+
+    pezzi, pos = [], 0
+    for m in CITAZIONE_SINGOLA.finditer(testo):
+        pezzi.append(converti(testo[pos:m.start()]))
+        pezzi.append(m.group(0))
+        pos = m.end()
+    pezzi.append(converti(testo[pos:]))
+    return "".join(pezzi)
 
 
 def converti_python(testo, statistiche, residui, ambigui):
@@ -386,6 +495,53 @@ def converti_python(testo, statistiche, residui, ambigui):
     return "\n".join(righe)
 
 
+# Se falso, i file sotto .claude/templates/ non si riscrivono: vedi la guardia in raccolta.
+MODELLI_AMMESSI = False
+
+# Le estensioni di codice sorgente, che lo strumento non riscrive: vedi la guardia in main e
+# quella in raccolta per il file passato per nome.
+SORGENTI = {".ts", ".tsx", ".js", ".jsx", ".py", ".java", ".c", ".h", ".cpp", ".cs",
+            ".go", ".rb", ".php", ".rs", ".swift", ".kt", ".sql", ".sh", ".ps1"}
+# Se vero, un sorgente passato per nome si accetta comunque; con SOLO_LETTURA non si scrive.
+ANCHE_SORGENTI = False
+SOLO_LETTURA = False
+
+
+def visibili_a_git(radice):
+    """I file che git potrebbe committare sotto `radice` e le cartelle che li contengono.
+
+    Restituisce (file, cartelle) come insiemi di percorsi normalizzati, o None se git non
+    risponde. Stessa vista di fix-dashes.py: una cartella ignorata da git non arriva mai in un
+    commit, e percorrerla ferma la chiusura per testo che non verra' pubblicato. Caso del
+    2026-12-15 in un progetto istanziato: il corpus normativo scaricato in data/, ignorato e
+    verbatim, 290.000 file con la grafia della fonte, faceva fallire questo controllo a ogni
+    chiusura con quattro milioni di sostituzioni che nessun commit avrebbe contenuto.
+    """
+    import subprocess
+    try:
+        uscita = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            cwd=radice, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if uscita.returncode != 0:
+        return None
+    file, cartelle = set(), set()
+    for p in uscita.stdout.decode("utf-8", "replace").split("\0"):
+        if not p:
+            continue
+        completo = os.path.normcase(os.path.abspath(os.path.join(radice, p)))
+        file.add(completo)
+        d = os.path.dirname(completo)
+        while d not in cartelle:
+            cartelle.add(d)
+            su = os.path.dirname(d)
+            if su == d:
+                break
+            d = su
+    return file, cartelle
+
+
 def raccogli(percorsi, estensioni):
     # Uno strumento che riscrive testo italiano non deve riscrivere il proprio sorgente:
     # i suoi casi di prova contengono di proposito le sequenze che cerca, e una corsa su
@@ -394,25 +550,184 @@ def raccogli(percorsi, estensioni):
     # Gli strumenti tipografici della stessa famiglia si escludono a vicenda, non solo se
     # stessi: i loro casi di prova contengono di proposito le sequenze che cercano, e una
     # corsa incrociata li altera. E' accaduto tre volte durante lo sviluppo.
-    FAMIGLIA = {"fix-accents.py", "fix-missing-accents.py", "fix-dashes.py"}
+    # Le copie dei modelli sotto .claude/templates/ non si correggono dentro il progetto
+    # che le ospita: sono copie di questo template, e riscriverle la' allarga la divergenza
+    # che la loro ri-propagazione esiste per chiudere. Il divieto viveva nella sola prosa di
+    # CLAUDE.md ed e' stato violato due volte nella stessa sessione, la seconda meno di un'ora
+    # dopo averlo scritto come regola: una convenzione che un comando puo' violare per
+    # distrazione va difesa dal comando, non dalla memoria di chi lo lancia. La difesa e'
+    # quindi strutturale, come l'auto-esclusione qui sopra, e parla invece di tacere.
+    def sotto_templates(percorso):
+        parti = os.path.abspath(percorso).replace("\\", "/").split("/")
+        for i in range(len(parti) - 1):
+            if parti[i] == ".claude" and parti[i + 1] == "templates":
+                return True
+        return False
+
+    # La famiglia non sono soltanto i tre convertitori: sono anche il banco di prova che li
+    # esercita e l'elenco delle esclusioni, perche' entrambi contengono di proposito le forme
+    # che gli strumenti cercano. Una corsa che li riscrivesse romperebbe le prove invece di
+    # correggere un testo, ed e' lo stesso genere di ricorsione che l'auto-esclusione previene.
+    FAMIGLIA = {"fix-accents.py", "fix-missing-accents.py", "fix-dashes.py",
+                "test-tipografia.py", "dashes-exclude.txt", "accents-exclude.txt"}
     IO_STESSO = os.path.abspath(__file__)
+
+    # Esclusioni per singolo file, con lo stesso formato e la stessa regola di fix-dashes.py:
+    # una voce senza motivo viene rifiutata. Aggiunte il 2026-09-23 (voce C-46) per una ragione
+    # che vale la pena scrivere qui, perche' e' il difetto che questo meccanismo chiude.
+    # Il 2026-09-01 una passata di questo strumento rovino' `refactor-53`, che contiene le
+    # grafie sbagliate COME DATO, cioe' come esempi di cio' che lo strumento corregge. La
+    # scheda `refactor-54` racconto' l'errore, ne trasse la conclusione giusta - una nota in
+    # prosa non e' una guardia - e mostro' un frammento di codice come rimedio. Quel codice
+    # non e' mai atterrato: verificato sull'intera storia del repository, zero occorrenze.
+    # Per ventidue giorni il rimedio e' esistito solo nella scheda che lo mostrava, ed e' una
+    # condizione peggiore dell'assenza dichiarata, perche' chi legge smette di cercare.
+    esclusi, malformate = leggi_esclusioni()
+    if malformate:
+        print("esclusioni senza motivo, rifiutate:", file=sys.stderr)
+        for r in malformate:
+            print("  %s" % r, file=sys.stderr)
+        raise SystemExit(1)
+
+    def relativo(percorso):
+        """Il percorso relativo alla radice del repository, oppure None se sta fuori.
+
+        Su Windows `relpath` solleva quando i due percorsi stanno su unita' diverse, e non e'
+        un caso di scuola: lo strumento puo' legittimamente essere puntato su una cartella
+        altrove, per esempio su una copia di prova. Le esclusioni sono dichiarate relative alla
+        radice, quindi un file fuori dalla radice non puo' essere escluso: si risponde None e
+        chi chiama lo tratta come non escluso, invece di interrompere il programma.
+        """
+        try:
+            return os.path.normpath(os.path.relpath(os.path.abspath(percorso), ROOT))
+        except ValueError:
+            return None
+
+    def escluso(percorso):
+        rel = relativo(percorso)
+        if rel is None:
+            return False
+        r = rel.replace(os.sep, "/")
+        # una riga che finisce con la barra esclude il sottoalbero, come in fix-dashes
+        return rel in esclusi or r in esclusi or any(p.endswith("/") and r.startswith(p) for p in esclusi)
+
     file = []
     for p in percorsi:
         ap = p if os.path.isabs(p) else os.path.join(ROOT, p)
+        if not os.path.exists(ap):
+            # C-52: un percorso relativo si cercava soltanto dalla radice del progetto, e se non
+            # esisteva os.walk non produceva niente e lo strumento rispondeva "0 file esaminati, 0
+            # da modificare", cioe' un successo vuoto. Lanciato da un'altra cartella, anche un file
+            # vero spariva cosi'. Ora si cerca anche dalla cartella corrente, e se non esiste in
+            # nessuno dei due posti lo strumento si ferma invece di dichiarare che va tutto bene.
+            dal_cwd = os.path.abspath(p)
+            if os.path.exists(dal_cwd):
+                ap = dal_cwd
+            else:
+                print("percorso inesistente: {} (cercato dalla radice del progetto e dalla "
+                      "cartella corrente)".format(p), file=sys.stderr)
+                sys.exit(2)
         if os.path.isfile(ap):
+            if sotto_templates(ap) and not MODELLI_AMMESSI:
+                print(f"rifiutato, sta sotto .claude/templates/: {p}", file=sys.stderr)
+                continue
+            if escluso(ap):
+                # Il salto si dichiara invece di tacere: una protezione silenziosa sembra una
+                # svista a chi guarda l'uscita, ed e' cosi' che una guardia smette di esistere.
+                rel = relativo(ap)
+                print(f"escluso ({motivo_esclusione(esclusi, rel)}): {rel}", file=sys.stderr)
+                continue
+            # Un sorgente passato per nome non passa dal filtro delle estensioni, quindi la
+            # guardia di main sulle estensioni non lo vedeva: il 2026-10-20, in un progetto
+            # istanziato, una stringa Python che finiva con a e apostrofo ha perso la virgoletta
+            # di chiusura e il file non compilava piu'. Si rifiuta e si dice perche'.
+            est = os.path.splitext(ap)[1].lower()
+            if est in SORGENTI and not ANCHE_SORGENTI and not SOLO_LETTURA:
+                print(f"rifiutato, e' un sorgente ({est}): {p}. In una stringa fra apici singoli "
+                      "la correzione puo' mangiare la virgoletta di chiusura; --check ispeziona "
+                      "senza scrivere, --anche-sorgenti forza", file=sys.stderr)
+                sys.exit(2)
             if os.path.abspath(ap) != IO_STESSO and os.path.basename(ap) not in FAMIGLIA:
                 file.append(ap)
             continue
+        VISTA = visibili_a_git(ap)
         for radice, cartelle, nomi in os.walk(ap):
+            if VISTA is not None:
+                cartelle[:] = [c for c in cartelle
+                               if os.path.normcase(os.path.abspath(os.path.join(radice, c))) in VISTA[1]]
             cartelle[:] = [c for c in cartelle
                            if c not in (".git", "__pycache__", "node_modules",
                                         ".venv", "_notes")]
+            # Una cartella marcata .md-unwrap-ignore contiene materiale di confronto byte per
+            # byte, e riscriverne anche una lettera lo invalida. Il marcatore lo rispettavano
+            # md-unwrap e il controllo dei comandi, non i tre strumenti tipografici: una
+            # protezione dichiarata che due strumenti su cinque non vedevano, cioe' nessuna
+            # protezione. Qui il ramo si pota invece di filtrare i singoli file, perche' il
+            # marcatore parla della cartella.
+            if ".md-unwrap-ignore" in nomi:
+                cartelle[:] = []
+                continue
             for n in sorted(nomi):
                 if os.path.splitext(n)[1].lower() in estensioni:
                     completo = os.path.join(radice, n)
+                    if VISTA is not None and os.path.normcase(os.path.abspath(completo)) not in VISTA[0]:
+                        continue
+                    if sotto_templates(completo) and not MODELLI_AMMESSI:
+                        continue
+                    if escluso(completo):
+                        rel = relativo(completo)
+                        print(f"escluso ({motivo_esclusione(esclusi, rel)}): {rel}", file=sys.stderr)
+                        continue
                     if os.path.abspath(completo) != IO_STESSO and n not in FAMIGLIA:
                         file.append(completo)
     return file
+
+
+def motivo_esclusione(esclusi, rel):
+    """Il motivo dichiarato per un file, o per la cartella esclusa che lo contiene."""
+    r = rel.replace(os.sep, "/")
+    return esclusi.get(rel) or esclusi.get(r) or next(
+        (m for p, m in esclusi.items() if p.endswith("/") and r.startswith(p)), "")
+
+
+def leggi_esclusioni():
+    """Le esclusioni per singolo file, con il motivo obbligatorio.
+
+    Stesso formato e stessa regola di `tools/dashes-exclude.txt`: una riga per percorso, il
+    motivo dopo un cancelletto, e una voce senza motivo viene rifiutata invece di essere
+    applicata in silenzio. Il senso di quella severita' e' costringere a dichiarare la ragione
+    nel momento in cui si esclude, perche' un'esclusione senza motivo e' indistinguibile da una
+    dimenticanza il giorno in cui qualcuno la rilegge.
+
+    I due elenchi restano separati e non condivisi, ed e' una scelta dosata: le esclusioni dei
+    trattini sono specifiche dei trattini (una tabella di sostituzione, un documento copiato
+    verbatim) e non valgono per gli accenti. La duplicazione del LETTORE, invece, e' la terza
+    occorrenza della stessa forma in questa famiglia di strumenti, quindi e' il momento in cui
+    la regola del tre direbbe di estrarre: non e' stato fatto qui perche' toccare tutti e tre
+    gli strumenti per un'estrazione va fatto come passo dichiarato e non dentro la chiusura di
+    un'altra voce. Annotato come debito invece che nascosto.
+    """
+    percorso = os.path.join(ROOT, "tools", "accents-exclude.txt")
+    esclusi, malformate = {}, []
+    if not os.path.exists(percorso):
+        return esclusi, malformate
+    with open(percorso, "rb") as f:
+        for riga in f.read().decode("utf-8").splitlines():
+            riga = riga.strip()
+            if not riga or riga.startswith("##"):
+                continue
+            if "#" not in riga:
+                malformate.append(riga)
+                continue
+            p, motivo = riga.split("#", 1)
+            p, motivo = p.strip(), motivo.strip()
+            if not p or not motivo:
+                malformate.append(riga)
+                continue
+            # una cartella intera si dichiara con la barra finale, che normpath toglierebbe
+            chiave = os.path.normpath(p).replace(os.sep, "/") + "/" if p.endswith("/") else os.path.normpath(p)
+            esclusi[chiave] = motivo
+    return esclusi, malformate
 
 
 def autotest():
@@ -475,6 +790,12 @@ def autotest():
         # e le due cose convivono sulla stessa riga
         ("# " + Q + "tipo" + Q + " e la modalita" + Q + " scelta",
          "# " + Q + "tipo" + Q + " e la modalit\u00e0 scelta"),
+        # una chiave di piu' parole dentro una f-string resta intera (lezione del 2026-10-20)
+        ("s = f" + DQ + "{d[" + Q + "nessuna lingua" + Q + "]} e" + Q + " qui" + DQ,
+         "s = f" + DQ + "{d[" + Q + "nessuna lingua" + Q + "]} \u00e8 qui" + DQ),
+        # e l'apice dopo una vocale accentata, se chiude una citazione, non e' un residuo
+        ("t = " + DQ + "la chiave " + Q + "met\u00e0" + Q + " resta" + DQ,
+         "t = " + DQ + "la chiave " + Q + "met\u00e0" + Q + " resta" + DQ),
     ]
     fallite = 0
     for ingresso, atteso in casi:
@@ -520,12 +841,26 @@ def main():
     ap.add_argument("--da-indicativo", action="store_true",
                     help="converte dà nella forma con accento grave. Da usare solo dopo aver letto i contesti e accertato che nessuno sia un imperativo, perché l'imperativo di dare si scrive con l'apostrofo")
     ap.add_argument("percorsi", nargs="*", default=["."])
+    # L'interruttore esiste perche' la guardia ha due lati. Dentro un progetto che ospita
+    # le copie dei modelli il divieto e' giusto e va imposto. Dentro questo template quei
+    # file sono invece gli originali, ed e' proprio li' che vanno corretti: una guardia
+    # senza scappatoia avrebbe trasformato una protezione in un difetto nuovo. Il difetto
+    # e' stato visto durante la prova della guardia stessa, non dopo.
+    ap.add_argument("--includi-modelli", action="store_true",
+                    help="permette di scrivere anche sotto .claude/templates/, "
+                         "che serve nel template dove quei file sono gli originali")
     ap.add_argument("--check", action="store_true", help="non scrive, riporta")
     ap.add_argument("--residui", action="store_true",
                     help="elenca solo le forme non in lista bianca")
     ap.add_argument("--ext", default=".md,.tex,.txt",
                     help="estensioni da trattare, separate da virgola")
+    ap.add_argument("--anche-sorgenti", action="store_true",
+                    help="accetta un file di codice sorgente passato per nome")
     args = ap.parse_args()
+    global MODELLI_AMMESSI, ANCHE_SORGENTI, SOLO_LETTURA
+    MODELLI_AMMESSI = args.includi_modelli
+    ANCHE_SORGENTI = args.anche_sorgenti
+    SOLO_LETTURA = args.check or args.residui
 
     if args.autotest:
         return autotest()
@@ -535,6 +870,35 @@ def main():
 
     estensioni = set(e if e.startswith(".") else "." + e
                      for e in args.ext.split(","))
+
+    # Guardia sui sorgenti, aggiunta il 2026-09-17 dopo un danno reale.
+    #
+    # Lanciato con `--ext .ts --ext .tsx` su un progetto React, questo strumento ha prodotto
+    # settecentotrentasei sostituzioni e **rotto la compilazione**. La causa non e' un caso limite
+    # esotico: in un linguaggio con le stringhe fra apici singoli, un letterale come `'che'`
+    # termina con la sequenza `e'`, che e' esattamente il bersaglio piu' frequente della tabella.
+    # La sostituzione produce `'che` senza chiusura, cioe' `Unterminated string literal`.
+    #
+    # La lezione, che vale oltre questo strumento: **una regola di prosa applicata a un file che
+    # contiene due linguaggi va applicata solo al linguaggio giusto.** E' lo stesso problema gia'
+    # risolto per i file di composizione tipografica, dove gli identificatori vengono mascherati
+    # prima di operare; qui la soluzione corretta sarebbe distinguere commenti da codice, che
+    # richiede un analizzatore sintattico per ogni linguaggio. Finche' non esiste, lo strumento
+    # **si rifiuta** invece di fare un lavoro che non sa fare.
+    #
+    # L'errore era prevedibile e infatti e' stato previsto: chi lo ha lanciato aveva nominato il
+    # rischio prima di eseguire e ha verificato subito con il compilatore. Il danno e' stato nullo
+    # perche' il codice era committato, ma il presidio non puo' essere la prudenza di chi lancia.
+    pericolose = sorted(estensioni & SORGENTI)
+    if pericolose and not args.check:
+        print("rifiutato: estensioni di codice sorgente richieste (%s)."
+              % ", ".join(pericolose))
+        print("In un linguaggio con stringhe fra apici singoli, un letterale come 'che' finisce")
+        print("con la sequenza e', che questo strumento convertirebbe rompendo la stringa.")
+        print("Per ispezionare senza scrivere si puo' usare --check; per correggere i commenti")
+        print("serve uno strumento che sappia distinguere commenti da codice, che questo non e'.")
+        return 2
+
     file = raccogli(args.percorsi or ["."], estensioni)
 
     statistiche, residui, ambigui = {}, {}, {}
@@ -547,7 +911,17 @@ def main():
             print("saltato, non è UTF-8: %s" % percorso)
             continue
         if cambia:
-            rel = os.path.relpath(percorso, ROOT)
+            # Difetto preesistente, corretto il 2026-09-23 insieme all'aggiunta delle
+            # esclusioni: su Windows `relpath` solleva quando i due percorsi stanno su unita'
+            # diverse, quindi lo strumento non poteva essere puntato su una cartella fuori dal
+            # repository. Non e' un caso di scuola su questa macchina, dove il repository sta
+            # su un'unita' e la cartella temporanea su un'altra, ed e' il modo naturale di
+            # provare lo strumento su una copia senza rischiare l'originale. Fuori dalla radice
+            # si stampa il percorso assoluto, che e' l'unica cosa sensata da mostrare.
+            try:
+                rel = os.path.relpath(percorso, ROOT)
+            except ValueError:
+                rel = os.path.abspath(percorso)
             cambiati.append(rel)
             if not args.check and not args.residui:
                 with open(percorso, "wb") as f:
@@ -569,7 +943,19 @@ def main():
         tot = sum(statistiche.values())
         print("\n%d sostituzioni, %d forme distinte:" % (tot, len(statistiche)))
         for k, v in sorted(statistiche.items(), key=lambda x: -x[1])[:25]:
-            reso = ACUTO.get(k) or GRAVE.get(k)
+            # La riparazione del residuo non è una conversione e non ha una forma di
+            # partenza da mostrare: si dichiara con una riga propria, altrimenti il
+            # riquadro le applicherebbe la regola dei suffissi e ne stamperebbe una resa
+            # inventata, che è quanto è accaduto alla prima corsa di questa funzione.
+            if k == "residuo-apostrofo":
+                print("  %-16s    %-26s x%d"
+                      % ("(riparazione)", "apostrofo di troppo tolto", v))
+                continue
+            # La resa va cercata anche nella regola dei suffissi, non solo nelle mappe
+            # esplicite: le parole in -ita', -eta' e simili sono convertite dalla regola e
+            # non compaiono in ACUTO ne' in GRAVE, quindi senza questo terzo tentativo il
+            # report le mostrerebbe come None pur avendole sostituite correttamente.
+            reso = ACUTO.get(k) or GRAVE.get(k) or per_suffisso(k) or "?"
             print("  %-16s -> %-16s x%d" % (k + "'", reso, v))
     if ambigui:
         print("\nda decidere a mano, non convertite:")
@@ -578,7 +964,16 @@ def main():
     if residui:
         print("\n%d forme non riconosciute, rilanciare con --residui per l'elenco"
               % len(residui))
-    return 0
+    # In modalita' di verifica l'esito e' anche un codice di uscita, non solo un rapporto. Senza
+    # questa riga lo strumento usciva zero pure elencando i file da correggere, e chiunque lo
+    # usasse come controllo, l'hook pre-commit o una persona che concatena i comandi, otteneva un
+    # via libera indistinguibile da quello vero: il difetto che `skills/prove-che-misurano/RIFERIMENTO.md` chiama
+    # vacuita', qui non in una prova ma nel controllo stesso. Fa fede `cambiati`, cioe' cio' che
+    # lo strumento sa correggere da se'; le forme ambigue e i residui restano un avviso, perche'
+    # nessuno puo' deciderli meccanicamente e farne cadere il controllo lo bloccherebbe per
+    # sempre. In modalita' di scrittura l'uscita resta zero: li' correggere e' il lavoro, non un
+    # difetto trovato.
+    return 1 if (args.check and cambiati) else 0
 
 
 if __name__ == "__main__":

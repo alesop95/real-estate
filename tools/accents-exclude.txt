@@ -1,0 +1,3 @@
+## File esclusi dalla correzione degli accenti scritti con l'apostrofo.
+## Una riga per percorso, con il motivo dopo il cancelletto: un'esclusione senza
+## motivo viene rifiutata dallo strumento.

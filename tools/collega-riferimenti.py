@@ -54,7 +54,18 @@ SKIP_DIRS = {'src', 'tools', 'tests', 'scripts', 'output', 'data',
              # Dipendenze e artefatti dell'applicazione web: contengono migliaia di file
              # Markdown di terze parti, che non sono documentazione di questo progetto e
              # non vanno ne' letti ne' riscritti.
-             'node_modules', 'dist', '.wrangler', 'coverage'}
+             'node_modules', 'dist', '.wrangler', 'coverage',
+             # I wrapper di Codex sono generati, i modelli del template sono copie: né gli uni né
+             # gli altri si leggono come documentazione, e un nome come `README.md` diventerebbe
+             # ambiguo per tutto il resto del progetto.
+             '.agents'}
+SKIP_PERCORSI = {'.claude/templates'}
+
+# I file che la passata di allineamento propaga restano bersagli validi ma non si riscrivono: un
+# collegamento aggiunto qui li farebbe risultare modificati in proprio, e la passata successiva
+# aprirebbe un conflitto su ciascuno. È successo il 25 dicembre 2026 su quasi quattrocento file.
+DEL_TEMPLATE = ('.claude/rules/', '.claude/norme/', '.claude/skills/', '.claude/PROJECT-SYSTEM.md',
+                '.claude/capacita.md', '.claude/ultimo-allineamento.md', 'AGENTS.md')
 
 # La scheda del vault cita i nomi come oggetto di discussione, non come navigazione: convertirli le
 # darebbe il grado di un hub e distorcerebbe il grafo che quella scheda descrive.
@@ -72,7 +83,8 @@ def raccogli(radice):
     """Tutti i file Markdown dentro il perimetro indicizzato, in percorsi con la barra normale."""
     trovati = []
     for root, dirs, files in os.walk(radice):
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS
+                   and Path(os.path.relpath(os.path.join(root, d), radice)).as_posix() not in SKIP_PERCORSI]
         for f in files:
             if f.endswith('.md'):
                 rel = os.path.relpath(os.path.join(root, f), radice)
@@ -163,6 +175,11 @@ def converti_file(percorso, sorgente, indice, per_base, scrivi, tutte=False):
 
 
 def main(argv):
+    # Senza --check lo strumento scrive: un argomento sconosciuto, o --help, non
+    # deve quindi far partire la scrittura.
+    if [a for a in argv if a != '--check']:
+        print('uso: collega-riferimenti.py [--check]\n  senza argomenti converte le citazioni e scrive i file; --check le elenca soltanto')
+        return 0 if argv in (['--help'], ['-h']) else 2
     solo_controllo = '--check' in argv
     radice = '.'
     indice = set(raccogli(radice))
@@ -172,7 +189,7 @@ def main(argv):
 
     totale = 0
     for sorgente in sorted(indice):
-        if sorgente in ESCLUSI:
+        if sorgente in ESCLUSI or sorgente.startswith(DEL_TEMPLATE):
             continue
         cambi = converti_file(os.path.join(radice, sorgente), sorgente, indice,
                               per_base, not solo_controllo, sorgente in INDICI)

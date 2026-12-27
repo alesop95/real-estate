@@ -1,0 +1,424 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Misura il carico degli instruction file che Claude Code legge a ogni avvio di sessione.
+
+Sola lettura, non scrive nulla, zero dipendenze. Claude Code concatena in contesto,
+prima che l'utente scriva il primo messaggio, il CLAUDE.md utente, quello di progetto,
+il CLAUDE.local.md, ogni file .md trovato ricorsivamente sotto .claude/rules/ che non
+porti un frontmatter `paths:`, e ogni file tirato dentro da un import a chiocciola.
+Oltre una soglia complessiva la sessione si apre con un avviso; molto prima di quella
+soglia il carico si paga comunque, in contesto speso a ogni sessione e in aderenza,
+perche' file piu' corti producono aderenza migliore.
+
+Questo strumento attua la verifica della sezione 24 di PROJECT-SYSTEM.md: elenca cio'
+che viene davvero caricato, dal piu' pesante, e fallisce oltre la soglia di guardia,
+cosi' che il budget sia un controllo e non un proposito.
+
+La parte utente, cioe' il CLAUDE.md e le regole della directory di configurazione, si
+misura ma non si conteggia nella soglia: sta fuori dal repository, nessun commit la
+controlla e cambia da macchina a macchina. Viene mostrata a parte perche' concorre
+comunque al limite della piattaforma, e chi legge deve poterla vedere.
+
+Dal 2026-12-22 (audit del template, M5) conta anche cio' che l'hook di apertura inietta, cioe'
+l'indice delle capacita', i punti fermi e la testa del file di ripresa che memoria-sessione.py
+mette in contesto prima del primo messaggio. Si mostra a parte e si somma al totale della
+piattaforma, ma non alla soglia di guardia: viene in gran parte dal livello privato _notes/,
+che cambia da macchina a macchina e nessun commit controlla, e ha gia' il proprio tetto
+nell'hook. Se con l'iniezione la parte caricata supera la soglia, lo si dice con un avviso.
+
+Uso: python tools/misura-istruzioni.py [--root .] [--soglia 100000] [--limite 150000]
+Esce 0 se la parte di progetto sta sotto la soglia, 1 altrimenti.
+"""
+import argparse
+import os
+import re
+import sys
+
+LIMITE_PIATTAFORMA = 150000   # soglia oltre la quale Claude Code avvisa all'avvio
+SOGLIA_PROGETTO = 100000      # guardia sulla sola parte versionata, lascia margine alla parte utente
+TETTO_FILE = 15000            # quanto puo' pesare una sola regola sempre attiva: il 15% della guardia
+
+RE_FENCE = re.compile(r'^\s*(`{3,}|~{3,})')
+RE_IMPORT = re.compile(r'(?<![\w`/])@([A-Za-z0-9_~./\\-]+)')
+MAX_HOP = 4                   # profondita' massima degli import, come documentata
+
+
+def leggi(path):
+    with open(path, 'r', encoding='utf-8', errors='replace') as fh:
+        return fh.read()
+
+
+def ha_paths(testo):
+    """Vero se il frontmatter dichiara `paths:`, cioe' se la regola e' condizionale."""
+    if not testo.startswith('---'):
+        return False
+    for riga in testo.split('\n')[1:]:
+        if riga.strip() in ('---', '...'):
+            return False
+        if re.match(r'^paths\s*:', riga):
+            return True
+    return False
+
+
+def togli_codice(testo):
+    """Rimuove blocchi recintati e code span, dove una chiocciola non e' un import."""
+    fuori, dentro = [], False
+    for riga in testo.split('\n'):
+        if RE_FENCE.match(riga):
+            dentro = not dentro
+            continue
+        if not dentro:
+            fuori.append(re.sub(r'`[^`]*`', '', riga))
+    return '\n'.join(fuori)
+
+
+def imports(path, testo, visti, hop=1):
+    """Percorsi tirati dentro da un import a chiocciola, ricorsivamente, fino a MAX_HOP salti."""
+    out = []
+    if hop > MAX_HOP:
+        return out
+    base = os.path.dirname(os.path.abspath(path))
+    for grezzo in RE_IMPORT.findall(togli_codice(testo)):
+        cand = os.path.expanduser(grezzo)
+        cand = cand if os.path.isabs(cand) else os.path.join(base, cand)
+        cand = os.path.normpath(cand)
+        if not os.path.isfile(cand) or cand in visti:
+            continue
+        visti.add(cand)
+        out.append(cand)
+        out.extend(imports(cand, leggi(cand), visti, hop + 1))
+    return out
+
+
+def raccogli(radice):
+    """(percorso, caratteri, nota) di cio' che viene caricato, nell'ordine di scoperta."""
+    voci, visti = [], set()
+
+    def aggiungi(path, nota=''):
+        ap = os.path.normpath(os.path.abspath(path))
+        if ap in visti or not os.path.isfile(ap):
+            return None
+        visti.add(ap)
+        testo = leggi(ap)
+        voci.append((ap, len(testo), nota))
+        return testo
+
+    istruzioni = ['CLAUDE.md', os.path.join('.claude', 'CLAUDE.md'), 'CLAUDE.local.md']
+    # AGENTS.md si conta solo dove nessuno dei tre esiste: con un CLAUDE.md in radice o sopra,
+    # Claude legge quello e non AGENTS.md. Contarlo comunque gonfierebbe la misura di un file
+    # che la sessione non carica, che e' il difetto di perimetro contro cui questo strumento serve.
+    if not any(os.path.isfile(os.path.join(radice, n)) for n in istruzioni):
+        istruzioni.append('AGENTS.md')
+
+    for nome in istruzioni:
+        path = os.path.join(radice, nome)
+        testo = aggiungi(path)
+        if testo is not None:
+            for imp in imports(path, testo, visti):
+                voci.append((imp, len(leggi(imp)), 'import'))
+
+    rules = os.path.join(radice, '.claude', 'rules')
+    for dirpath, dirnames, filenames in os.walk(rules):
+        dirnames[:] = [d for d in dirnames if d != '__pycache__']
+        for nome in sorted(filenames):
+            if not nome.endswith('.md'):
+                continue
+            path = os.path.join(dirpath, nome)
+            testo = leggi(path)
+            if ha_paths(testo):
+                # Dichiarata condizionale: entra in contesto solo quando Claude legge un file
+                # che corrisponde ai suoi glob, quindi non pesa sull'avvio. Si stampa comunque,
+                # perche' una guardia silenziosa sembra una svista a chi legge l'uscita.
+                voci.append((os.path.normpath(os.path.abspath(path)), len(testo), 'paths: non pesa'))
+                continue
+            aggiungi(path, 'regola sempre attiva')
+    return voci
+
+
+def parte_utente():
+    base = os.environ.get('CLAUDE_CONFIG_DIR') or os.path.join(os.path.expanduser('~'), '.claude')
+    voci = []
+    cand = os.path.join(base, 'CLAUDE.md')
+    if os.path.isfile(cand):
+        voci.append((cand, len(leggi(cand)), 'utente'))
+    for dirpath, _dirnames, filenames in os.walk(os.path.join(base, 'rules')):
+        for nome in sorted(filenames):
+            if not nome.endswith('.md'):
+                continue
+            p = os.path.join(dirpath, nome)
+            testo = leggi(p)
+            if not ha_paths(testo):
+                voci.append((p, len(testo), 'utente'))
+    return voci
+
+
+def iniezione(radice):
+    """I caratteri che memoria-sessione.py inietta all'apertura in questo progetto, o None.
+
+    Si usa la copia del progetto, che e' quella che l'hook esegue, e in sua assenza quella accanto
+    a questo strumento. Il calcolo e' lo stesso dell'hook e non scrive niente."""
+    import importlib.util
+    from pathlib import Path
+    for cand in (os.path.join(radice, '.claude', 'templates', 'tools', 'memoria-sessione.py'),
+                 os.path.join(os.path.dirname(os.path.abspath(__file__)), 'memoria-sessione.py')):
+        if not os.path.isfile(cand):
+            continue
+        try:
+            spec = importlib.util.spec_from_file_location('memoria_sessione_misura', cand)
+            modulo = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(modulo)
+            return len(modulo.contesto(Path(radice), 'startup') or '')
+        except Exception:  # noqa: BLE001 - una misura in meno si dichiara, non ferma
+            return None
+    return None
+
+
+def fmt(n):
+    return '{:,}'.format(n).replace(',', '.')
+
+
+def stampa(titolo, voci, radice, tetto=None):
+    print(titolo)
+    if not voci:
+        print('  (nessuno)')
+        return 0
+    totale = 0
+    for path, n, nota in sorted(voci, key=lambda v: -v[1]):
+        if nota != 'paths: non pesa':
+            totale += n
+        try:
+            mostra = os.path.relpath(path, radice)
+        except ValueError:
+            mostra = path
+        if tetto and n > tetto and nota != 'paths: non pesa':
+            nota = (nota + ' ' if nota else '') + '[oltre il tetto per file]'
+        print('  %9s  %-54s %s' % (fmt(n), mostra, nota))
+    return totale
+
+
+def crescita(voci, radice, giorni):
+    """Quanto e' cresciuta ogni regola sempre attiva negli ultimi `giorni`, letta da git.
+
+    Dal 2026-11-12 (L-050 di un progetto istanziato): il tetto per file non vede l'accumulo
+    distribuito su dieci regole, che e' il modo in cui il budget si esaurisce davvero; li'
+    il carico era arrivato a 99.999 caratteri su 100.000 senza che una sola regola sforasse.
+    Restituisce (righe, totale, revisione), oppure None dove git non risponde o la storia e'
+    piu' corta della finestra: la misura e' un'informazione, non ferma niente, e un'assenza
+    si dichiara invece di passare per una crescita nulla."""
+    import subprocess
+
+    def git(*argomenti):
+        p = subprocess.run(['git', '-C', radice] + list(argomenti), capture_output=True)
+        return p.returncode, p.stdout
+
+    codice, uscita = git('rev-list', '-1', '--before=%d days ago' % giorni, 'HEAD')
+    rev = uscita.decode('ascii', 'replace').strip()
+    if codice != 0 or not rev:
+        return None
+    righe, totale = [], 0
+    for path, n, nota in voci:
+        if nota != 'regola sempre attiva':
+            continue
+        rel = os.path.relpath(path, radice).replace(os.sep, '/')
+        codice, blob = git('show', '%s:%s' % (rev, rel))
+        if codice != 0:
+            righe.append((rel, n, None))
+            totale += n
+            continue
+        prima = len(blob.decode('utf-8', 'replace').replace('\r\n', '\n'))
+        righe.append((rel, n, n - prima))
+        totale += n - prima
+    righe.sort(key=lambda r: -(r[2] if r[2] is not None else r[1]))
+    return righe, totale, rev[:7]
+
+
+def stampa_crescita(esito, giorni):
+    if esito is None:
+        print('crescita delle regole: non misurabile (git assente o storia piu corta di %d giorni)' % giorni)
+        return
+    righe, totale, rev = esito
+    print('Crescita delle regole sempre attive in %d giorni, rispetto a %s:' % (giorni, rev))
+    for rel, _n, delta in righe:
+        if delta is None:
+            print('  %9s  %s' % ('nuova', rel))
+        elif delta:
+            print('  %9s  %s' % (('+' if delta > 0 else '-') + fmt(abs(delta)), rel))
+    print('  %9s  in tutto' % (('+' if totale >= 0 else '-') + fmt(abs(totale))))
+
+
+def oltre_il_tetto(voci, tetto):
+    """(regole, indici) che sforano il tetto per file, separati perche' la prima lista
+    fallisce e la seconda avvisa soltanto.
+
+    La distinzione non e' una concessione ma il criterio della sezione 24 applicato due
+    volte. Una regola sotto .claude/rules/ e' propagata dal template e si divide secondo
+    un criterio noto, cioe' prescrizione nel file sempre attivo e prova in .claude/norme/,
+    quindi il tetto su di essa e' un controllo che si puo' sempre soddisfare. Un CLAUDE.md
+    lungo e' invece materiale del progetto: lo si segnala a chi lo possiede, non lo si
+    rifiuta da qui."""
+    regole, indici = [], []
+    for path, n, nota in sorted(voci, key=lambda v: -v[1]):
+        if nota == 'paths: non pesa' or n <= tetto:
+            continue
+        norm = path.replace(os.sep, '/')
+        (regole if '/.claude/rules/' in norm else indici).append((norm, n))
+    return regole, indici
+
+
+def autotest():
+    """Prove interne: ogni caso differisce dal suo gemello per una proprieta' sola.
+
+    La domanda a cui rispondono e' quella della skill prove-che-misurano: se il tetto per
+    file sparisse, o se tornasse a valere anche dove non deve, quale di questi casi
+    cadrebbe? Per questo ogni coppia tiene fermo tutto tranne la proprieta' in esame."""
+    import shutil
+    import subprocess
+    import tempfile
+
+    io = __import__('io')
+    base = tempfile.mkdtemp(prefix='misura-istruzioni-')
+    esiti = []
+
+    def prepara(claude_md, regole):
+        """regole: lista di (nome, caratteri, frontmatter_paths)."""
+        shutil.rmtree(base, ignore_errors=True)
+        os.makedirs(os.path.join(base, '.claude', 'rules'))
+        with io.open(os.path.join(base, 'CLAUDE.md'), 'w', encoding='utf-8', newline='') as fh:
+            fh.write('x' * claude_md)
+        for nome, quanti, paths in regole:
+            testa = '---\npaths:\n  - "**/*.py"\n---\n' if paths else ''
+            with io.open(os.path.join(base, '.claude', 'rules', nome), 'w', encoding='utf-8', newline='') as fh:
+                fh.write(testa + 'y' * (quanti - len(testa)))
+
+    def corri(*extra):
+        p = subprocess.run([sys.executable, os.path.abspath(__file__), '--root', base] + list(extra),
+                           capture_output=True, text=True, encoding='utf-8', errors='replace')
+        return p.returncode, (p.stdout or '') + (p.stderr or '')
+
+    def caso(nome, atteso_codice, atteso_testo, *extra):
+        codice, testo = corri(*extra)
+        ok = codice == atteso_codice and (atteso_testo in testo if atteso_testo else True)
+        esiti.append((ok, nome, codice, atteso_codice))
+        print('%-4s %s' % ('ok' if ok else 'ROSSO', nome))
+        if not ok:
+            print('     uscita %s, attesa %s' % (codice, atteso_codice))
+            if atteso_testo and atteso_testo not in testo:
+                print('     testo atteso assente: %r' % atteso_testo)
+
+    prepara(1000, [('pesante.md', 15001, False)])
+    caso('una regola sempre attiva oltre il tetto per file fallisce', 1, 'tetto per file')
+
+    prepara(1000, [('pesante.md', 15000, False)])
+    caso('la stessa regola esattamente al tetto passa', 0, None)
+
+    prepara(1000, [('pesante.md', 15001, True)])
+    caso('una regola oltre il tetto ma con paths: non pesa e non fallisce', 0, None)
+
+    prepara(20000, [('leggera.md', 1000, False)])
+    caso('un CLAUDE.md oltre il tetto avvisa e non fallisce', 0, 'Avviso:')
+
+    prepara(1000, [('a.md', 9000, False), ('b.md', 9000, False)])
+    caso('la soglia complessiva fallisce anche se nessun file sfora il tetto', 1, 'soglia di guardia',
+         '--soglia', '10000')
+
+    prepara(1000, [('a.md', 9000, False), ('b.md', 9000, False)])
+    caso('sotto la soglia complessiva e sotto il tetto non fallisce niente', 0, None)
+
+    # La crescita si legge da git: una regola committata a 1.000 caratteri sessanta giorni fa
+    # e portata a 1.500 deve risultare cresciuta di 500, e senza storia lo si deve dire.
+    prepara(1000, [('cresce.md', 1000, False)])
+    caso('senza git la crescita si dichiara non misurabile', 0, 'non misurabile')
+    ambiente = dict(os.environ, GIT_AUTHOR_DATE='2020-01-01T00:00:00', GIT_COMMITTER_DATE='2020-01-01T00:00:00')
+    for comando in (['init', '-q'], ['add', '-A'],
+                    ['-c', 'user.name=prova', '-c', 'user.email=prova@example.invalid', '-c', 'commit.gpgsign=false',
+                     'commit', '-q', '--no-verify', '-m', 'prima']):
+        subprocess.run(['git', '-C', base] + comando, capture_output=True, env=ambiente)
+    with io.open(os.path.join(base, '.claude', 'rules', 'cresce.md'), 'w', encoding='utf-8', newline='') as fh:
+        fh.write('y' * 1500)
+    caso('una regola cresciuta di 500 caratteri dal commit di riferimento lo mostra', 0, '+500  .claude/rules/cresce.md')
+
+    # L'iniezione di apertura si misura con la copia di memoria-sessione del progetto, si mostra e
+    # avvisa oltre la soglia, ma non fa fallire: viene dal livello privato.
+    prepara(1000, [('a.md', 9000, False)])
+    os.makedirs(os.path.join(base, '.claude', 'templates', 'tools'))
+    with io.open(os.path.join(base, '.claude', 'templates', 'tools', 'memoria-sessione.py'), 'w', encoding='utf-8') as fh:
+        fh.write("def contesto(radice, sorgente):\n    return 'z' * 1234\n")
+    caso('l iniezione di apertura si misura con la copia del progetto', 0, '1.234  caratteri all avvio')
+    caso('l iniezione che porta oltre la soglia avvisa e non fallisce', 0, 'con l iniezione di apertura', '--soglia', '10500')
+
+    shutil.rmtree(base, ignore_errors=True)
+    rossi = [e for e in esiti if not e[0]]
+    print('')
+    print('%d casi, %d superati, %d falliti' % (len(esiti), len(esiti) - len(rossi), len(rossi)))
+    return 1 if rossi else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--root', default='.', help='radice del progetto (default: cartella corrente)')
+    ap.add_argument('--soglia', type=int, default=SOGLIA_PROGETTO, help='guardia sulla parte di progetto')
+    ap.add_argument('--limite', type=int, default=LIMITE_PIATTAFORMA, help='limite complessivo della piattaforma')
+    ap.add_argument('--tetto-file', type=int, default=TETTO_FILE, help='quanto puo pesare una sola regola sempre attiva')
+    ap.add_argument('--giorni', type=int, default=30, help='finestra su cui misurare la crescita delle regole')
+    ap.add_argument('--autotest', action='store_true', help='esegue le prove interne e non misura niente')
+    args = ap.parse_args()
+
+    if args.autotest:
+        return autotest()
+
+    radice = os.path.abspath(args.root)
+    voci = raccogli(radice)
+    tot_p = stampa('Parte di progetto, versionata:', voci, radice, args.tetto_file)
+    print('')
+    tot_u = stampa('Parte utente, fuori dal repository e non versionata:', parte_utente(), os.path.expanduser('~'))
+    print('')
+    tot_i = iniezione(radice)
+    print('Iniezione dell hook di apertura (memoria-sessione: indice delle capacita, punti fermi, ripresa):')
+    print('  %9s  %s' % (fmt(tot_i) if tot_i is not None else 'n.d.',
+                         'caratteri all avvio' if tot_i is not None else 'memoria-sessione.py assente o in errore'))
+    tot_i = tot_i or 0
+    print('')
+    regole = sum(n for _p, n, nota in voci if nota == 'regola sempre attiva')
+    print('progetto %s caratteri, soglia di guardia %s' % (fmt(tot_p), fmt(args.soglia)))
+    print('di cui regole sempre attive %s, tetto per file %s' % (fmt(regole), fmt(args.tetto_file)))
+    print('progetto con l iniezione di apertura %s' % fmt(tot_p + tot_i))
+    print('totale con la parte utente e l iniezione %s, limite della piattaforma %s' % (fmt(tot_p + tot_u + tot_i), fmt(args.limite)))
+    print('')
+    stampa_crescita(crescita(voci, radice, args.giorni), args.giorni)
+
+    grosse, indici = oltre_il_tetto(voci, args.tetto_file)
+    if indici:
+        print('')
+        print('Avviso: %s oltre il tetto per file. Un CLAUDE.md e un indice dei satelliti,' % ', '.join(p for p, _n in indici))
+        print('non il posto dove incorporarli: cio che non serve in ogni sessione diventa una')
+        print('scheda di .claude/context/ o il RIFERIMENTO.md di una skill, con la riga di innesco.')
+
+    if tot_p > args.soglia:
+        print('')
+        print('ERRORE: la parte di progetto supera la soglia di guardia di %s caratteri.' % fmt(tot_p - args.soglia))
+        print('Una norma che non vale in ogni sessione non sta in .claude/rules/: vive come')
+        print('RIFERIMENTO.md dentro la propria skill, con la riga di innesco nel CLAUDE.md.')
+        print('Vedi la sezione 24 di .claude/PROJECT-SYSTEM.md.')
+        return 1
+    if grosse:
+        print('')
+        for p, n in grosse:
+            print('ERRORE: %s pesa %s caratteri, oltre il tetto per file di %s.' % (p, fmt(n), fmt(args.tetto_file)))
+        print('La prescrizione resta nella regola, che si paga a ogni sessione; il caso osservato')
+        print('che la giustifica va in .claude/norme/<stesso nome>, che non si carica all avvio.')
+        print('Vedi la sezione 24 di .claude/PROJECT-SYSTEM.md.')
+        return 1
+    if tot_p <= args.soglia < tot_p + tot_i:
+        print('')
+        print('Avviso: con l iniezione di apertura la parte caricata dal progetto supera la soglia di')
+        print('guardia di %s caratteri. L iniezione viene da _notes/: si sfoltiscono i punti fermi e la' % fmt(tot_p + tot_i - args.soglia))
+        print('testa del file di ripresa, oppure si alleggeriscono le regole sempre attive.')
+    if tot_p + tot_u + tot_i > args.limite:
+        print('')
+        print('Avviso: la parte di progetto sta sotto la guardia, ma sommata a quella utente e')
+        print('all iniezione supera il limite della piattaforma. Alleggerire la parte utente su questa macchina.')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

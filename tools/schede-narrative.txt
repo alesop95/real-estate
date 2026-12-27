@@ -1,0 +1,3 @@
+# Documenti narrativi di .claude/context/ che non descrivono lo stato del codice: raccontano una
+# scelta alla data in cui è stata fatta, quindi non si riallineano a HEAD.
+refactor-*.md

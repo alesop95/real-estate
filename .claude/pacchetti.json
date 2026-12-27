@@ -1,0 +1,842 @@
+{
+  "versione": 1,
+  "pacchetti": {
+    "academic-researcher": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessuna letteratura scientifica: le fonti sono fiscali, catastali e di mercato"
+    },
+    "academix": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "agent-catalog": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore orchestrazione escluso: un solo sviluppatore, nessun corpus a lotti e nessuna flotta di agenti"
+    },
+    "agenti-terminale": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore orchestrazione escluso: un solo sviluppatore, nessun corpus a lotti e nessuna flotta di agenti"
+    },
+    "alignment": {
+      "stato": "rimandato",
+      "data": "2026-12-25",
+      "motivo": "le due scadenze ricorrenti, parametri fiscali e quotazioni OMI, stanno in .claude/context/deployment.md con la procedura; si riapre quando l'applicazione ha clienti e le scadenze da sorvegliare crescono"
+    },
+    "anatomy": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore artefatti escluso: nessun artefatto grafico prodotto dal progetto"
+    },
+    "andrej-karpathy-skills": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "plugin dichiarato in .claude/settings.json dalla passata di allineamento, per il codice Python e TypeScript del progetto"
+    },
+    "anki-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "anonymization": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "repository pubblico con materia di terzi, cioè venditori, agenzie e immobili in trattativa; regola istanziata e adattata, valori da cercare nel solo layer privato ignorato da git",
+      "file": [
+        {
+          "origine": ".claude/templates/anonymization/tools/Test-Anonymization.py",
+          "destinazione": "tools/Test-Anonymization.py"
+        },
+        {
+          "origine": ".claude/templates/anonymization/rules/anonymization.md",
+          "destinazione": ".claude/rules/anonymization.md"
+        },
+        {
+          "origine": ".claude/templates/anonymization/norme/anonymization.md",
+          "destinazione": ".claude/norme/anonymization.md"
+        }
+      ]
+    },
+    "anti-slop": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "documentazione in prosa italiana e interfaccia web; la regola di design ha paths su app/ e non pesa all'avvio",
+      "file": [
+        {
+          "origine": ".claude/templates/anti-slop/tools/lint-prosa.py",
+          "destinazione": "tools/lint-prosa.py"
+        },
+        {
+          "origine": ".claude/templates/anti-slop/tools/lint-ui.py",
+          "destinazione": "tools/lint-ui.py"
+        },
+        {
+          "origine": ".claude/templates/anti-slop/rules/design-non-generico.md",
+          "destinazione": ".claude/rules/design-non-generico.md"
+        },
+        {
+          "origine": ".claude/templates/anti-slop/githooks/pre-commit.d/anti-slop",
+          "destinazione": ".githooks/pre-commit.d/anti-slop"
+        }
+      ]
+    },
+    "arxiv-cli": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessuna letteratura scientifica: le fonti sono fiscali, catastali e di mercato"
+    },
+    "automation-starter": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessuna attività headless ricorrente: la verifica in CI e i comandi di tools/valuta.py coprono il bisogno"
+    },
+    "blender-skills": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore artefatti escluso: nessun artefatto grafico prodotto dal progetto"
+    },
+    "book-bib-extract": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "le fonti sono norme e pagine istituzionali, lette alla fonte e registrate: nessun corpus di PDF da ingerire"
+    },
+    "book-to-skill": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "le fonti sono norme e pagine istituzionali, lette alla fonte e registrate: nessun corpus di PDF da ingerire"
+    },
+    "caveman": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore economia escluso: nessun problema di consumo misurato; valgono la regola token-economy e tools/misura-istruzioni.py"
+    },
+    "ccusage": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore economia escluso: nessun problema di consumo misurato; valgono la regola token-economy e tools/misura-istruzioni.py"
+    },
+    "claude-code-handoff": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "riferimento generale di Claude Code, non materia del progetto"
+    },
+    "claude-code-router": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore economia escluso: nessun problema di consumo misurato; valgono la regola token-economy e tools/misura-istruzioni.py"
+    },
+    "claude-mem": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore economia escluso: nessun problema di consumo misurato; valgono la regola token-economy e tools/misura-istruzioni.py"
+    },
+    "claude-seo": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "applicazione dietro autenticazione: nessuna pagina da indicizzare"
+    },
+    "code-context": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "code-simplifier": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "plugin dichiarato in .claude/settings.json dalla passata di allineamento, per il codice Python e TypeScript del progetto"
+    },
+    "codebase-learning": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore comprensione escluso: architettura e percorsi del codice sono già spiegati in docs/struttura-del-progetto.md, nella guida tecnica e nello studio didattico"
+    },
+    "codebase-memory-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "comandi-ragionamento": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "sedici comandi generici che nessun flusso del progetto usa"
+    },
+    "community-sources": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessuna fonte su Discord o Reddit fra quelle del registro"
+    },
+    "context-mode": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore economia escluso: nessun problema di consumo misurato; valgono la regola token-economy e tools/misura-istruzioni.py"
+    },
+    "context7": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "la documentazione delle librerie si legge alla fonte; il servizio esterno non serve a tre dipendenze di interfaccia"
+    },
+    "craft-apps": {
+      "stato": "di-sistema",
+      "data": "2026-12-25",
+      "motivo": "skill di sistema, arriva con l'allineamento"
+    },
+    "cyber-lab": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore sicurezza escluso: il progetto non eroga conformità né laboratori"
+    },
+    "deepwiki-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "deepwiki-skill": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore comprensione escluso: architettura e percorsi del codice sono già spiegati in docs/struttura-del-progetto.md, nella guida tecnica e nello studio didattico"
+    },
+    "dev-skills": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "coperto dai plugin superpowers e code-simplifier e dalla regola revisione-del-codice"
+    },
+    "diagram-design": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore artefatti escluso: nessun artefatto grafico prodotto dal progetto"
+    },
+    "diagrams": {
+      "stato": "rimandato",
+      "data": "2026-12-25",
+      "motivo": "nessun file .mmd o .drawio nel progetto; si riapre al primo diagramma versionato"
+    },
+    "discord-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "doc-ingest": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "le fonti sono norme e pagine istituzionali, lette alla fonte e registrate: nessun corpus di PDF da ingerire"
+    },
+    "documentazione-didattica": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "lo studio didattico con diciannove schede è già in uso: si aggiungono i controlli, configurati in tools/didattica.json",
+      "file": [
+        {
+          "origine": ".claude/templates/documentazione-didattica/tools/lint-didattica.py",
+          "destinazione": "tools/lint-didattica.py"
+        },
+        {
+          "origine": ".claude/templates/documentazione-didattica/tools/indice-refactor.py",
+          "destinazione": "tools/indice-refactor.py"
+        },
+        {
+          "origine": ".claude/templates/documentazione-didattica/tools/proponi-covers-paths.py",
+          "destinazione": "tools/proponi-covers-paths.py"
+        }
+      ]
+    },
+    "docx-to-docs": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun file .docx tracciato da convertire"
+    },
+    "drawio-skill": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore artefatti escluso: nessun artefatto grafico prodotto dal progetto"
+    },
+    "feynman": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessuna letteratura scientifica: le fonti sono fiscali, catastali e di mercato"
+    },
+    "figma-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "fix-typography": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "già in uso prima del registro, aggiornato alla versione del template; elenchi di esclusione propri del progetto",
+      "file": [
+        {
+          "origine": ".claude/templates/fix-typography/tools/fix-accents.py",
+          "destinazione": "tools/fix-accents.py"
+        },
+        {
+          "origine": ".claude/templates/fix-typography/tools/fix-dashes.py",
+          "destinazione": "tools/fix-dashes.py"
+        },
+        {
+          "origine": ".claude/templates/fix-typography/tools/fix-missing-accents.py",
+          "destinazione": "tools/fix-missing-accents.py"
+        },
+        {
+          "origine": ".claude/templates/fix-typography/tools/test-tipografia.py",
+          "destinazione": "tools/test-tipografia.py"
+        }
+      ]
+    },
+    "gancio-globale": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "scrive core.hooksPath nella configurazione git globale, fuori dalla cartella del progetto"
+    },
+    "github-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "graphify": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore comprensione escluso: architettura e percorsi del codice sono già spiegati in docs/struttura-del-progetto.md, nella guida tecnica e nello studio didattico"
+    },
+    "grc-skills": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore sicurezza escluso: il progetto non eroga conformità né laboratori"
+    },
+    "grobid": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "le fonti sono norme e pagine istituzionali, lette alla fonte e registrate: nessun corpus di PDF da ingerire"
+    },
+    "guardia-pubblicazione": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "repository pubblico con materiale di trattativa sotto _notes/ e workbook generati: verifica collocazione ed estensione, che anonymization non guarda",
+      "file": [
+        {
+          "origine": ".claude/templates/guardia-pubblicazione/tools/guardia-pubblicazione.py",
+          "destinazione": "tools/guardia-pubblicazione.py"
+        }
+      ]
+    },
+    "hallmark": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "coperto da anti-slop e dalla regola design-non-generico, su una sola interfaccia applicativa"
+    },
+    "headroom": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore economia escluso: nessun problema di consumo misurato; valgono la regola token-economy e tools/misura-istruzioni.py"
+    },
+    "hermes-agent": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore orchestrazione escluso: un solo sviluppatore, nessun corpus a lotti e nessuna flotta di agenti"
+    },
+    "hooks-starter": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "gli hook di apertura, ripresa e chiusura arrivano già dal template in .claude/settings.json"
+    },
+    "humanizer": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "duplicherebbe anti-slop, già adottato"
+    },
+    "impeccable": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "coperto da anti-slop e dalla regola design-non-generico, su una sola interfaccia applicativa"
+    },
+    "instradamento-modelli": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore economia escluso: nessun problema di consumo misurato; valgono la regola token-economy e tools/misura-istruzioni.py"
+    },
+    "knowledge-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "knowledge-wiki": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "la conoscenza del progetto è già in docs/, .claude/context/ e nel registro delle fonti"
+    },
+    "latex": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "già in uso prima del registro per la trattazione in docs/matematica: scripts/, tex-packages.txt, .latexmkrc e skill latex-build"
+    },
+    "lavoro-a-lotti": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore orchestrazione escluso: un solo sviluppatore, nessun corpus a lotti e nessuna flotta di agenti"
+    },
+    "learning-agent": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore apprendimento escluso: il progetto non è un percorso di studio"
+    },
+    "linear-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "llm-local": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore modelli locali escluso: Ollama è già integrato, facoltativo, in src/immobiliare/llm_locale.py"
+    },
+    "matt-pocock-skills": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "coperto dai plugin superpowers e code-simplifier e dalla regola revisione-del-codice"
+    },
+    "md-unwrap": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "già in uso prima del registro, aggiornato alla versione del template",
+      "file": [
+        {
+          "origine": ".claude/templates/md-unwrap/tools/md-unwrap.py",
+          "destinazione": "tools/md-unwrap.py"
+        }
+      ]
+    },
+    "memoria-di-progetto": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "work-log e ADR sono la memoria versionata del progetto: segnala i commit senza voce",
+      "file": [
+        {
+          "origine": ".claude/templates/memoria-di-progetto/tools/lint-memoria.py",
+          "destinazione": "tools/lint-memoria.py"
+        }
+      ]
+    },
+    "micro-passi": {
+      "stato": "rimandato",
+      "data": "2026-12-25",
+      "motivo": "utile quando il proprietario eseguirà docs/messa-in-rete.md in sessione guidata; fino ad allora aggiunge una regola senza uso"
+    },
+    "mods-claude-code": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore economia escluso: nessun problema di consumo misurato; valgono la regola token-economy e tools/misura-istruzioni.py"
+    },
+    "multiclaude": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore orchestrazione escluso: un solo sviluppatore, nessun corpus a lotti e nessuna flotta di agenti"
+    },
+    "nimbalyst": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore orchestrazione escluso: un solo sviluppatore, nessun corpus a lotti e nessuna flotta di agenti"
+    },
+    "notebooklm-bridge": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "porterebbe materiale di trattativa su un servizio esterno"
+    },
+    "obsidian-skills": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "il formato delle note è già governato da docs/vault-obsidian.md e da tools/collega-riferimenti.py"
+    },
+    "openalex": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "operations-log": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "duplicherebbe .claude/memory/progress.md e decisions.md"
+    },
+    "paperqa2": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "le fonti sono norme e pagine istituzionali, lette alla fonte e registrate: nessun corpus di PDF da ingerire"
+    },
+    "pipeline-app": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "applicazione su Cloudflare Workers con CI e distribuzione in .github/workflows: la skill governa le fasi quando cambiano"
+    },
+    "playwright-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "ponytail": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "plugin dichiarato in .claude/settings.json dalla passata di allineamento, per il codice Python e TypeScript del progetto"
+    },
+    "psmux": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore orchestrazione escluso: un solo sviluppatore, nessun corpus a lotti e nessuna flotta di agenti"
+    },
+    "rea": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore comprensione escluso: architettura e percorsi del codice sono già spiegati in docs/struttura-del-progetto.md, nella guida tecnica e nello studio didattico"
+    },
+    "readme-sync": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "README pubblico con indice e molti collegamenti locali",
+      "file": [
+        {
+          "origine": ".claude/templates/readme-sync/tools/sync-readme.py",
+          "destinazione": "tools/sync-readme.py"
+        }
+      ]
+    },
+    "refchecker-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "repomix": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "roadmap": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "duplicherebbe .claude/context/roadmap.md, tracciata e tenuta a mano, e chiederebbe PyYAML a un progetto con la sola dipendenza openpyxl"
+    },
+    "rtk": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore economia escluso: nessun problema di consumo misurato; valgono la regola token-economy e tools/misura-istruzioni.py"
+    },
+    "scientific-skills": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore scientifici escluso: la simulazione usa la sola libreria standard"
+    },
+    "security-audit": {
+      "stato": "rimandato",
+      "data": "2026-12-25",
+      "motivo": "l'applicazione multi-organizzazione va sottoposta a un audit prima del primo cliente pagante; oggi non è in esercizio"
+    },
+    "semantic-scholar-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "sentry-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "separazione-ambienti": {
+      "stato": "di-sistema",
+      "data": "2026-12-25",
+      "motivo": "skill di sistema, arriva con l'allineamento"
+    },
+    "serena": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "stack-profiles": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "le convenzioni di Python e React stanno già in docs/struttura-del-progetto.md e nella scheda dev-testing; altre regole consumerebbero il margine del budget di istruzioni"
+    },
+    "stratega-impresa": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore strategia escluso: la direzione commerciale sta in docs/architettura-web.md e nella roadmap"
+    },
+    "subagent-template": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun ruolo ricorrente da affidare a un agente dedicato: i plugin di revisione bastano"
+    },
+    "superpowers": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "plugin dichiarato in .claude/settings.json dalla passata di allineamento, per il codice Python e TypeScript del progetto"
+    },
+    "taste-skill": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "coperto da anti-slop e dalla regola design-non-generico, su una sola interfaccia applicativa"
+    },
+    "timeline-progetto": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "duplicherebbe .claude/memory/progress.md e decisions.md"
+    },
+    "tmux-claude-hatch": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore orchestrazione escluso: un solo sviluppatore, nessun corpus a lotti e nessuna flotta di agenti"
+    },
+    "vault-di-progetto": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "il vault è già aperto sulla radice del progetto per scelta motivata in docs/vault-obsidian.md: un secondo vault di collegamenti ne duplicherebbe le note"
+    },
+    "veeam-linux": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore macchine escluso: nessun server proprio, l'applicazione gira su Cloudflare Workers"
+    },
+    "vercel-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "il progetto distribuisce su Cloudflare Workers: il piano gratuito di Vercel esclude l'uso commerciale"
+    },
+    "verifica-link": {
+      "stato": "adottato",
+      "data": "2026-12-25",
+      "motivo": "docs/fonti.md è il registro delle fonti: ogni indirizzo citato altrove deve starci o avere un motivo in tools/link-non-fonti.json",
+      "file": [
+        {
+          "origine": ".claude/templates/verifica-link/tools/verifica-link-progetto.py",
+          "destinazione": "tools/verifica-link-progetto.py"
+        }
+      ]
+    },
+    "voicestudio": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore voce escluso: nessun audio né video fra i materiali"
+    },
+    "voicestudio-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    },
+    "voltagent-subagents": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore orchestrazione escluso: un solo sviluppatore, nessun corpus a lotti e nessuna flotta di agenti"
+    },
+    "vps-baseline": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore macchine escluso: nessun server proprio, l'applicazione gira su Cloudflare Workers"
+    },
+    "web-design-guidelines": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "coperto da anti-slop e dalla regola design-non-generico, su una sola interfaccia applicativa"
+    },
+    "wshobson-agents": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "settore orchestrazione escluso: un solo sviluppatore, nessun corpus a lotti e nessuna flotta di agenti"
+    },
+    "zotero-mcp": {
+      "stato": "rifiutato",
+      "data": "2026-12-25",
+      "motivo": "nessun server MCP: nessun flusso del progetto lo richiede, e ciascuno aggiunge un processo e un'autorizzazione esterna"
+    }
+  },
+  "settori": {
+    "fondamenta": {
+      "stato": "confermato",
+      "data": "2026-12-25",
+      "motivo": "repository pubblico con memoria versionata, hook e quarantanove commit"
+    },
+    "scrittura": {
+      "stato": "confermato",
+      "data": "2026-12-25",
+      "motivo": "documentazione in prosa italiana, trattazione LaTeX e README pubblico"
+    },
+    "fonti": {
+      "stato": "confermato",
+      "data": "2026-12-25",
+      "motivo": "docs/fonti.md è il registro delle fonti fiscali, catastali e di mercato"
+    },
+    "sviluppo": {
+      "stato": "confermato",
+      "data": "2026-12-25",
+      "motivo": "motore Python e applicazione TypeScript su Cloudflare Workers"
+    },
+    "voce": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "la parola voce indica una riga di registro, non un audio"
+    },
+    "macchine": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "nessun server proprio: esecuzione locale e Cloudflare Workers"
+    },
+    "sicurezza": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "la sicurezza riguarda la sola applicazione; l'audit è rimandato con la voce security-audit"
+    },
+    "artefatti": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "nessun artefatto grafico; i documenti stampati usano LaTeX"
+    },
+    "scientifici": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "nessun notebook né dato scientifico"
+    },
+    "comprensione": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "architettura già documentata in docs/ e nello studio didattico"
+    },
+    "apprendimento": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "lo studio didattico è documentazione del progetto, non un percorso di studio"
+    },
+    "economia": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "la parola quota indica la quota di proprietà, non un consumo"
+    },
+    "modelli-locali": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "Ollama è facoltativo e già integrato"
+    },
+    "orchestrazione": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "un solo sviluppatore, nessuna flotta di agenti"
+    },
+    "strategia": {
+      "stato": "escluso",
+      "data": "2026-12-25",
+      "motivo": "la parola impresa indica il venditore costruttore"
+    }
+  },
+  "tornate": [
+    {
+      "data": "2026-12-25",
+      "catalogo": [
+        "academic-researcher",
+        "academix",
+        "agent-catalog",
+        "agenti-terminale",
+        "alignment",
+        "anatomy",
+        "andrej-karpathy-skills",
+        "anki-mcp",
+        "anonymization",
+        "anti-slop",
+        "arxiv-cli",
+        "automation-starter",
+        "blender-skills",
+        "book-bib-extract",
+        "book-to-skill",
+        "caveman",
+        "ccusage",
+        "claude-code-handoff",
+        "claude-code-router",
+        "claude-mem",
+        "claude-seo",
+        "code-context",
+        "code-simplifier",
+        "codebase-learning",
+        "codebase-memory-mcp",
+        "comandi-ragionamento",
+        "community-sources",
+        "context-mode",
+        "context7",
+        "craft-apps",
+        "cyber-lab",
+        "deepwiki-mcp",
+        "deepwiki-skill",
+        "dev-skills",
+        "diagram-design",
+        "diagrams",
+        "discord-mcp",
+        "doc-ingest",
+        "documentazione-didattica",
+        "docx-to-docs",
+        "drawio-skill",
+        "feynman",
+        "figma-mcp",
+        "fix-typography",
+        "gancio-globale",
+        "github-mcp",
+        "graphify",
+        "grc-skills",
+        "grobid",
+        "guardia-pubblicazione",
+        "hallmark",
+        "headroom",
+        "hermes-agent",
+        "hooks-starter",
+        "humanizer",
+        "impeccable",
+        "instradamento-modelli",
+        "knowledge-mcp",
+        "knowledge-wiki",
+        "latex",
+        "lavoro-a-lotti",
+        "learning-agent",
+        "linear-mcp",
+        "llm-local",
+        "matt-pocock-skills",
+        "md-unwrap",
+        "memoria-di-progetto",
+        "micro-passi",
+        "mods-claude-code",
+        "multiclaude",
+        "nimbalyst",
+        "notebooklm-bridge",
+        "obsidian-skills",
+        "openalex",
+        "operations-log",
+        "paperqa2",
+        "pipeline-app",
+        "playwright-mcp",
+        "ponytail",
+        "psmux",
+        "rea",
+        "readme-sync",
+        "refchecker-mcp",
+        "repomix",
+        "roadmap",
+        "rtk",
+        "scientific-skills",
+        "security-audit",
+        "semantic-scholar-mcp",
+        "sentry-mcp",
+        "serena",
+        "stack-profiles",
+        "stratega-impresa",
+        "subagent-template",
+        "superpowers",
+        "taste-skill",
+        "timeline-progetto",
+        "tmux-claude-hatch",
+        "vault-di-progetto",
+        "veeam-linux",
+        "vercel-mcp",
+        "verifica-link",
+        "voicestudio",
+        "voicestudio-mcp",
+        "voltagent-subagents",
+        "vps-baseline",
+        "web-design-guidelines",
+        "wshobson-agents",
+        "zotero-mcp"
+      ]
+    }
+  ]
+}

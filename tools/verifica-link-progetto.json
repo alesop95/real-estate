@@ -1,0 +1,19 @@
+{
+ "_leggimi": "Il registro delle fonti è docs/fonti.md. Le chiavi con il trattino basso sono commenti; una chiave sconosciuta senza trattino fa fallire la corsa.",
+ "registri_testo": [
+  "docs/fonti.md"
+ ],
+ "_esclusi_tracciati": "Copie del template e file generati: i loro collegamenti li governa il template. Il lockfile di npm enumera i pacchetti e non cita fonti.",
+ "esclusi_tracciati": [
+  ".claude/templates/",
+  ".claude/norme/",
+  ".claude/skills/",
+  ".claude/rules/",
+  ".claude/PROJECT-SYSTEM.md",
+  ".agents/",
+  ".codex/",
+  "app/package-lock.json"
+ ],
+ "_non_fonti": "Tracciato, e non sotto _notes come nell'esempio del pacchetto, perché il controllo dia lo stesso esito su un clone.",
+ "non_fonti": "tools/link-non-fonti.json"
+}

@@ -1,0 +1,2 @@
+# Hook git del template: sempre LF, anche su Windows.
+.githooks/** text eol=lf

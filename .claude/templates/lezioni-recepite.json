@@ -1,0 +1,2004 @@
+[
+  {
+    "progetto": "37e514c406fc",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-11-24",
+    "dove": ".claude/skills/progetti-su-vm/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "37e514c406fc",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-11-24",
+    "dove": ".claude/skills/progetti-su-vm/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "37e514c406fc",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-11-24",
+    "dove": ".claude/skills/progetti-su-vm/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": "allinea-dal-template.py: firma locale normalizzata LF e rivalutazione quando cambia, stato RISOLTO e file fuso nello stesso rapporto del registro; chiudi-allineamento.ps1 e stato-template.py: perimetro completo; verifica-milestone.py, chiudi-sessione e hook risoluzioni: corrispondenza fra indice e firma prima del commit; test_resolution_integrity.py."
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/templates/grc-skills/skills/soc2/.md-unwrap-ignore, autotest grc-skills.py e COMMIT-SCOPE: gia corretto nel lotto in preparazione; il marcatore deve entrare nella pubblicazione con le pagine, la presenza nel working tree non prova la consegna. Nessun allineamento dichiarato prima del commit."
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-11-05",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: copertura per identificatori e classi equivalenti, attribuzione verificata e denominatore dichiarato"
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-004",
+    "commit": "",
+    "data": "2026-11-05",
+    "dove": "Gia coperta in .claude/norme/git-commands-format.md: la quotatura della shell non protegge dall interprete successivo; file o strumento di modifica, controllo dei byte. Nessuna duplicazione normativa"
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-11-05",
+    "dove": ".claude/norme/token-economy.md: ripresa dello stesso contesto dopo la quota se supportata, altrimenti mandato sul residuo; nessuna autorizzazione implicita a delegare"
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-006",
+    "commit": "",
+    "data": "2026-11-09",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-007",
+    "commit": "",
+    "data": "2026-11-09",
+    "dove": ".claude/templates/tools/check-eol.py: cerca i caratteri di controllo e fallisce; .claude/rules/chat-non-e-memoria.md e la sua norma: barre in avanti nei testi scritti da script"
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-008",
+    "commit": "",
+    "data": "2026-11-10",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-009",
+    "commit": "",
+    "data": "2026-11-10",
+    "dove": ".claude/rules/git-commands-format.md e .claude/norme/git-commands-format.md"
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-010",
+    "commit": "",
+    "data": "2026-11-11",
+    "dove": ".claude/templates/tools/rigenera_sicuro.py (nuovo), readme-sync/tools/sync-readme.py (fermo sui titoli tolti, con prova), .claude/rules/chat-non-e-memoria.md (presidio)"
+  },
+  {
+    "progetto": "51462580c4f1",
+    "id": "L-011",
+    "commit": "",
+    "data": "2026-11-11",
+    "dove": ".claude/templates/tools/chiudi-sessione.ps1 e chiudi-sessione.sh (tools/controlli-progetto.txt, con prova -Autotest), .claude/rules/chat-non-e-memoria.md"
+  },
+  {
+    "progetto": "71947b5a11ed",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": "tre interventi: .claude/skills/gate-pacchetti/SKILL.md, un rifiuto in blocco non copre i trigger indipendenti dal settore; .claude/templates/anonymization/rules/anonymization.md, la visibilita si dichiara nel CLAUDE.md del progetto con verifica e data; .claude/rules/chat-non-e-memoria.md, il contrappeso: una misura che viene da un percorso ignorato si persiste con segnaposto"
+  },
+  {
+    "progetto": "71947b5a11ed",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": "due interventi: .claude/templates/anonymization/patterns.example.json, la chiave nomi_propri dichiara anche i nomi di progetto e porta la taratura misurata (5.979 riscontri con i token singoli contro 16 con i nomi completi); .claude/templates/anonymization/README.md, il controllo si esegue anche nel template perche i valori possono vivere li e una bonifica a valle e lavoro perso"
+  },
+  {
+    "progetto": "76b1da65f681",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: una scrittura da script dichiara lo stato che deve risultare"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-10-21",
+    "dove": ".claude/templates/tools/verifica-ripresa.py"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-10-22",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-004",
+    "commit": "",
+    "data": "2026-10-22",
+    "dove": ".claude/templates/PACKAGES.md"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-10-22",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-006",
+    "commit": "",
+    "data": "2026-10-22",
+    "dove": ".claude/skills/alberi-di-lavoro/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-007",
+    "commit": "",
+    "data": "2026-10-22",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-008",
+    "commit": "",
+    "data": "2026-10-22",
+    "dove": ".claude/skills/separazione-ambienti/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-009",
+    "commit": "",
+    "data": "2026-10-22",
+    "dove": ".claude/skills/pipeline-app/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-010",
+    "commit": "",
+    "data": "2026-10-22",
+    "dove": ".claude/skills/identita-git/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-011",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "rules/recupero-dei-fatti.md e norme/recupero-dei-fatti.md: si cerca il token su tutto il corpus, i dati strutturati entrano nella ricerca, e fra due file tracciati la registrazione di una misura batte il racconto"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-012",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "templates/vps-baseline/: README e tools/baseline-vps.sh, il presupposto dell'immagine del fornitore e l'ordine dei passi; riga nel catalogo PACKAGES.md, settore Macchine e continuita' operativa"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-013",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md: il ripiego di un comando che richiede elevazione coincide con il valore che segnala l'assenza del problema, quindi la disponibilita' dei permessi si accerta prima e decide cosa lo strumento ha diritto di affermare"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-014",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/craft-apps/SKILL.md: un artefatto toccato da una persona non si rigenera piu', si modifica sul posto; riconciliata la frase che prescriveva la rigenerazione"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-015",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "templates/vps-baseline/README.md, sezione Tre cose diverse che tutti chiamano backup: istantanea del pannello, riproducibilita' della macchina e salvataggio dei dati, tre parole diverse e tre voci separate"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-016",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "templates/tools/lint-md-tables.py: bersagli() risolve il relativo sulla cartella corrente e poi sulla radice, si ferma sui percorsi inesistenti, e il self-test ne prova la guardia (16 casi)"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-017",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/anonymization/rules/anonymization.md, sezione Quattro cose che lo strumento non puo fare: la convenzione non si spiega fuori dal progetto, il controllo cerca la forma della relazione, la frase che toglie non nomina"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-018",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/anonymization/rules/anonymization.md, stessa sezione: un verde misura i pattern e non il repository; audit per categorie, residui riprovati, voci brevi fuori dai pattern"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-019",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/alberi-di-lavoro/RIFERIMENTO.md: Prima di cancellare un ramo o un albero, si legge la sua cartella"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-020",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/vps-baseline/README.md, sezione Dopo la baseline: il censimento dice da quale versione il difetto e chiuso, non quale conviene installare"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-021",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/vps-baseline/README.md, stessa sezione: etichetta piu impronta in produzione, e la rotazione dei registri nello stesso descrittore"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-022",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/vps-baseline/README.md, stessa sezione: si interrogano tutti i nomi delle zone, compresi i domini dello stesso titolare, e il rimando fatto dal server non si vede nel DNS"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-023",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Una misura che fallisce subito dopo che hai cambiato il modo di misurare si sospetta per prima"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-024",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": "Gia attuata nel commit 8a42d36: esempi generici in RICOGNIZIONE-FEYNMAN.md e tools/README.md; test-identita-personali presidia i nomi nel materiale distribuito. La configurazione privata di anonymization resta distinta dal solo modello."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-025",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/skills/studio-didattico/SKILL.md e init-project-system/SKILL.md: richiamo all adozione e lint-prosa; verifica-milestone.py e chiudi-sessione nelle due varianti: avviso su ADR, strumenti e deploy senza didattica; test_milestone_scope.py."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-026",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/rules/chat-non-e-memoria.md: perimetro privato; anonymization/tools/Test-Anonymization.py e patterns.example.json: riferimenti personali non bloccanti; test_private_references.py."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-027",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/rules/chat-non-e-memoria.md: anche lo strumento di modifica dell agente deve conservare i terminatori per byte nei file mixed."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-028",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": "verifica-milestone.py, chiudi-sessione.ps1 e .sh: COMMIT-SCOPE.json separato dal messaggio di una riga, inventario con impronte, stage preesistente preservato, conferma per piu aree, git add sui soli percorsi mostrati; test_milestone_scope.py e test_chiudi_linux.py."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-029",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/templates/context/deployment.md: accesso dell agente, esecutore delle misure, data e perimetro, autorizzazioni esplicite del runtime."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-030",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Sintassi, stato iniziale e valori limite; primo giro, successivo e limite eseguiti, distinti dal parsing."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-031",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Il contratto di un integrazione precede le misure; negoziazione dei soli schemi documentati, errori distinti e prova dei rami."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-032",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: preflight di licenza e accesso prima di pianificare sui dati, senza dedurre l abilitazione da menu o permessi."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-033",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: creazione e aggiornamento di chiavi ammesse, rifiuto dei duplicati, nessun segreto nei file tracciati o nei log."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-034",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": "verifica-schede.py e verifica-ripresa.py: merge-base --is-ancestor e last-verified storico; sync-context/SKILL.md: quinta cecita; test_resume_parity.py: oggetto esistente con albero identico ma fuori storia. Data e soggetto propongono un candidato, non provano equivalenza e non autorizzano rimappature automatiche."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-035",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Un presidio deve vedere anche il lavoro che non finisce; eta dell ultimo risultato valido oltre agli errori di esecuzione."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-036",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: confronto fra fusi espliciti e istanti comuni, verifica sui confini dell ora legale senza compensazioni manuali."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-037",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: piano misurato con simulazione prima dell esecuzione e perimetro delle modifiche da autorizzare."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-038",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": ".claude/templates/context/deployment.md: Deroghe temporanee e revoca, pendente aperto nello stesso giro con responsabile e condizione di chiusura."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-039",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": ".claude/norme/git-commands-format.md: la quotatura protegge un solo livello di interprete; payload in file, controllo dei byte e conservazione dei terminatori. Il divieto operativo degli heredoc era gia nella regola principale."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-040",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/templates/grc-skills/skills/soc2/.md-unwrap-ignore e grc-skills.py autotest: marcatore presente per ogni skill assorbita; il comando aggiorna lo scriveva gia, il contributo manuale lo aveva omesso."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-041",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: esito vuoto distinto da assenza verificata, controllo del perimetro e seconda via indipendente."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-042",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: comandi e percorsi non esercitati consegnati con provenienza e limite della verifica."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-043",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: limite con valore, unita, ragione e condizione di revisione o revoca."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-044",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: preferire il documento gia usato dal pubblico, nuovo artefatto giustificato da bisogno o pubblico distinto."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-045",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: arresto tramite sistema gestore prima del segnale, senza generalizzare il nesso causale sullo stato non interrompibile."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-046",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: chiusura riflessa nello stesso giro nella vista di pianificazione, con stato e data se conservata."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-047",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: spiegare i messaggi normali ambigui prima della procedura, distinguendoli dai guasti."
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-048",
+    "commit": "d915d1a",
+    "data": "2026-11-12",
+    "dove": "esempi resi generici nei file propagati in d915d1a, controllo per forma esteso in e9acf12"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-049",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/rules/git-commands-format.md e .claude/norme/git-commands-format.md: il divieto di attribuzione vale anche per gh; controllo sul corpo passato a gh non attuato"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-050",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/templates/tools/misura-istruzioni.py: crescita di ogni regola sempre attiva su una finestra di giorni, letta da git"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-051",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/rules/git-commands-format.md, .claude/norme/git-commands-format.md e .claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-052",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: una procedura mai eseguita è un'ipotesi"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-053",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/pipeline-app/RIFERIMENTO.md: rilascio di un sito generato in anticipo"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-054",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/pipeline-app/RIFERIMENTO.md: il codice viaggia con il rilascio, i contenuti no"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-055",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/pipeline-app/RIFERIMENTO.md: il giorno del passaggio contiene solo ciò che non si poteva fare prima"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-056",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/skills/separazione-ambienti/RIFERIMENTO.md, rischi trasversali: la configurazione si verifica dove il servizio gira"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-057",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/skills/separazione-ambienti/RIFERIMENTO.md, rischi trasversali: variabili di costruzione e di avvio in due file"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-058",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/skills/separazione-ambienti/RIFERIMENTO.md, rischi trasversali: prima di una credenziale nuova si cerca l'esistente"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-059",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md, sezione sul campione di prova"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-060",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md, sezione «Una guardia che scarta non finge di accettare»"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-061",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md, sezione «Un campo di diagnostica si riproduce su un caso noto prima di costruirci sopra»"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-062",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md, sezione «La chiusura di chi ha eseguito non è la verifica»"
+  },
+  {
+    "progetto": "7bdce874415c",
+    "id": "L-063",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/skills/separazione-ambienti/RIFERIMENTO.md, rischi trasversali: il contenuto di un CMS non viaggia con il codice"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "templates/tools/lint-md-tables.py: riga staccata fuori dalla tabella, riquadri a caratteri esclusi, 16 prove"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "templates/tools/lezioni-template.py: il corpo della lezione si conserva com'e', --testo-file, prova sulla struttura"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "marcatore ref-assente sulla riga di skills/craft-apps che nomina il file di stile opzionale, entrato in 953e506"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-004",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Una fixture che fallisce prima di misurare il codice"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "templates/tools/chiudi-sessione.ps1: @( ) attorno all'if degli argomenti delle lezioni, lo splat di un solo argomento non perde l'array"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-006",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/tools/allinea-tutti.ps1: marcatore normalizzato a LF"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-007",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/tools/allinea-dal-template.py: strumenti nella radice di un pacchetto, esito SCOLLEGATO; .claude/templates/doc-ingest/doc-ingest.py: l'autotest prova che --esclusi esista"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-008",
+    "commit": "",
+    "data": "2026-10-29",
+    "dove": ".claude/templates/tools/sync-codex-skills.py; .claude/templates/tools/allinea-dal-template.py; .claude/templates/tools/allinea-tutti.ps1; .claude/templates/tools/tests/test_codex_bridge.py; docs/correzione-ponte-codex.md"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-009",
+    "commit": "",
+    "data": "2026-10-30",
+    "dove": ".claude/templates/tools/sync-codex-skills.py; .claude/templates/grc-skills/tools/grc-skills.py; .claude/templates/tools/tests/test_session_alignment.py"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-010",
+    "commit": "",
+    "data": "2026-10-30",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md; docs/correzione-ponte-codex.md"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-011",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/rules/recupero-dei-fatti.md; .claude/norme/recupero-dei-fatti.md"
+  },
+  {
+    "progetto": "8244a68c44aa",
+    "id": "L-012",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/templates/tools/check-eol.py; .claude/norme/recupero-dei-fatti.md"
+  },
+  {
+    "progetto": "86a83b3800c7",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "templates/tools/chiudi-sessione.ps1: @( ) attorno all'if degli argomenti delle lezioni, lo splat di un solo argomento non perde l'array"
+  },
+  {
+    "progetto": "86a83b3800c7",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/templates/agenti-terminale/README.md: preflight nello stesso interprete e hash atteso/rilevato"
+  },
+  {
+    "progetto": "90c4372dac0a",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": "Accolta con limite in .claude/templates/anonymization/BONIFICA-STORIA.md, sezione 5bis: prevedere piani senza supporto e valutare una migrazione autogestita soltanto con inventario, approvazione e verifiche. Non accolta la garanzia che cancellare e ricreare elimini fisicamente tutti gli oggetti: la documentazione ufficiale ammette ripristino entro 90 giorni e fork pubblici persistenti. Nessuna cancellazione eseguita."
+  },
+  {
+    "progetto": "90c4372dac0a",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": "Parte generale in .claude/skills/prove-che-misurano/RIFERIMENTO.md: cambio del contratto e prova aggiornati nello stesso giro, comandi e casi dichiarati, esecuzioni registrate. Non si eseguono comandi arbitrari estratti dalla prosa di dev-testing; il collegamento alla suite concreta resta nella pipeline del progetto. Prova del nuovo contratto nel template: test_resolution_integrity.py."
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/rules/recupero-dei-fatti.md, sesto modo: la scadenza e un esito a se, e una chiamata di inventario che si appende accusa cio che sta enumerando"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Uno stub sul confine che si vuole provare rende le prove cieche proprio li"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Una verifica fatta a sistema guasto non esercita il ramo in cui funziona"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-004",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": "NON recepita: tolte le parole della piattaforma resta proiettare in un tipo semplice prima di attraversare un confine di serializzazione, che e un principio da manuale e passa la prima domanda solo perche un principio generale la passa sempre. Resta nel diario del progetto, dove l episodio e leggibile"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/rules/recupero-dei-fatti.md, terzo modo: un log e una promessa su cio che registra, e la promessa si legge prima dei dati"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-006",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": "NON recepita: e un fatto sui dispositivi, non sul modo di lavorare. La forma generale, verificare l unicita di un identificativo prima di costruirci sopra, e un principio da manuale. Resta nel diario del progetto"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-007",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/rules/recupero-dei-fatti.md, quinto modo: davanti a una contesa si guarda chi detiene la risorsa, non chi fallisce"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-008",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/rules/recupero-dei-fatti.md, quarto modo: due cause si ordinano con un terzo evento datato, non con la plausibilita"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-009",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/rules/recupero-dei-fatti.md, secondo modo: davanti a un dato ambiguo si chiede che cos altro produrrebbe esattamente questa osservazione"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-010",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": "NON recepita: descrive quali componenti di un sistema operativo preciso si buttano su un volume appena montato. Tolti i nomi propri resta chiedersi chi interroga un dispositivo a nostra insaputa, che e troppo sottile per guadagnare il posto. Resta nel diario del progetto"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-011",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": "NON recepita: e una pratica del recupero dati su un supporto che cede, con le opzioni di uno strumento preciso. Non e del modo di lavorare del template. Resta nel diario del progetto"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-012",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/rules/recupero-dei-fatti.md, primo modo: le premesse ricevute si verificano per prime, soprattutto dove esiste una fonte autoritativa a costo quasi nullo"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-013",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/anonymization/BONIFICA-STORIA.md, sezione 6: era gia nel template, scritta dalla sessione che fece quella bonifica"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-014",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/anonymization/BONIFICA-STORIA.md, sezione 1: ricognizione su tre superfici piu i tag, gia nel template"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-015",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/anonymization/rules/anonymization.md, Quando questa regola serve: la visibilita si stabilisce prima della prima riga, con il comando e il caso del 2026-10-27"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-016",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/identita-git/RIFERIMENTO.md e .claude/templates/tools/detect-ssh-profiles.py: la protezione e di due condizioni"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-017",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/anonymization/BONIFICA-STORIA.md, sezione Quando si fa e quando non si fa: gia nel template, con il criterio del luogo e il costo asimmetrico"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Identità, lettura e uso",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Input integri prima delle mappe",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Guardia prima del processo esterno",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-004",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Provenienza e conservazione delle consegne",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Guardia prima del processo esterno e controlli-progetto nella chiusura condivisa",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-006",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Provenienza e conservazione delle consegne",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-007",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Confini del confronto e ricevute del client",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-008",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Identità, lettura e uso: riscontro al punto di consegna",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-009",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Ripresa dello spoglio e controllo numerico",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-010",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Ripresa dello spoglio e controllo numerico",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-011",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Riferimenti comuni e date del controllo",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-012",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Dopo una riscrittura",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-013",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Riferimenti comuni e date del controllo",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-014",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Confini del confronto e ricevute del client",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-015",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/templates/tools/chiudi-sessione.ps1 e chiudi-sessione.sh: preflight del perimetro prima di SoloControlli; verifica-milestone.py e tests/test_session_alignment.py",
+    "parita": "strumenti-condivisi"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-016",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/templates/tools/presidio-segreti.py: eccezioni per impronta; .claude/templates/anonymization/README.md: dati fittizi revisionati senza esclusione del file",
+    "parita": "strumenti-condivisi"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-017",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Identità, lettura e uso",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-018",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/templates/anonymization/tools/Test-Anonymization.py, test_eccezioni.py e README; check-copie-modelli.py: eccezione sul percorso della sola regola istanziabile",
+    "parita": "anonymization-eccezioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-019",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/templates/fix-typography/tools/test-tipografia.py e tools/test-tipografia.py nel template: modello e istanza interna aggiornati, temporanei isolati e fixture Git reale",
+    "parita": "tipografia-temporanei"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-020",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/templates/tools/allinea-dal-template.py e tests/test_package_instances.py: risoluzioni dopo la mappa completa e ricevuta CLI corretta",
+    "parita": "risoluzioni-pacchetti"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-021",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md: Configurazione e selezione effettivamente consumate",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-022",
+    "commit": "",
+    "data": "2026-12-14",
+    "dove": ".claude/templates/learning-agent/README.md e LEARNER_PROFILE.md: configurazione distinta da avvio del corso, mantenendo l obiettivo attivo",
+    "parita": "skill"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-023",
+    "commit": "",
+    "data": "2026-12-16",
+    "dove": ".claude/templates/memoria-di-progetto/README.md: Registrare la chiusura osservata",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-024",
+    "commit": "",
+    "data": "2026-12-16",
+    "dove": ".claude/templates/pacchetti-istanza.json: documentazione-didattica; .claude/templates/documentazione-didattica/README.md: Verificare l’istanza eseguita",
+    "parita": "risoluzioni-pacchetti"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-025",
+    "commit": "",
+    "data": "2026-12-16",
+    "dove": ".claude/templates/tools/verifica-pacchetti.py; allinea-dal-template.py; tests/test_adopzioni_normative.py; tests/test_package_instances.py; micro-passi/README.md; pacchetti-istanza.json",
+    "parita": "adozioni-normative"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-026",
+    "commit": "",
+    "data": "2026-12-16",
+    "dove": ".claude/norme/git-commands-format.md: codifica di trasporto PowerShell, controprova con carattere non ASCII e controllo della destinazione",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-027",
+    "commit": "",
+    "data": "2026-12-17",
+    "dove": ".claude/templates/agenti-terminale/README.md",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-028",
+    "commit": "",
+    "data": "2026-12-18",
+    "dove": ".claude/templates/agenti-terminale/README.md",
+    "parita": "economia-token"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-029",
+    "commit": "",
+    "data": "2026-12-18",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-030",
+    "commit": "",
+    "data": "2026-12-18",
+    "dove": ".claude/rules/artefatti-temporanei.md",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-031",
+    "commit": "",
+    "data": "2026-12-21",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-032",
+    "commit": "",
+    "data": "2026-12-21",
+    "dove": ".claude/templates/tools/pulisci-scratchpad.py",
+    "parita": "scratchpad"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md, sezione Una prova dal vivo si fa dove sta il codice"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": ".claude/templates/fix-typography/README.md, esclusioni per percorso"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "chiudi-sessione.ps1 e .sh: sync-codex-skills --check solo dove esiste .agents/skills, come la passata; stessa condizione in skills/riprendi"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-004",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "templates/tools/chiudi-sessione.ps1: @( ) attorno all'if degli argomenti delle lezioni, lo splat di un solo argomento non perde l'array"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "templates/dev-skills/skills/security-review/SKILL.md, punto 4: audit del gestore del lockfile presente, forma grezza, prima di aggiungere una dipendenza"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-006",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "skills/separazione-ambienti/RIFERIMENTO.md, rischi trasversali: l'assenza si misura sull'artefatto, non sui soli file versionati"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-007",
+    "commit": "",
+    "data": "2026-10-21",
+    "dove": ".claude/templates/dev-skills/skills/security-review/SKILL.md, .claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-008",
+    "commit": "",
+    "data": "2026-10-21",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-009",
+    "commit": "",
+    "data": "2026-10-21",
+    "dove": ".claude/rules/chat-non-e-memoria.md"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-010",
+    "commit": "",
+    "data": "2026-10-21",
+    "dove": ".claude/skills/separazione-ambienti/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-011",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Una prova senza finestra non ha le barre di scorrimento"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-012",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Un avviso del browser è un campione, e il suo gruppo ha più regole"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-013",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Un avviso del browser è un campione (eccezioni osservate sul sistema vero)"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-014",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "rules/git-commands-format.md, sezione Milestone: la sequenza consegnata a mano si simula"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-015",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "rules/chat-non-e-memoria.md, sezione Il presidio: l'orario lo scrive la macchina"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-016",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "rules/interaction-style.md, Convenzioni tipografiche: la forma sbagliata fra apici inversi"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-017",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Uno strumento di misura fa ciò che il suo nome promette"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-018",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Prima di correggere la risposta di un modulo a una domanda comune"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-019",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Un avviso del browser è un campione (la sonda su tutta la suite)"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-020",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "PROJECT-SYSTEM.md, sezione 18: la finestra autonoma dura fino all'ora"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-021",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Una copertura indiretta si dichiara dopo averla misurata"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-022",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "templates/fix-typography/README.md, Il limite sui sorgenti: il passo fatto con il parser"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-023",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Uno strumento di misura fa ciò che il suo nome promette; templates/fix-typography/README.md"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-024",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "PROJECT-SYSTEM.md, sezione 17 (il converso del presidio); rules/interaction-style.md, lint-md-tables si lancia a mano"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-025",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Un'eccezione all'analisi statica senza la sua ragione"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-026",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Uno strumento di mutazione passa prima sul caso intatto"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-027",
+    "commit": "",
+    "data": "2026-10-26",
+    "dove": "skills/prove-che-misurano/RIFERIMENTO.md, sezione Un tema che segue il sistema si misura in tutte le sue varianti"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-028",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/separazione-ambienti/RIFERIMENTO.md, rischi trasversali: il servizio esterno acceso dalla sola presenza della chiave"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-029",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Un esito che unisce due casi con una o nasconde una distinzione che il codice fa"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-030",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Dopo una modifica cade lontano cio che legge tutto il codice"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-031",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Si cercano le parole della condizione vecchia, non i chiamanti della funzione nuova"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-032",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": "accolta a meta: in .claude/skills/prove-che-misurano/RIFERIMENTO.md sta la parte generale, cioe che un campo in cui nessuna prova scrive non e coperto. La prescrizione sul campo controllato non sale: tolta la tecnologia diventa una regola della piattaforma di interfaccia, che il template non porta"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-033",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Una prova che cade per una ragione diversa da quella per cui e scritta si legge prima di aggiustarla; la meta sull interattivita in uscita resta del progetto perche e una regola di una piattaforma di interfaccia"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-034",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: Quando la vista e la misura non coincidono si misura la vista, con i presupposti d ambiente e l esito non osservabile"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-035",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/rules/chat-non-e-memoria.md, presidio: le verifiche da rifare dopo la pubblicazione vanno nel piano di test versionato"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-036",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": ".claude/templates/tools/lezioni-template.py: il campo si accetta anche in linea"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-037",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-038",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-039",
+    "commit": "",
+    "data": "2026-10-30",
+    "dove": ".claude/templates/tools/allinea-tutti.ps1; .claude/templates/tools/stato-template.py; .claude/templates/tools/tests/test_session_alignment.py; docs/allineamento-e-posta-sessioni.md"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-040",
+    "commit": "",
+    "data": "2026-10-30",
+    "dove": ".claude/templates/tools/stato-template.py; .claude/templates/tools/tests/test_session_alignment.py; docs/allineamento-e-posta-sessioni.md"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-041",
+    "commit": "",
+    "data": "2026-11-02",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-042",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": ".claude/templates/tools/fonti-a-monte.py: citazione distinta dall installazione, binari npm risolti dai metadati delle dipendenze, correzione dei vecchi motivi automatici senza sovrascrivere quelli manuali; test_source_citations.py."
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-043",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": "Parte generale in .claude/skills/prove-che-misurano/RIFERIMENTO.md: misurare il file risolto dal loader prima di diagnosticare cicli o spostare dati. preferTsExts e tsconfig restano nel progetto TypeScript: non si impone un loader specifico ai progetti del template."
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-044",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/norme/git-commands-format.md: gia coperta dalla norma sui livelli di interprete e verifica dei byte introdotta con L-039; evitare di duplicarla. Le raw string sono un altra possibilita Python, chr(92) non e obbligatorio."
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-045",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: censimento di richieste e dati prima di introdurre origini remote, alternativa locale e limiti della sola CSP; nessuna generalizzazione giuridica sul consenso."
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-046",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: prima e dopo con identica funzione sui due stati identificati, nessun risultato per sottrazione."
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-047",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/templates/grc-skills/skills/soc2/.md-unwrap-ignore e grc-skills.py autotest: stesso difetto di L-040, prova del marcatore su tutte le skill assorbite."
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-048",
+    "commit": "ce1bacb",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/craft-apps/SKILL.md: i caratteri dello stile devono essere installati; il controllo preventivo in craft-documento.py non è attuato"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-049",
+    "commit": "ce1bacb",
+    "data": "2026-11-12",
+    "dove": ".claude/templates/tools/verifica-schede.py: l'ancora è last-verified-commit quando c'è, con prova nel self-test"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-050",
+    "commit": "ce1bacb",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: una dipendenza importata solo dal punto d'ingresso si prova con la build"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-051",
+    "commit": "f542192",
+    "data": "2026-11-20",
+    "dove": ".claude/skills/pipeline-app/RIFERIMENTO.md: il parametro con predefinito vuoto nell'emulatore"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-052",
+    "commit": "f542192",
+    "data": "2026-11-20",
+    "dove": ".claude/skills/pipeline-app/RIFERIMENTO.md: l'IP dietro un proxy, verificato nei due versi"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-053",
+    "commit": "2130769",
+    "data": "2026-11-19",
+    "dove": ".claude/templates/agenti-terminale/tools/posta-sessioni.py"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-054",
+    "commit": "2130769",
+    "data": "2026-11-19",
+    "dove": ".claude/templates/agenti-terminale/tools/Pulisci-Codex.ps1"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-057",
+    "commit": "f542192",
+    "data": "2026-11-20",
+    "dove": ".claude/rules/git-commands-format.md e norma: lo script interattivo chiude il blocco"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-058",
+    "commit": "f542192",
+    "data": "2026-11-20",
+    "dove": ".claude/skills/alberi-di-lavoro/RIFERIMENTO.md: i controlli di chiudi in un albero secondario"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-059",
+    "commit": "",
+    "data": "2026-12-03",
+    "dove": ".claude/skills/gate-pacchetti/SKILL.md: voci decise dai fatti registrate dall'agente, domande solo sulle voci del proprietario",
+    "parita": "skill"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-061",
+    "commit": "",
+    "data": "2026-12-03",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: la condizione attesa di una casella scritta con il codice si rilegge con il proprietario",
+    "parita": "skill"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-062",
+    "commit": "",
+    "data": "2026-12-03",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: una verifica in un registro porta l'intervallo di tempo",
+    "parita": "skill"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-067",
+    "commit": "",
+    "data": "2026-12-03",
+    "dove": ".claude/rules/git-commands-format.md: dopo il push l'esito della CI lo legge l'agente, e i comandi si scrivono nella scheda della CI",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-068",
+    "commit": "",
+    "data": "2026-12-03",
+    "dove": ".claude/skills/pipeline-app/RIFERIMENTO.md: ripetere un'installazione di sistema nella CI, apt con tempo massimo e sudo pkill fra i tentativi",
+    "parita": "skill"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-069",
+    "commit": "",
+    "data": "2026-12-03",
+    "dove": ".claude/skills/pipeline-app/RIFERIMENTO.md: una ripetizione nella CI protegge tutti i passi di rete, tetto dalla misura, prova che conta i passi",
+    "parita": "skill"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-070",
+    "commit": "",
+    "data": "2026-12-03",
+    "dove": "docs/filone-sviluppo-google.md: filone Sviluppo su Google, isolamento per progetto di una CLI con più account e scelta dell'account",
+    "parita": "nessuna: filone documentale, lo strumento non è ancora nel template"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-071",
+    "commit": "",
+    "data": "2026-12-03",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: un esecutore finto non vede gli argomenti che il programma vero rifiuta, prova con --help sul programma installato",
+    "parita": "skill"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-093",
+    "commit": "",
+    "data": "2026-12-09",
+    "dove": ".claude/templates/tools/riscrittura-storia.py: rimappa_ancore con rglob, prova con una scheda in context/diagrams/",
+    "parita": "nessuna: strumento di riga di comando, identico per Claude Code e Codex"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-095",
+    "commit": "",
+    "data": "2026-12-09",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: sezione sulla prova che fallisce in modo plausibile",
+    "parita": "nessuna: norma letta identica da Claude Code e Codex attraverso la skill"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-096",
+    "commit": "",
+    "data": "2026-12-09",
+    "dove": ".claude/templates/tools/stato-template.py: marcatore ref-assente nella riga RIMOSSO, conflitti come elenco; prova in tests/test_session_alignment.py",
+    "parita": "nessuna: il generatore è comune ai due client"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-124",
+    "commit": "bfb5ca6",
+    "data": "2026-12-15",
+    "dove": ".claude/templates/analisi-codice/tools/documento-genera.py",
+    "parita": "nessuna: strumenti a riga di comando del pacchetto analisi-codice, identici nei due client; la skill arriva a Codex con codex-parita"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-129",
+    "commit": "bfb5ca6",
+    "data": "2026-12-15",
+    "dove": ".claude/templates/analisi-codice/tools/documento-genera.py",
+    "parita": "nessuna: strumenti a riga di comando del pacchetto analisi-codice, identici nei due client; la skill arriva a Codex con codex-parita"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-130",
+    "commit": "bfb5ca6",
+    "data": "2026-12-15",
+    "dove": ".claude/templates/analisi-codice/tools/sorgenti.py",
+    "parita": "nessuna: strumenti a riga di comando del pacchetto analisi-codice, identici nei due client; la skill arriva a Codex con codex-parita"
+  },
+  {
+    "progetto": "9546cca6109b",
+    "id": "L-131",
+    "commit": "40df0d4",
+    "data": "2026-12-16",
+    "dove": ".claude/templates/analisi-codice/tools/ricerca.py",
+    "parita": "nessuna: strumenti a riga di comando del pacchetto analisi-codice, identici nei due client; la skill arriva a Codex con codex-parita"
+  },
+  {
+    "progetto": "9781581909d7",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-10-19",
+    "dove": "allinea-tutti.ps1 e chiudi-allineamento.ps1: sync-codex-skills dopo la scrittura, adattatori nel commit"
+  },
+  {
+    "progetto": "9781581909d7",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "marcatore ref-assente sulle righe che nominano file creati al bisogno: skills/craft-apps, rules/chat-non-e-memoria, PROJECT-SYSTEM sez.16"
+  },
+  {
+    "progetto": "9781581909d7",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "templates/tools/chiudi-sessione.ps1: @( ) attorno all'if degli argomenti delle lezioni, lo splat di un solo argomento non perde l'array"
+  },
+  {
+    "progetto": "9781581909d7",
+    "id": "L-004",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "fix-typography/tools/fix-accents.py: rifiuta un sorgente passato per nome salvo --anche-sorgenti, e nella modalita' codice non tocca le citazioni fra apici singoli; prove in test-tipografia e nell'autotest"
+  },
+  {
+    "progetto": "9781581909d7",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "templates/tools/lint-doc-references.py: categoria propagato, i documenti scritti dall'allineamento non fermano la chiusura di un progetto"
+  },
+  {
+    "progetto": "9781581909d7",
+    "id": "L-006",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/templates/tools/verifica-ripresa.py, chiudi-sessione.ps1 e chiudi-sessione.sh: le note _notes/PENDENTE-* si segnalano; convenzione in .claude/norme/git-commands-format.md"
+  },
+  {
+    "progetto": "9781581909d7",
+    "id": "L-007",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/templates/tools/lint-doc-references.py: un percorso assoluto di radice diversa rende esterni i riferimenti relativi della stessa frase"
+  },
+  {
+    "progetto": "9781581909d7",
+    "id": "L-008",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/craft-apps/SKILL.md: una consegna fuori dal repository dichiara la fonte e sostituisce la precedente"
+  },
+  {
+    "progetto": "9781581909d7",
+    "id": "L-009",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": "nome del template tolto dai file propagati: trasporto-ssh.ps1 e Installa-Agenti.ps1 lo leggono a runtime dalla cartella, stato-template.py da ~/.config/template-claude-path.txt, installa-chiudi.sh riconosce il marcatore per forma; 19 occorrenze diventate 0 con l'elenco di macchina"
+  },
+  {
+    "progetto": "9781581909d7",
+    "id": "L-010",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/templates/tools/chiudi-sessione.ps1 e chiudi-sessione.sh: messaggio validato prima dello stage e nei controlli, stage tolto dopo un commit rifiutato"
+  },
+  {
+    "progetto": "99584906c0b6",
+    "id": "L-010",
+    "commit": "f1c265a",
+    "data": "2026-12-04",
+    "dove": ".claude/templates/tools/riscrittura-storia.py",
+    "parita": "nessuna: strumento a riga di comando, identico nei due client, elencato fra gli strumenti condivisi"
+  },
+  {
+    "progetto": "99584906c0b6",
+    "id": "L-011",
+    "commit": "f1c265a",
+    "data": "2026-12-04",
+    "dove": ".claude/templates/tools/riscrittura-storia.py",
+    "parita": "nessuna: strumento a riga di comando, identico nei due client, elencato fra gli strumenti condivisi"
+  },
+  {
+    "progetto": "99584906c0b6",
+    "id": "L-028",
+    "commit": "dea63b1",
+    "data": "2026-12-21",
+    "dove": ".claude/templates/tools/memoria-sessione.py",
+    "parita": "memoria-sessione"
+  },
+  {
+    "progetto": "ae8dd2775ccf",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-11-10",
+    "dove": ".claude/templates/vps-baseline/tools/baseline-vps.sh e README.md del pacchetto"
+  },
+  {
+    "progetto": "ae8dd2775ccf",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-11-10",
+    "dove": ".claude/templates/documentazione-didattica/tools/lint-didattica.py, tools/didattica.esempio.json"
+  },
+  {
+    "progetto": "ae8dd2775ccf",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-11-10",
+    "dove": ".claude/templates/tools/verifica-ripresa.py"
+  },
+  {
+    "progetto": "ae8dd2775ccf",
+    "id": "L-004",
+    "commit": "",
+    "data": "2026-11-13",
+    "dove": "test-identita-personali.py --tracciati conta a parte le occorrenze nei file consegnati dal template, e allinea-tutti.ps1 -Applica lo ripassa in ogni progetto locale e lo scrive fra gli avvisi; la prima metà esisteva già: il template tiene a zero le forme e le voci nel proprio perimetro propagato e la passata non parte se non lo è, quindi le occorrenze nei file consegnati spariscono ricevendo le copie correnti (misurato sul progetto d'origine: 36 con il suo elenco di esempi, 9 con quello di oggi, tutte in copie vecchie)"
+  },
+  {
+    "progetto": "ae8dd2775ccf",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-11-13",
+    "dove": "esisteva già dal 2026-11-11 (L-011 di un altro progetto): chiudi legge tools/controlli-progetto.txt, un controllo per riga, e ne è fermato come dai propri; la lezione è stata registrata prima che il progetto ricevesse quella passata. Le prove proprie e la lettura di un file YAML del progetto si aggiungono lì. Non attuata la parte su lint-didattica, che resta legato a un nome di file fisso"
+  },
+  {
+    "progetto": "ae8dd2775ccf",
+    "id": "L-006",
+    "commit": "",
+    "data": "2026-11-13",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md, sezione «Un file di configurazione si verifica con il lettore che lo userà»: quattro prescrizioni, senza uno strumento nuovo"
+  },
+  {
+    "progetto": "ae8dd2775ccf",
+    "id": "L-007",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md, sezione sulla prova a secco"
+  },
+  {
+    "progetto": "ae8dd2775ccf",
+    "id": "L-008",
+    "commit": "",
+    "data": "2026-11-16",
+    "dove": ".claude/skills/cerca-pacchetto/SKILL.md, sezione sul confine dei dati letto sul flusso"
+  },
+  {
+    "progetto": "ae8dd2775ccf",
+    "id": "L-018",
+    "commit": "",
+    "data": "2026-11-24",
+    "dove": ".claude/templates/tools/session-end-wipe.ps1, agenti-terminale/tools/Pulisci-Codex.ps1, Avvia-Codex.ps1, Avvia-Claude.ps1, Recupera-DaShadow.ps1, Riapri-Sessione.ps1, agenti-terminale/recupero-dopo-crash.md, agenti-terminale/rules/chiusura-delle-sessioni.md"
+  },
+  {
+    "progetto": "b3f9f458b450",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-10-20",
+    "dove": "templates/tools/lint-cultura.py, lanciato da chiudi-sessione: blocca nel template, avvisa nei progetti"
+  },
+  {
+    "progetto": "b9fa6c9a7e82",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-12-21",
+    "dove": ".claude/templates/analisi-codice/tools/report-universale.py",
+    "parita": "formato-report-universale"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-11-03",
+    "dove": "tre interventi: .claude/templates/agenti-terminale/tools/posta-sessioni.py, nuova azione congeda per nome o per eta', elenca mostra per difetto i soli vivi, invia rifiuta un congedato, undici prove di autotest; .claude/templates/agenti-terminale/tools/Posta-Sessioni.ps1, funzione Congeda-PostaSessioni e scopa delle registrazioni oltre 24 ore all'avvio; Avvia-Claude.ps1 e Avvia-Codex.ps1, congedo nel blocco finally prima della rimozione delle variabili. Resta scoperta la meta' che non dipende dallo strumento: una sessione avviata fuori dai launcher non si registra e nessun elenco la vede"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: errori per file, conteggi dei parziali e stderr del sottoprocesso; prescrizione generale, nessun convertitore specifico installato."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: dispositivo reale del servizio e ritmo misurato prima del lotto, senza dedurli dall hardware presente."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-004",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: limiti degli schemi realmente applicati dal motore e diagnosi dell uscita troncata."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: risorse condivise nel livello macchina, avvio idempotente e verifica del servizio finale; nessuna installazione persistente implicita."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-006",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: provenienza distinta da pertinenza, controllo lessicale diagnostico e limiti derivati dal contratto delle ancore."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-007",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: dimensionamento sul massimo ammesso, margine verificato sul tokenizer, prova sui limiti; non accolta come assoluta la frase che alzare il tetto non costa niente, dipende dal motore."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-008",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: coppia domanda-risposta e verifica nel documento, senza trasformare una cella interrogativa in dichiarazione."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-009",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: uso dello strumento canonico delle trasformazioni e prove dei confini di parola; richiamo esplicito a fix-accents.py."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-010",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: configurazione esercitata come dal consumatore, campioni positivi e negativi; copertura gia attuata nel commit b358741 in guardia-pubblicazione."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-011",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: varianti ricavate dal corpus, nomi completi e preferenza per parser, separazione della decorazione senza perdita di contenuto."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-012",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/PROMPT-allinea-progetto-esistente.md: diagnosi e migrazione delle direttive ripetute nei file locali; .claude/skills/riprendi/SKILL.md: confronto work-log e attivita Git come sintomo e verifica delle istruzioni locali superate. Nessuna soglia cronologica arbitraria e nessuna riscrittura automatica dei registri."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-013",
+    "commit": "",
+    "data": "2026-11-05",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: processo non visibile, due misure dell effetto e incertezza prima di rilanciare"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-014",
+    "commit": "",
+    "data": "2026-11-05",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: enumerazioni per caso, copia profonda e prove di indipendenza dello schema"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-015",
+    "commit": "",
+    "data": "2026-11-06",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md, sezione «Un vincolo che toglie le risposte impossibili non insegna a scegliere fra le possibili»"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-016",
+    "commit": "",
+    "data": "2026-11-09",
+    "dove": ".claude/rules/chat-non-e-memoria.md, .claude/norme/chat-non-e-memoria.md"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-017",
+    "commit": "",
+    "data": "2026-11-09",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md; nessuno strumento del template stampa un tempo istantaneo per elemento, offload-lotto.py stampa gia la media corrente"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-018",
+    "commit": "",
+    "data": "2026-11-09",
+    "dove": ".claude/templates/tools/stato-template.py e allinea-dal-template.py: la ricevuta porta le attese dei filoni; .claude/templates/tools/cerca-pacchetto.py: cerca anche nell indice dei filoni; docs/attese-dai-filoni.json nuovo; .claude/skills/cerca-pacchetto/SKILL.md e docs/FILONI.md"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-019",
+    "commit": "",
+    "data": "2026-11-09",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: la guardia conta le destinazioni; .claude/templates/agenti-terminale/tools/posta-sessioni.py: controllo del contenuto al deposito senza scavalcamento; Posta-Sessioni.ps1: cassetta sotto ProgramData; docs/allineamento-e-posta-sessioni.md e README del pacchetto"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-020",
+    "commit": "",
+    "data": "2026-11-09",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: confronto per concetto; .claude/skills/cerca-pacchetto/SKILL.md: la capacita copiata conserva i nomi o porta la tabella di corrispondenza"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-021",
+    "commit": "",
+    "data": "2026-11-09",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: un segnale indiretto misura esattamente un'altra cosa"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-022",
+    "commit": "",
+    "data": "2026-11-10",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-023",
+    "commit": "",
+    "data": "2026-11-10",
+    "dove": ".claude/templates/lavoro-a-lotti/rules/lavoro-a-lotti.md e README.md del pacchetto"
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-024",
+    "commit": "",
+    "data": "2026-11-10",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: guasto latente piantato da un aggiornamento automatico, colpa attribuita all'innesco, riparazione ancorata a una versione che scade."
+  },
+  {
+    "progetto": "bae518523f0d",
+    "id": "L-025",
+    "commit": "",
+    "data": "2026-11-10",
+    "dove": ".claude/PROJECT-SYSTEM.md sezione 24: misurare il margine dei progetti prima di far crescere una regola sempre attiva; .claude/rules/security-permissions.md alleggerita di 1667 caratteri spostando due sezioni in .claude/norme/security-permissions.md."
+  },
+  {
+    "progetto": "de961ef6297c",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-11-26",
+    "dove": ".claude/templates/comandi-ragionamento/skills/artefatto/SKILL.md; analisi-codice/tools/documento-genera.py (PIEGHE dal componente Accordion)"
+  },
+  {
+    "progetto": "de961ef6297c",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-11-26",
+    "dove": ".claude/templates/analisi-codice: ricerca.py componi e impatti_mancanti, dove-usato.py markdown, README e skill analisi-codice"
+  },
+  {
+    "progetto": "e8225edf83b5",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-11-20",
+    "dove": "verifica-pacchetti.py: --gate e --registra-tornata, campo tornate nel registro .claude/pacchetti.json; stato-template.py e allinea-dal-template.py: sezione «Gate dei pacchetti» nella ricevuta, aggiornata anche dalle corse che non consegnano; templates/CLAUDE.md: riga di innesco del controllo all'apertura di sessione; gate-pacchetti e riprendi: registrazione della tornata e controllo in ripresa; test_gate_dovuto.py. Verificato dal vivo su due cloni usa e getta allineati in blocco, con sessioni claude -p."
+  },
+  {
+    "progetto": "f00655740f68",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-10-28",
+    "dove": "docs/proposta-tracciamento-esecuzioni.md, committato in d36db37 e in lavorazione: la lezione chiedeva al template di poter PROPORRE uno strumento riutilizzabile per tracciare il lavoro da terminale, non di averlo gia; quel documento e' esattamente quella proposta, con il contratto che separa autorizzazione, comando, trasporto, verifica dello stato e conclusione consentita. Si chiude qui: quando il pacchetto nascera sara una funzionalita nuova, non questa lezione"
+  },
+  {
+    "progetto": "f00655740f68",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-11-04",
+    "dove": ".claude/templates/tools/gh-progetto.py; .claude/templates/tools/tests/test_pr_text.py; .claude/skills/identita-git/RIFERIMENTO.md"
+  },
+  {
+    "progetto": "f00655740f68",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-12-18",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md",
+    "parita": "nessuna: norma di verifica condivisa dai due client"
+  },
+  {
+    "progetto": "f00655740f68",
+    "id": "L-004",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: esclusione relativa alla radice distinta da quella a ogni profondità, inventario della copia confrontato con l'albero sorgente"
+  },
+  {
+    "progetto": "f00655740f68",
+    "id": "L-005",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: su Windows un discendente che trattiene la pipe tiene il chiamante oltre il timeout, la prova misura il ritorno effettivo"
+  },
+  {
+    "progetto": "f00655740f68",
+    "id": "L-006",
+    "commit": "",
+    "data": "2026-12-21",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md",
+    "parita": "nessuna: norma documentale condivisa dai due client"
+  },
+  {
+    "progetto": "fe9dbb2ce7fe",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-11-12",
+    "dove": ".claude/skills/prove-che-misurano/RIFERIMENTO.md: una scrittura da script dichiara lo stato che deve risultare"
+  },
+  {
+    "progetto": "sviluppo-odoo",
+    "id": "L-001",
+    "commit": "",
+    "data": "2026-12-18",
+    "dove": ".claude/templates/analisi-codice/README.md",
+    "parita": "indice-ricerche-gerarchico"
+  },
+  {
+    "progetto": "sviluppo-odoo",
+    "id": "L-002",
+    "commit": "",
+    "data": "2026-12-18",
+    "dove": ".claude/templates/analisi-codice/README.md",
+    "parita": "indice-ricerche-gerarchico"
+  },
+  {
+    "progetto": "sviluppo-odoo",
+    "id": "L-003",
+    "commit": "",
+    "data": "2026-12-18",
+    "dove": ".claude/templates/lavoro-a-lotti/rules/lavoro-a-lotti.md",
+    "parita": "nessuna: istruzione condivisa nel pacchetto lavoro-a-lotti, senza un nuovo comando"
+  }
+]

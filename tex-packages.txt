@@ -23,7 +23,7 @@ enumitem
 lm
 cm-super
 
-# Italiano: babel piu' i pattern di sillabazione, che in pdflatex stanno
+# Italiano: babel più i pattern di sillabazione, che in pdflatex stanno
 # nel pacchetto hyphen-<lingua> e senza i quali compare il warning
 # "No hyphenation patterns were preloaded" e le righe restano mal spezzate.
 babel-italian

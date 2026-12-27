@@ -1,0 +1,14 @@
+{
+  ".claude/rules/anonymization.md": {
+    "testa": "558e96e2b9d86a73fd445dd3644b1e67ae518fad",
+    "il": "2026-12-25",
+    "locale_sha256_lf": "afd5f1f05f8899269722ecfee99d379950d58bb1e4a62c1e7283257703176631",
+    "senza_blocco_sha256": "afd5f1f05f8899269722ecfee99d379950d58bb1e4a62c1e7283257703176631"
+  },
+  ".claude/rules/git-commands-format.md": {
+    "testa": "6ca2f8d984387e6382453e2262b6f74f924b9435",
+    "il": "2026-12-25",
+    "locale_sha256_lf": "6416fc4e64fd63e4f9579b19bbf1a91f0c46c493158e1de22295a414bc35fd8e",
+    "senza_blocco_sha256": "6416fc4e64fd63e4f9579b19bbf1a91f0c46c493158e1de22295a414bc35fd8e"
+  }
+}

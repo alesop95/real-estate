@@ -1,0 +1,21 @@
+{
+ "_leggimi": "Indirizzi citati nel progetto che non sono fonti, ciascuno con il motivo. Una fonte va invece in docs/fonti.md.",
+ "voci": {
+  "https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/": "documentazione del fornitore sull'impostazione del cookie di Access, citata come istruzione della procedura",
+  "https://www.consiglio.marche.it/banche_dati_e_documentazione/leggi/": "indice generale della banca dati regionale, citato come punto di partenza della ricerca; la legge usata è registrata per nome",
+  "https://esploradati.istat.it/SDMXWS/rest/data": "endpoint del servizio dati ISTAT chiamato dal codice; la serie usata è in docs/fonti.md",
+  "https://www.finanze.gov.it/it/fiscalita/fiscalita-regionale-e-locale/": "pagina di ricerca delle delibere, stampata all'utente come istruzione",
+  "https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/": "radice del servizio di ricerca delle delibere, stampata all'utente come istruzione",
+  "https://impostadisoggiorno.icatributi.it/tscivitanova": "portale di versamento del comune, non fonte della tariffa",
+  "https://ollama.com/": "pagina di scaricamento di un programma",
+  "https://raw.githubusercontent.com/ondata/quotazioni-immobiliari-agenzia-entrate/master/data": "endpoint da cui il codice scarica le quotazioni; il progetto che le pubblica è in docs/fonti.md",
+  "https://telematici.agenziaentrate.gov.it": "portale di accesso ai servizi telematici, non un documento",
+  "https://tinytex.yihui.org/install-bin-windows.ps1": "script di installazione di un programma",
+  "https://yihui.org/tinytex/install-bin-unix.sh": "script di installazione di un programma",
+  "https://dash.cloudflare.com/": "pannello di amministrazione dell'account, citato come posto in cui agire e non come fonte",
+  "https://valutazione-immobili.esempio.workers.dev/api/io": {"motivo": "indirizzo d'esempio dell'applicazione, con un sottodominio inventato", "solo_in": ["docs/messa-in-rete.md"]},
+  "http://x.it/qualita/piu": {"motivo": "stringa di prova dell'autotest", "solo_in": ["tools/fix-missing-accents.py"]},
+  "https://x.org/r": {"motivo": "stringa di prova dell'autotest", "solo_in": ["tools/fix-missing-accents.py"]}
+ },
+ "prefissi": {}
+}
