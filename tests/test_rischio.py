@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import statistics
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -328,6 +329,35 @@ def test_senza_mutuo_il_tornado_non_muove_le_voci_del_mutuo():
     voci = {v.variabile: v for v in R.tornado(base)}
     for nome in ("Tasso del mutuo", "Importo del mutuo", "Durata del mutuo"):
         assert voci[nome].ampiezza == 0.0
+
+
+def test_i_costi_in_quota_seguono_il_ricavo():
+    # Il dieci per cento del ricavo va a chi gestisce: un canone che sale del dieci per cento
+    # ne lascia nove, sia nel tornado sia nello scenario.
+    fissa, quota = base_del_foglio(), replace(base_del_foglio(), quota_costi_su_ricavo=0.10)
+    canone = {v.variabile: v for v in R.tornado(quota)}["Canone"]
+    canone_fisso = {v.variabile: v for v in R.tornado(fissa)}["Canone"]
+    ricavo = fissa.ricavo_effettivo
+    assert vicini(canone.piu, canone_fisso.piu - 0.10 * 0.10 * ricavo)
+    assert vicini(canone.meno, canone_fisso.meno + 0.10 * 0.10 * ricavo)
+
+    ipotesi = R.Incertezze(prob_morosita_grave=0.0)
+    estrazione = R.Estrazione(1.0, 1.0, 1.0, 0.0, 0.0, 0.5)
+    con, senza = R.scenario(quota, ipotesi, estrazione), R.scenario(fissa, ipotesi, estrazione)
+    assert con.ricavo_effettivo != ricavo
+    assert vicini(con.cash_flow, senza.cash_flow - 0.10 * (con.ricavo_effettivo - ricavo))
+
+
+def test_la_quota_dei_costi_viene_dalla_gestione():
+    immobile = C.Immobile(prezzo=120_000, rendita_catastale=450, categoria="A/3", superficie_mq=55)
+    finanziamento = C.Finanziamento(importo=90_000)
+    costo = C.costo_operazione(immobile, C.Acquirente(), finanziamento)
+    for regime, attesa in (("cedolare_libero", 0.10), ("breve_prima_unita", 0.40), ("breve_altre_unita", 0.40)):
+        gestione = C.Gestione(canone_mensile=500, ricavi_lordi_brevi_annui=9_000, regime=regime,
+                              gestione_su_canone=0.10, costi_variabili_brevi=0.30)
+        conto = C.conto_economico(immobile, gestione, 32_000)
+        base = R.base_da_modello(immobile, gestione, finanziamento, costo, conto)
+        assert vicini(base.quota_costi_su_ricavo, attesa), regime
 
 
 # --- accordo con il workbook ---------------------------------------------

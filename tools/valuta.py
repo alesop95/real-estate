@@ -20,13 +20,21 @@ Esempi:
     python tools/valuta.py tassi
     python tools/valuta.py tassi --tasso 0.032 --mutuo 90000 --durata 25
     python tools/valuta.py llm stato
+    python tools/valuta.py app esporta
+    python tools/valuta.py app workbook --file immobili.json --id "parte del titolo"
+    python tools/valuta.py catasto cerca --comune "NOME DEL COMUNE" --foglio 12 --particella 345
+    python tools/valuta.py catasto scheda --fid IDENTIFICATIVO
+    python tools/valuta.py visura immobile --provincia "..." --comune "..." --foglio 12 --particella 345 --attendi
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import json
+import re
 import sys
+import warnings
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
@@ -39,10 +47,14 @@ from immobiliare import excel_builder as E  # noqa: E402
 from immobiliare import indicatori as N  # noqa: E402
 from immobiliare import omi as O  # noqa: E402
 from immobiliare import parametri as P  # noqa: E402
+from immobiliare import ponte as B  # noqa: E402
 from immobiliare import tassi as T  # noqa: E402
+from immobiliare import visura as V  # noqa: E402
+from immobiliare import zornade as Z  # noqa: E402
 
 WORKBOOK = RADICE / "output" / "Valutazione-Immobile.xlsx"
 ARCHIVIO = RADICE / "data" / "annunci.csv"
+ESPORTAZIONE_APP = RADICE / "output" / "immobili-per-app.json"
 
 
 def euro(x: float) -> str:
@@ -185,7 +197,7 @@ def cmd_scheda(args) -> int:
     mancanti = [c for c, _, _ in A.CAMPI_BLOCCANTI if not getattr(annuncio, c, None)]
     if mancanti:
         print()
-        print(f"La scheda e' marcata incompleta: mancano {len(mancanti)} dati bloccanti")
+        print(f"La scheda è marcata incompleta: mancano {len(mancanti)} dati bloccanti")
         print(f"  {', '.join(mancanti)}")
         print("I numeri restano calcolati su ciò che c'è, e la scheda lo dichiara in testa.")
 
@@ -294,8 +306,8 @@ def cmd_riepilogo(args) -> int:
 
         if not args.canone_concordato:
             sconto = P.LOCAZIONE.sconto_canone_concordato
-            print(f"  Il canone concordato e' stimato con lo sconto tipico del {sconto:.0%} sul libero,")
-            print(f"  cioe' {args.canone * (1 - sconto):,.0f} EUR al mese. Il valore vero viene dall'accordo".replace(",", "."))
+            print(f"  Il canone concordato è stimato con lo sconto tipico del {sconto:.0%} sul libero,")
+            print(f"  cioè {args.canone * (1 - sconto):,.0f} EUR al mese. Il valore vero viene dall'accordo".replace(",", "."))
             print("  territoriale del Comune: si passa con --canone-concordato.")
 
         gestione = C.Gestione(
@@ -324,7 +336,7 @@ def cmd_riepilogo(args) -> int:
         print(f"  TIR su {args.orizzonte} anni            {pct(C.tir(flussi))}")
         print()
         print("  Il TIR qui assume un cash flow costante nel tempo. Il foglio Cash flow del")
-        print("  workbook indicizza invece i costi all'inflazione e da' un valore più basso:")
+        print("  workbook indicizza invece i costi all'inflazione e dà un valore più basso:")
         print("  per una decisione vale quello, questo serve solo a scremare in fretta.")
 
     print()
@@ -524,7 +536,7 @@ def cmd_annunci(args) -> int:
             print("La zona si trova con: python tools/valuta.py omi zone --comune \"...\"")
         print()
         print("Il canone di zona viene dalle quotazioni OMI di locazione, non dall'annuncio:")
-        print(f"e' quanto la zona paga per quella superficie. Fonte: {O.ATTRIBUZIONE}.")
+        print(f"è quanto la zona paga per quella superficie. Fonte: {O.ATTRIBUZIONE}.")
         return 0
     if args.azione == "omi":
         # Aggancia il registro alla fornitura in cache. È il passo che rende
@@ -1127,7 +1139,557 @@ def cmd_llm(args) -> int:
     return 0
 
 
+def _uscita_tollerante() -> None:
+    """Evita che un nome con un carattere fuori dalla codifica del terminale fermi il comando.
+
+    I testi del catasto arrivano da fuori e la console di Windows non è sempre in
+    UTF-8: un carattere sostituito si legge, un'eccezione a metà stampa no.
+    """
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+
+
+def _it(x: float, decimali: int = 0) -> str:
+    """Un numero con i separatori italiani."""
+    return f"{x:,.{decimali}f}".translate({ord(","): ".", ord("."): ","})
+
+
+def _intervallo(minimo, massimo, decimali: int = 0) -> str:
+    if minimo is None or massimo is None:
+        return "n.d."
+    return f"{_it(minimo, decimali)} - {_it(massimo, decimali)}"
+
+
+# Il civico si toglie, il numero che fa parte del nome no: via 4 Novembre resta intera.
+_DATA = re.compile(
+    r"\d{1,2}\s*[°º]?\s*(?:gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|"
+    r"ottobre|novembre|dicembre)\b", re.IGNORECASE)
+_SIGLA_CIVICO = re.compile(
+    r"(?:\b(?:n|nr|num|numero|civ|civico|int|interno|scala|km))?[\s.°º#(/\-]*$", re.IGNORECASE)
+
+
+def _solo_via(indirizzo: str) -> str:
+    """Il nome della via senza il civico, in qualunque modo il civico sia scritto."""
+    for pezzo in indirizzo.split(","):
+        pezzo = re.sub(r"^\s*\d+\S*\s+(?=(?:via|viale|piazza|corso|largo|vicolo|strada)\b)", "",
+                       pezzo, flags=re.IGNORECASE).strip()
+        for numero in re.finditer(r"\d+", pezzo):
+            if not _DATA.match(pezzo, numero.start()):
+                pezzo = _SIGLA_CIVICO.sub("", pezzo[:numero.start()], count=1).strip()
+                break
+        if len(pezzo) >= 2:
+            return pezzo
+    return ""
+
+
+def _attribuzione_zornade(licenze) -> None:
+    print()
+    print(Z.ATTRIBUZIONE)
+    for licenza in licenze:
+        print(f"  {licenza}")
+    print("Non è un documento ufficiale: orienta la verifica, non la sostituisce.")
+
+
+def _stampa_particelle(particelle) -> None:
+    print(f"  {'Comune':<24}{'Fg.':>6}{'Part.':>8}{'Sez.':>6}{'Area mq':>10}  fid")
+    print("  " + "-" * 84)
+    for p in particelle:
+        comune = f"{p.comune} ({p.provincia})" if p.provincia else p.comune
+        area = "n.d." if p.area_mq is None else _it(p.area_mq)
+        print(f"  {comune[:23]:<24}{p.foglio:>6}{p.etichetta:>8}{p.sezione:>6}{area:>10}  {p.fid}")
+
+
+def _coppie(voce, nome: str = "") -> list[str]:
+    """I valori di una voce a qualunque profondità, col percorso che li nomina."""
+    if isinstance(voce, dict):
+        return [c for k, v in voce.items() for c in _coppie(v, f"{nome}.{Z.testo(k)}" if nome else Z.testo(k))]
+    if isinstance(voce, list):
+        return [c for v in voce for c in _coppie(v, nome)]
+    valore = Z.testo(voce)
+    return [f"{nome}: {valore}" if nome else valore] if valore else []
+
+
+def _stampa_grezzo(titolo: str, blocco) -> None:
+    """I blocchi dallo schema non documentato, riportati com'arrivano e non interpretati."""
+    voci = blocco if isinstance(blocco, list) else [blocco]
+    righe = []
+    for voce in voci[:5]:
+        coppie = _coppie(voce)
+        if len(coppie) > 40:
+            coppie[40:] = [f"altri {len(coppie) - 40} valori non mostrati"]
+        if coppie:
+            righe.append(", ".join(coppie))
+    if len(voci) > 5:
+        righe.append(f"altre {len(voci) - 5} voci non mostrate")
+    print(f"  {titolo}")
+    for riga in righe or ["nessun dato"]:
+        for pezzo in _a_capo(riga, 88):
+            print(f"    {pezzo}")
+
+
+def _stampa_scheda(scheda) -> None:
+    p = scheda.particella
+    print(f"PARTICELLA {p.riferimento or p.etichetta or p.fid}")
+    print(f"  Comune                    {p.comune or 'n.d.'}" + (f" ({p.provincia})" if p.provincia else ""))
+    print(f"  Foglio e particella       {p.foglio or 'n.d.'} / {p.etichetta or 'n.d.'}")
+    if p.area_mq is not None:
+        print(f"  Superficie                {_it(p.area_mq)} mq, della particella e non dell'appartamento")
+
+    fatti = Z.segnalazioni(scheda)
+    print()
+    print("CHE COSA PESA SULLA DECISIONE")
+    if not fatti:
+        print("  Nessuna segnalazione nei dati ricevuti.")
+    for f in fatti:
+        print(f"  [{f.peso}] {f.fatto}")
+        for riga in _a_capo(f.cosa_fare, 86):
+            print(f"      {riga}")
+
+    # Assente e nullo non sono la stessa cosa: un blocco che non è arrivato non dice
+    # che il rischio non c'è, e nemmeno un valore nullo lo certifica.
+    print()
+    print("RISCHIO")
+    if not scheda.rischio:
+        print("  Blocco non ricevuto: il rischio non è escluso, è ignoto.")
+    else:
+        for etichetta, chiave in (("Zona sismica", "seismic_zone"), ("Accelerazione attesa", "pga"),
+                                  ("Pericolosità idraulica", "flood_level"),
+                                  ("Pericolosità da frana", "landslide_level")):
+            valore = ", ".join(scheda.livelli(chiave))
+            print(f"  {etichetta:<26}{valore or 'nessuna classe indicata dalla fonte'}")
+    if scheda.subsidenza:
+        velocita = Z.numero(scheda.subsidenza.get("velocity_mm_year"))
+        dettagli = [Z.testo(scheda.subsidenza.get(c)) for c in ("risk_label", "trend")]
+        print(f"  {'Movimento del suolo':<26}" + ", ".join(
+            ([f"{velocita:+.1f} mm all'anno"] if velocita is not None else [])
+            + [d for d in dettagli if d]))
+
+    print()
+    print("QUOTAZIONI DI ZONA, da OMI")
+    if not scheda.valutazioni:
+        print("  Nessuna quotazione per questa particella.")
+    for v in scheda.valutazioni:
+        print(f"  Zona {v.zona or 'n.d.'} {v.zona_descrizione}".rstrip())
+        print(f"    {(v.tipologia or 'tipologia n.d.')}{', ' + v.condizione if v.condizione else ''}")
+        print(f"    vendita {_intervallo(v.acquisto_min, v.acquisto_max)} EUR/mq,"
+              f" affitto {_intervallo(v.affitto_min, v.affitto_max, 1)} EUR/mq al mese")
+
+    if scheda.storico:
+        print()
+        print("ANDAMENTO DELLE QUOTAZIONI")
+        for s in scheda.storico[-8:]:
+            medio = "n.d." if s.acquisto_medio is None else f"{_it(s.acquisto_medio)} EUR/mq"
+            resa = "" if s.rendimento_lordo_pct is None else f"   rendimento lordo {s.rendimento_lordo_pct:.1f}%"
+            print(f"  {s.semestre:<10}{s.zona:<8}{medio:>14}{resa}")
+        a = Z.andamento(scheda.storico)
+        if a:
+            print(f"  Fra {a.da} e {a.a}: {a.variazione:+.1%} nominale, inflazione non tolta")
+            if a.cambio_zona:
+                print(f"  La particella ha cambiato zona nel tempo: il confronto usa solo la zona {a.zona}.")
+
+    altri = [(t, scheda.blocchi.get(c)) for t, c in (
+        ("Erosione costiera", "coastal_erosion"), ("Beni culturali", "cultural_heritage"))]
+    if any(b for _, b in altri):
+        print()
+        print("ALTRI DATI, riportati come arrivano dal servizio")
+        for titolo, blocco in altri:
+            if blocco:
+                _stampa_grezzo(titolo, blocco)
+
+
+def _catasto_confronta(cliente, args) -> int:
+    """Un annuncio a registro contro la sua particella, o la ricerca della particella.
+
+    Il registro non conserva foglio e particella, quindi l'aggancio lo dà chi
+    chiama con `--fid`. Senza, il comando può solo proporre candidati a partire dalla
+    via, e si ferma lì: una via non individua un edificio, e scegliere da sé
+    attaccherebbe all'annuncio il rischio e le quotazioni di un altro.
+    """
+    annuncio = A.Registro(ARCHIVIO).trova(args.id) if ARCHIVIO.exists() else None
+    if annuncio is None:
+        print(f"Nessun annuncio con id {args.id}.")
+        return 1
+
+    if not args.fid:
+        via = _solo_via(annuncio.indirizzo)
+        if not (annuncio.comune and via):
+            print(f"{annuncio.id} non ha dati da usare: servono il Comune e la via, oppure --fid.")
+            print("Il foglio e la particella stanno nella visura; col punto sulla mappa si usa invece")
+            print("  python tools/valuta.py catasto punto --lat ... --lng ...")
+            return 1
+        candidati = cliente.cerca_via(via, annuncio.comune)
+        print(f"Candidati per la via di {annuncio.id}. Al servizio sono andati la via e il Comune, senza civico.")
+        if not candidati:
+            print("  Nessuno. Provare col punto sulla mappa: catasto punto --lat ... --lng ...")
+            return 1
+        for i, candidato in enumerate(candidati, start=1):
+            _stampa_grezzo(f"Candidato {i}", candidato)
+        print()
+        print("La via non basta a individuare l'edificio. Si passa dal punto esatto alla particella con")
+        print("catasto punto, e poi si ripete questo comando con --fid.")
+        _attribuzione_zornade([])
+        return 0
+
+    scheda = cliente.scheda(args.fid)
+    comune = scheda.particella.comune
+    if comune and annuncio.comune and not V.stesso_nome(comune, annuncio.comune):
+        print(f"La particella è a {comune} e {annuncio.id} è a {annuncio.comune}: il confronto non ha senso.")
+        return 1
+    _stampa_scheda(scheda)
+    print()
+    print(f"CONFRONTO CON {annuncio.id}")
+    if not (comune and annuncio.comune):
+        print("  Comune non noto da uno dei due lati: che la particella sia quella giusta non è stato controllato.")
+    if not annuncio.prezzo_mq:
+        print("  Mancano prezzo o superficie a registro: lo scarto non si calcola.")
+    else:
+        print(f"  Prezzo richiesto          {_it(annuncio.prezzo_mq)} EUR/mq")
+        for v in scheda.valutazioni:
+            if v.acquisto_medio:
+                print(f"  {annuncio.prezzo_mq / v.acquisto_medio - 1:+.0%} sulla media di {v.tipologia or 'zona'}"
+                      f"{', ' + v.condizione if v.condizione else ''}")
+    zone = {v.zona for v in scheda.valutazioni if v.zona}
+    if annuncio.zona_omi and zone and annuncio.zona_omi not in zone:
+        print(f"  A registro la zona è {annuncio.zona_omi}, per la particella è {', '.join(sorted(zone))}: una delle due va corretta.")
+    elif zone and not annuncio.zona_omi:
+        print(f"  La zona manca a registro. Si scrive con: annunci modifica --id {annuncio.id} --zona {sorted(zone)[0]}")
+    _attribuzione_zornade(scheda.licenze)
+    return 0
+
+
+def cmd_catasto(args) -> int:
+    """Particelle, rischio e quotazioni per particella, dal servizio di Zornade."""
+    _uscita_tollerante()
+    richiesti = {"cerca": ("comune",), "punto": ("lat", "lng"), "scheda": ("fid",), "confronta": ("id",)}
+    mancano = [f"--{n}" for n in richiesti.get(args.azione, ()) if getattr(args, n) in (None, "")]
+    if mancano:
+        print(f"Serve {' e '.join(mancano)}.")
+        return 2
+
+    cliente = Z.ClienteZornade()
+    if args.azione == "stato":
+        try:
+            Z.leggi_chiave()
+            print(f"Chiave:   presente in {Z.VARIABILE_CHIAVE}, forma corretta, validità non provata")
+            pronta = True
+        except Z.ChiaveAssente as e:
+            print(f"Chiave:   {e}")
+            pronta = False
+        try:
+            stato = cliente.stato()
+        except Z.ZornadeErrore as e:
+            print(f"Servizio: {e}")
+            return 1
+        print(f"Servizio: risponde, stato {Z.testo(stato.get('status')) or 'non dichiarato'}")
+        return 0 if pronta else 1
+
+    try:
+        if args.azione == "confronta":
+            return _catasto_confronta(cliente, args)
+        if args.azione == "scheda":
+            scheda = cliente.scheda(args.fid)
+            _stampa_scheda(scheda)
+            _attribuzione_zornade(scheda.licenze)
+            return 0
+        if args.azione == "punto":
+            elenco = cliente.in_punto(args.lat, args.lng)
+        else:
+            elenco = cliente.cerca(args.comune, args.foglio, args.particella, args.sezione)
+    except Z.ZornadeErrore as e:
+        print(f"Zornade: {e}")
+        return 1
+
+    if not elenco.particelle:
+        print("Nessuna particella trovata.")
+        if args.azione == "cerca":
+            print("Il nome del Comune va scritto per esteso, e il foglio senza zeri iniziali.")
+        return 1
+    _stampa_particelle(elenco.particelle)
+    print()
+    if elenco.completo:
+        print(f"{len(elenco.particelle)} trovate.")
+    else:
+        totale = f" su {elenco.totale}" if elenco.totale else ""
+        print(f"Mostrate {len(elenco.particelle)}{totale}: l'elenco non è completo, restringere con --foglio e --particella.")
+    print(f"Per la scheda: python tools/valuta.py catasto scheda --fid {elenco.particelle[0].fid}")
+    _attribuzione_zornade(elenco.licenze)
+    return 0
+
+
+def _aggiorna_annuncio(identificativo: str, immobili, comune: str, subalterno: str) -> int:
+    """Porta rendita e categoria della visura nell'annuncio, mostrando che cosa cambia."""
+    adatti = [i for i in immobili if V.categoria(i.categoria)]
+    if subalterno:
+        adatti = [i for i in adatti if i.subalterno.lstrip("0") == subalterno.strip().lstrip("0")]
+    print()
+    if len(adatti) != 1:
+        # Un box e un appartamento stanno sulla stessa particella: scegliere per conto di
+        # chi legge scriverebbe una rendita vera, ma di un'altra unità.
+        motivo = "nessuna unità con una categoria catastale" if not adatti else f"{len(adatti)} unità possibili"
+        print(f"{identificativo} non aggiornato: {motivo}. Indicare quella giusta con --subalterno.")
+        return 1
+
+    registro = A.Registro(ARCHIVIO)
+    annuncio = registro.trova(identificativo)
+    if annuncio is None:
+        print(f"Nessun annuncio con id {identificativo}.")
+        return 1
+    if comune and annuncio.comune and not V.stesso_nome(comune, annuncio.comune):
+        print(f"{identificativo} non aggiornato: a registro è a {annuncio.comune}, la visura è di {comune}.")
+        return 1
+
+    unita = adatti[0]
+    print(f"AGGIORNAMENTO DI {identificativo}, dal subalterno {unita.subalterno or 'non indicato'}")
+    if not (comune and annuncio.comune):
+        print("  Comune non confrontato con quello a registro: con visura esito si indica con --comune.")
+    cambiato = False
+    if unita.rendita:
+        print(f"  rendita_catastale   {annuncio.rendita_catastale:.2f} -> {unita.rendita:.2f}")
+        cambiato = cambiato or annuncio.rendita_catastale != unita.rendita
+        annuncio.rendita_catastale = unita.rendita
+    else:
+        print(f"  rendita_catastale   resta {annuncio.rendita_catastale:.2f}: in visura c'è "
+              f"{unita.rendita_grezza or 'un campo vuoto'}, che non è un importo utilizzabile")
+    nuova = V.categoria(unita.categoria)
+    print(f"  categoria           {annuncio.categoria or 'vuota'} -> {nuova}")
+    cambiato = cambiato or annuncio.categoria != nuova
+    annuncio.categoria = nuova
+    if cambiato:
+        try:
+            registro.salva()
+        except PermissionError:
+            print(f"  Non scritto: {registro.percorso} è aperto in un altro programma. Chiuderlo e ripetere con")
+            print("  visura esito e la stessa richiesta, senza una nuova interrogazione.")
+            return 1
+        print(f"  Scritto in {registro.percorso}.")
+    else:
+        print("  Già allineato, nulla da scrivere.")
+    return 0
+
+
+def _stampa_immobili(immobili) -> None:
+    print(f"  {'Fg.':>5}{'Part.':>8}{'Sub':>6}  {'Categoria':<11}{'Classe':<8}{'Consistenza':<16}{'Rendita EUR':>12}  Indirizzo")
+    print("  " + "-" * 104)
+    for i in immobili:
+        importo = _it(i.rendita, 2) if i.rendita is not None else (i.rendita_grezza or "n.d.")
+        print(f"  {i.foglio:>5}{i.particella:>8}{i.subalterno:>6}  {i.categoria:<11}{i.classe:<8}"
+              f"{i.consistenza:<16}{importo:>12}  {i.indirizzo}")
+
+
+def _stampa_esito(esito) -> bool:
+    """Stampa le unità di un esito e dice se era utilizzabile. Gli intestati non li mostra."""
+    if not esito.concluso:
+        print(f"Richiesta {esito.richiesta}: ancora in lavorazione ({esito.stato or 'stato non dichiarato'}).")
+        return False
+    if esito.nessuna_corrispondenza:
+        print(f"Richiesta {esito.richiesta}: nessuna corrispondenza in catasto. Ricontrollare foglio, particella e sezione.")
+        return False
+    if esito.errore or esito.stato == "error":
+        print(f"Richiesta {esito.richiesta}: non riuscita. {esito.errore}".rstrip())
+        return False
+    if esito.immobili:
+        _stampa_immobili(esito.immobili)
+    if esito.intestati:
+        print(f"  La risposta contiene {len(esito.intestati)} intestati, non mostrati: si chiedono con visura intestati.")
+    if not (esito.immobili or esito.intestati):
+        print(f"Richiesta {esito.richiesta}: conclusa senza righe leggibili.")
+    return bool(esito.immobili)
+
+
+def _salva_intestati(riferimento: dict, intestati) -> Path:
+    """Scrive gli intestati sotto `_notes/`, il solo posto escluso dal versionamento e privato."""
+    adesso = _dt.datetime.now()
+    nome = "-".join(re.sub(r"[^A-Za-z0-9]+", "_", riferimento[c]).strip("_")
+                    for c in ("comune", "tipo_catasto", "foglio", "particella", "subalterno", "richiesta")
+                    if c in riferimento)
+    percorso = RADICE / "_notes" / "visure" / f"intestati-{nome}-{adesso:%Y%m%d-%H%M%S}.json"
+    percorso.parent.mkdir(parents=True, exist_ok=True)
+    percorso.write_text(json.dumps({
+        "avviso": V.AVVISO_INTESTATI,
+        "consultato_il": adesso.isoformat(timespec="seconds"),
+        "riferimento": riferimento,
+        "intestati": [vars(i) for i in intestati],
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    return percorso
+
+
+def cmd_visura(args) -> int:
+    """Rendita, categoria e intestatari, dal proprio visura-api in locale."""
+    _uscita_tollerante()
+    if args.azione == "immobile" or (args.azione == "intestati" and not args.richiesta):
+        mancano = [f"--{n}" for n in ("provincia", "comune", "foglio", "particella") if not getattr(args, n)]
+        if mancano:
+            print(f"Serve {', '.join(mancano)}.")
+            return 2
+    if args.azione == "esito" and not args.richiesta:
+        print("Serve --richiesta con l'identificativo dato da visura immobile.")
+        return 2
+    if args.aggiorna_annuncio:
+        if args.azione not in ("immobile", "esito"):
+            print("--aggiorna-annuncio vale solo per visura immobile e visura esito.")
+            return 2
+        # Prima di spendere un'interrogazione a SISTER si controlla che ci sia dove scriverla.
+        if not ARCHIVIO.exists() or A.Registro(ARCHIVIO).trova(args.aggiorna_annuncio) is None:
+            print(f"Nessun annuncio con id {args.aggiorna_annuncio}: nessuna visura richiesta.")
+            return 1
+    if args.salva and args.azione != "intestati":
+        print("--salva vale solo per visura intestati. La rendita si porta nel registro con --aggiorna-annuncio.")
+        return 2
+
+    try:
+        cliente = V.ClienteVisura()
+        if args.azione == "stato":
+            stato = cliente.stato()
+            print(f"Servizio:         {cliente.url}, stato {V.testo(stato.get('status')) or 'non dichiarato'}")
+            print(f"Accesso a SISTER: {'attivo' if stato.get('authenticated') is True else 'non attivo'}")
+            print(f"In coda:          {V.testo(stato.get('queue_size')) or 'n.d.'}")
+            return 0 if stato.get("authenticated") is True else 1
+
+        if args.azione == "esito":
+            esito = cliente.esito(args.richiesta)
+            if not _stampa_esito(esito):
+                return 1
+            if args.aggiorna_annuncio:
+                return _aggiorna_annuncio(args.aggiorna_annuncio, esito.immobili, args.comune, args.subalterno)
+            return 0
+
+        riferimento = V.Riferimento(
+            provincia=args.provincia, comune=args.comune, foglio=args.foglio, particella=args.particella,
+            sezione=args.sezione, subalterno=args.subalterno, codice_belfiore=args.belfiore,
+        )
+        if args.azione == "intestati":
+            tipo = args.tipo or "F"
+            if tipo == "entrambi":
+                print("Per gli intestati --tipo è F oppure T, non entrambi.")
+                return 2
+            for riga in _a_capo("ATTENZIONE. " + V.AVVISO_INTESTATI, 96):
+                print(riga)
+            print()
+            if args.richiesta:
+                richiesta, origine = args.richiesta, {"richiesta": args.richiesta}
+            else:
+                richiesta, origine = cliente.chiedi_intestati(riferimento, tipo), riferimento.corpo(tipo)
+                # Prima di aspettare: se l'attesa cade, senza identificativo servirebbe una
+                # seconda interrogazione a proprio nome.
+                print(f"Richiesta accodata: {richiesta}. Se l'attesa si interrompe si riprende con")
+                print(f"  python tools/valuta.py visura intestati --richiesta {richiesta}")
+                print()
+            esito = cliente.attendi([richiesta], args.secondi)[0]
+            if not esito.intestati:
+                _stampa_esito(esito)
+                return 1
+            for i in esito.intestati:
+                print(f"  {i.nominativo}   {i.codice_fiscale}   {i.titolarita}")
+            print()
+            if args.salva:
+                print(f"Salvati in {_salva_intestati(origine, esito.intestati)}")
+                print("Il file va cancellato quando la verifica è conclusa.")
+            else:
+                print("Non salvati. Per conservarli nel livello privato: --salva")
+            return 0
+
+        richieste = cliente.chiedi_immobile(riferimento, {"": "F", "entrambi": ""}.get(args.tipo, args.tipo))
+        print(f"Richieste accodate: {', '.join(richieste)}")
+        if not (args.attendi or args.aggiorna_annuncio):
+            print("I risultati restano nel servizio circa un'ora. Si leggono con:")
+            for richiesta in richieste:
+                print(f"  python tools/valuta.py visura esito --richiesta {richiesta}")
+            return 0
+        esiti = cliente.attendi(richieste, args.secondi)
+        riusciti = [_stampa_esito(e) for e in esiti]
+        if not any(riusciti):
+            return 1
+        if args.aggiorna_annuncio:
+            return _aggiorna_annuncio(args.aggiorna_annuncio, [i for e in esiti for i in e.immobili],
+                                      args.comune, args.subalterno)
+        return 0
+    except V.TempoScaduto as e:
+        print(f"visura-api: {e}.")
+        print("Non serve una nuova interrogazione, l'esito si riprende con:")
+        ripresa = "intestati" if args.azione == "intestati" else "esito"
+        for richiesta in e.in_sospeso:
+            print(f"  python tools/valuta.py visura {ripresa} --richiesta {richiesta}")
+        return 1
+    except V.VisuraErrore as e:
+        print(f"visura-api: {e}")
+        return 1
+
+
 # ---------------------------------------------------------------------------
+
+def _app_esporta(args) -> int:
+    """Dal registro a un file che l'area Portafoglio dell'applicazione importa."""
+    if not ARCHIVIO.exists():
+        print(f"Nessun registro in {ARCHIVIO}: non c'è niente da esportare.")
+        return 1
+    annunci = A.Registro(ARCHIVIO).annunci
+    if args.id:
+        richiesti = [i.strip() for i in args.id.split(",") if i.strip()]
+        sconosciuti = [i for i in richiesti if i not in {a.id for a in annunci}]
+        if sconosciuti:
+            print(f"Non a registro: {', '.join(sconosciuti)}")
+            return 1
+        annunci = [a for a in annunci if a.id in richiesti]
+    if not annunci:
+        print("Il registro è vuoto: non c'è niente da esportare.")
+        return 1
+    documento, assunti = B.documento_da_registro(annunci, M.leggi_registro())
+    destinazione = Path(args.output) if args.output else ESPORTAZIONE_APP
+    destinazione.parent.mkdir(parents=True, exist_ok=True)
+    destinazione.write_text(json.dumps(documento, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Esportati {len(annunci)} immobili in {destinazione}")
+    print("Non escono dal registro: prezzo obiettivo, agenzia, contatto, note e link.")
+    for identificativo, note in assunti.items():
+        if note:
+            print(f"  {identificativo}: {'; '.join(note)}")
+    print("Il file contiene indirizzi e prezzi: si importa dall'area Portafoglio e non si condivide.")
+    return 0
+
+
+def _app_workbook(args) -> int:
+    """Da un file esportato dall'applicazione a un workbook riempito."""
+    if not args.file:
+        print("Serve --file, cioè il JSON esportato dall'area Portafoglio.")
+        return 2
+    try:
+        immobile = B.scegli(B.leggi_documento(args.file), args.id or "")
+        destinazione = Path(args.output) if args.output else RADICE / "output" / "Valutazione-da-app.xlsx"
+        destinazione.parent.mkdir(parents=True, exist_ok=True)
+        E.genera(str(destinazione))
+        # Raccolti qui, perché da soli uscirebbero su stderr con il percorso e la riga del sorgente.
+        with warnings.catch_warnings(record=True) as raccolti:
+            warnings.simplefilter("always")
+            valori = B.riempi_workbook(immobile, destinazione)
+    except B.DocumentoNonValido as e:
+        print(f"Non possibile: {e}")
+        return 1
+    except PermissionError:
+        print("Il workbook è aperto in Excel: chiudilo e rilancia il comando.")
+        return 1
+    print(f"Workbook generato: {destinazione}")
+    print(f"  {len(valori)} celle scritte da «{immobile.get('titolo', '')}»")
+    ipotesi = immobile.get("ipotesi")
+    gestione = ipotesi.get("gestione") if isinstance(ipotesi, dict) else None
+    regime = gestione.get("regime") if isinstance(gestione, dict) else None
+    avvisi = [str(w.message) for w in raccolti]
+    if isinstance(regime, str):
+        avvisi.append(B.regime_nel_workbook(regime)[1])
+    if valori["regime_scelto"] != "cedolare_libero":
+        avvisi.append(
+            "il foglio Rischio e, nel foglio Scenari, la tabella di tasso e canone, i tre scenari e il "
+            "canone minimo tassano comunque con la cedolare sul canone libero, quindi i loro numeri "
+            "non sono quelli del regime scelto"
+        )
+    for avviso in filter(None, avvisi):
+        print(f"  Attenzione: {avviso}.")
+    return 0
+
+
+def cmd_app(args) -> int:
+    """Il passaggio dei dati fra registro, applicazione web e workbook."""
+    _uscita_tollerante()
+    return _app_esporta(args) if args.azione == "esporta" else _app_workbook(args)
+
 
 def principale(argomenti=None) -> int:
     parser = argparse.ArgumentParser(
@@ -1253,6 +1815,45 @@ def principale(argomenti=None) -> int:
     p = sub.add_parser("llm", help="stato del modello linguistico locale")
     p.add_argument("azione", choices=["stato"], nargs="?", default="stato")
     p.set_defaults(funzione=cmd_llm)
+
+    p = sub.add_parser("app", help="scambio di dati con l'applicazione web")
+    p.add_argument("azione", choices=["esporta", "workbook"],
+                   help="esporta: dal registro a un file importabile; workbook: da un file dell'applicazione a Excel")
+    p.add_argument("--id", default="", help="esporta: uno o più annunci separati da virgola; workbook: id o parte del titolo")
+    p.add_argument("--file", default="", help="il JSON esportato dall'applicazione")
+    p.add_argument("--output", default="", help="dove scrivere il risultato")
+    p.set_defaults(funzione=cmd_app)
+
+    p = sub.add_parser("catasto", help="particelle, rischio e quotazioni per particella, dal servizio Zornade")
+    p.add_argument("azione", choices=["cerca", "punto", "scheda", "confronta", "stato"])
+    p.add_argument("--comune", default="")
+    p.add_argument("--foglio", default="")
+    p.add_argument("--particella", default="")
+    p.add_argument("--sezione", default="")
+    p.add_argument("--lat", type=float, help="latitudine del punto, fra 35 e 47")
+    p.add_argument("--lng", type=float, help="longitudine del punto, fra 6 e 19")
+    p.add_argument("--fid", default="", help="identificativo della particella, dato da cerca e da punto")
+    p.add_argument("--id", default="", help="annuncio a registro da confrontare con la particella")
+    p.set_defaults(funzione=cmd_catasto)
+
+    p = sub.add_parser("visura", help="rendita, categoria e intestatari, dal proprio visura-api in locale")
+    p.add_argument("azione", choices=["stato", "immobile", "esito", "intestati"])
+    p.add_argument("--provincia", default="", help="nome della provincia per esteso")
+    p.add_argument("--comune", default="")
+    p.add_argument("--foglio", default="")
+    p.add_argument("--particella", default="")
+    p.add_argument("--sezione", default="")
+    p.add_argument("--subalterno", default="", help="obbligatorio per gli intestati di un fabbricato")
+    p.add_argument("--belfiore", default="", help="codice catastale del Comune, se il nome è ambiguo")
+    p.add_argument("--tipo", default="", choices=["F", "T", "entrambi"],
+                   help="F fabbricati, predefinito; T terreni; entrambi costa due interrogazioni")
+    p.add_argument("--attendi", action="store_true", help="aspetta l'esito invece di uscire dopo l'accodamento")
+    p.add_argument("--secondi", type=float, default=V.ATTESA_PREDEFINITA, help="attesa massima")
+    p.add_argument("--richiesta", default="", help="identificativo di una richiesta già accodata, per esito e intestati")
+    p.add_argument("--aggiorna-annuncio", dest="aggiorna_annuncio", default="", metavar="ID",
+                   help="scrive rendita e categoria nell'annuncio; con immobile aspetta l'esito")
+    p.add_argument("--salva", action="store_true", help="intestati: conserva l'esito sotto _notes/visure, mai altrove")
+    p.set_defaults(funzione=cmd_visura)
 
     args = parser.parse_args(argomenti)
     return args.funzione(args)

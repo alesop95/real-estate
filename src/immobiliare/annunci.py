@@ -94,7 +94,7 @@ class Annuncio:
     Cambia tutto ciò che sta a valle: non c'è garanzia per i vizi, non c'e'
     provvigione di agenzia, il prezzo non è trattabile ma si costruisce per
     rilanci, i gravami si cancellano per decreto e i tempi sono dettati dal
-    tribunale. Un'asta valutata con il modello del libero mercato da' un numero
+    tribunale. Un'asta valutata con il modello del libero mercato dà un numero
     che sembra ottimo e non lo è.
     """
     base_asta: float = 0.0
@@ -267,7 +267,7 @@ class Registro:
         if annuncio.link:
             esistente = self.trova_per_link(annuncio.link)
             if esistente:
-                raise ValueError(f"annuncio gia' presente con id {esistente.id}")
+                raise ValueError(f"annuncio già presente con id {esistente.id}")
         self.annunci.append(annuncio)
         return annuncio
 
@@ -383,7 +383,7 @@ def scarica_pagina(url: str, forza: bool = False) -> str:
     except urllib.error.HTTPError as e:
         if e.code in (401, 403, 405, 406, 429, 503):
             raise PrelievoBloccato(
-                f"{dominio} ha risposto {e.code}: il prelievo automatico e' bloccato "
+                f"{dominio} ha risposto {e.code}: il prelievo automatico è bloccato "
                 "dalla protezione anti bot del sito, anche se il robots.txt consente "
                 "il percorso. Non si insiste: si incolla il testo dell'annuncio in un "
                 "file e si usa `annunci importa --file`, oppure si inseriscono i campi "
@@ -699,7 +699,7 @@ def precompila_workbook(
     for nome, campo, formato, natura_assenza in PRECOMPILAZIONE:
         if nome not in wb.defined_names:
             raise ValueError(
-                f"il nome definito {nome!r} non esiste nel workbook: il generatore e' "
+                f"il nome definito {nome!r} non esiste nel workbook: il generatore è "
                 "cambiato e la mappa PRECOMPILAZIONE va aggiornata"
             )
         if campo == "prezzo_da_usare":
