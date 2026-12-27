@@ -7,13 +7,13 @@ covers-paths:
   - tools/**
   - docs/**
   - app/**
-last-verified-commit: bea2cfc
+last-verified-commit: 6c53aaa
 stato: applicazione web autenticata su Cloudflare; motore, server, sei aree e ponte dei dati scritti e provati in locale, niente in rete. Lavoro sul branch web-allineamento-catasto, non ancora committato
 ---
 
 # Lavoro in corso
 
-> Verificata il 25 dicembre 2026 sull'albero di lavoro del branch `web-allineamento-catasto` e aggiornata il 27. L'ancora resta `bea2cfc`, che è l'ultimo commit: ciò che la scheda dice di quei giorni sta nell'albero e non è ancora committato.
+> Verificata il 25 e il 27 dicembre 2026 sul contenuto poi committato in `6c53aaa`.
 
 ## Feature attiva: l'applicazione web da vendere
 
@@ -175,7 +175,7 @@ Stato al 1 settembre 2026, seconda parte della giornata: non c'è una feature ap
 
 ## Riconciliazione
 
-L'ultima è del 27 dicembre 2026: sei schede sono ancorate a `bea2cfc` e descrivono l'albero non committato, quindi dopo i commit l'ancora va spostata. Lo studio didattico resta ancorato ad `a0b3420`. Lo stato di ciascuna lo dice `python tools/verifica-schede.py`.
+L'ultima è del 27 dicembre 2026: sei schede sono ancorate a `6c53aaa`. Lo studio didattico resta ancorato ad `a0b3420`. Lo stato di ciascuna lo dice `python tools/verifica-schede.py`.
 
 La precedente è del 1 settembre 2026. Allora le sette schede di questa cartella, cioè [`STACK.md`](STACK.md), [`design-and-security.md`](design-and-security.md), [`deployment.md`](deployment.md), [`dev-testing.md`](dev-testing.md), `current-work.md`, [`roadmap.md`](roadmap.md) e [`studio-didattico-master.md`](studio-didattico-master.md), ebbero `generated-from-commit` e `last-verified-commit` ancorati ad `a0b3420`, al posto dei segnaposto. Prima di ancorarle, `design-and-security.md` e `deployment.md` sono state allineate al lavoro della giornata, perché erano le due schede che non avevo toccato ma che il lavoro aveva reso in parte non più vere: la prima sul criterio con cui si sceglie cosa chiedere al modello locale e sul limite di copertura della doppia implementazione, la seconda sulla terza scadenza ricorrente e sul principio che una funzione di rete non entra nella catena che produce un artefatto.
 
@@ -199,7 +199,7 @@ Nel foglio Confronto immobili restano globali l'opzione prezzo-valore e la quali
 
 ## Prossima azione concreta
 
-La revisione del diff e i commit, che esegue il proprietario; poi la messa in rete, che comincia dalla sua decisione sull'accesso. Per rifare il giro nel browser servono `npm run migra:locale` una volta, poi `npm run anteprima` per il Worker e il database locali e `npm run sviluppo` per l'interfaccia.
+La messa in rete, che comincia dalla decisione del proprietario sull'accesso. La [richiesta di unione verso `main`](https://github.com/alesop95/real-estate/pull/1) è aperta e si fonde dopo il passo 3, quando esiste l'identificativo del database. Per rifare il giro nel browser servono `npm run migra:locale` una volta, poi `npm run anteprima` per il Worker e il database locali e `npm run sviluppo` per l'interfaccia.
 
 Spetta al proprietario la messa in rete temporanea e gratuita: prima la decisione sul metodo di pagamento, poi i passi da 3 a 8 di [`messa-in-rete.md`](../../docs/messa-in-rete.md). Il passo 9 serve solo se l'applicazione resta in piedi. Lo stato di avanzamento è il registro in fondo a quel documento.
 

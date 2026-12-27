@@ -2,9 +2,27 @@
 
 > Append-only, in ordine cronologico inverso. Ogni voce riporta data, file toccati, motivo.
 
+## 2026-12-27, la prima corsa su GitHub cade sull'ultima cifra dei vettori
+
+La corsa sulla richiesta di unione ha passato installazione, tipi e prove dell'applicazione, ed è caduta su `genera-motore.py --check`, che dava per scaduto il solo `app/test/vettori.analisi.json`. Il controllo confrontava il testo dei file, e Windows e Linux calcolano le potenze con librerie matematiche diverse. Che la differenza fosse l'ultima cifra è un'inferenza: su questa macchina non c'è un Linux su cui guardare i valori. La conferma verrà dalla corsa successiva. Ora i numeri si confrontano entro la tolleranza dichiarata dai vettori. Provato su una copia: con 51.924 numeri spostati di un'ultima cifra il controllo di prima cade e quello nuovo passa, e con un'aliquota cambiata quello nuovo cade. Le prove Python su Linux non sono ancora mai girate, perché il passo precedente le fermava; ora partono comunque.
+
+**Didattica:** nessuna, è la correzione di un controllo e non un cambio di disegno. studio-didattico-master.md: verificata, nessun cambio.
+
+Classificati anche sette indirizzi di prova e di servizio in `tools/link-non-fonti.json`: il controllo dei collegamenti legge i soli file tracciati, quindi non aveva mai guardato quelli nati con i sei commit.
+
+File toccati: `tools/genera-motore.py`, `tests/test_rischio.py`, `tools/link-non-fonti.json`, `tools/verifica-link-progetto.json`, `.github/workflows/distribuzione.yml`, le sei schede di contesto con l'ancora spostata a `6c53aaa`, `.claude/memory/index.md`. **Template:** nessuna
+
+## 2026-12-27, sei commit pubblicati e una prova che cadeva sui cloni di Windows
+
+I sei commit da `991028f` a `6c53aaa` sono su GitHub. Le stesse verifiche del flusso sono state rifatte su un clone nuovo scaricato da lì: tipi, vettori, 349 prove Python e 91 delle rotte passano, e delle 435 in Node ne cadeva una, `app/test/limiti.test.ts` sulla configurazione di esercizio. La causa sono i fine riga che Git per Windows converte allo scaricamento: `\s*` comprendeva l'a capo. Con i fine riga di Linux, che sono quelli di GitHub, passavano tutte. Corretta l'espressione e provata con entrambi i fine riga e con `MODALITA` cambiata, caso in cui deve cadere e cade. La correzione non è ancora committata. La sera stessa è stata aperta la [richiesta di unione](https://github.com/alesop95/real-estate/pull/1) verso `main` con `gh`, attraverso `gh-progetto.py` e il profilo privato del progetto.
+
+**Didattica:** nessuna, è la correzione di una prova.
+
+File toccati: `app/test/limiti.test.ts`, `.claude/memory/index.md`, `.claude/context/current-work.md`. **Template:** nessuna
+
 ## 2026-12-27, i rilievi della revisione finale, corretti e riletti
 
-Sull'albero di lavoro del branch `web-allineamento-catasto`, senza commit. Il lavoro è stato diviso fra agenti con perimetri separati, cioè server, interfaccia, motore e documenti; sui primi tre un secondo agente ha poi riletto le correzioni cercando di romperle. Le ultime due, sull'IRPEF del canone concordato e sulla gestione affidata a terzi, hanno avuto la loro seconda lettura nel pomeriggio.
+Sull'albero di lavoro del branch `web-allineamento-catasto`, committato la sera stessa. Il lavoro è stato diviso fra agenti con perimetri separati, cioè server, interfaccia, motore e documenti; sui primi tre un secondo agente ha poi riletto le correzioni cercando di romperle. Le ultime due, sull'IRPEF del canone concordato e sulla gestione affidata a terzi, hanno avuto la loro seconda lettura nel pomeriggio.
 
 File toccati. Applicazione: `app/src/server/`, `app/src/condiviso/`, `app/src/interfaccia/`, le sezioni e `app/src/motore/`, con le loro prove e i vettori. Python: `src/immobiliare/calcoli.py`, `parametri.py`, `rischio.py`, `excel_builder.py`, `ponte.py`, `verifiche.py`, `annunci.py`, `tools/valuta.py`, `tools/genera-motore.py` e le prove. Altro: `.github/workflows/distribuzione.yml`, i documenti fiscali, di metodo e d'uso sotto `docs/`. In questa passata sulla memoria: [`current-work.md`](../context/current-work.md), [`index.md`](index.md), [`decisions.md`](decisions.md) con ADR-035 e una precisazione ad ADR-029, le schede [`STACK.md`](../context/STACK.md), [`design-and-security.md`](../context/design-and-security.md), [`dev-testing.md`](../context/dev-testing.md) e [`deployment.md`](../context/deployment.md), [`struttura-del-progetto.md`](../../docs/struttura-del-progetto.md), `CLAUDE.md` e lo studio didattico.
 

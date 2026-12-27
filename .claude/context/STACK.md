@@ -7,12 +7,12 @@ covers-paths:
   - tools/**
   - app/src/**
   - app/wrangler.toml
-last-verified-commit: bea2cfc
+last-verified-commit: 6c53aaa
 ---
 
 # Stack e architettura
 
-> Verificata il 25 dicembre 2026 sull'albero di lavoro del branch `web-allineamento-catasto`. L'ancora resta `bea2cfc`, che è l'ultimo commit: ciò che la scheda dice di quel giorno e del 27 dicembre, quando sono state riscritte le parti toccate dalla correzione dei rilievi, sta nell'albero e non è ancora committato.
+> Verificata il 25 e il 27 dicembre 2026 sul contenuto poi committato in `6c53aaa`.
 
 ## Scelte tecnologiche, e quelle deliberatamente escluse
 

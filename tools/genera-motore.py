@@ -50,7 +50,9 @@ Uso:
 Con `--check` esce con codice diverso da zero se i file su disco non corrispondono a quelli che il
 motore Python produrrebbe adesso: è il controllo da eseguire dopo aver toccato `parametri.py` o
 `calcoli.py`, perché in quel momento i vettori sul disco sono scaduti e la suite TypeScript
-starebbe verificando un modello vecchio.
+starebbe verificando un modello vecchio. I numeri dei vettori si confrontano entro la stessa
+tolleranza, perché Windows e Linux calcolano le potenze con librerie diverse e l'ultima cifra può
+cambiare; nomi, struttura e testi devono coincidere.
 """
 import dataclasses
 import io
@@ -945,6 +947,16 @@ def genera_vettori_analisi() -> str:
     return "{\n" + ",\n".join(parti) + "\n}\n"
 
 
+def _equivalenti(a, b) -> bool:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_equivalenti(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(_equivalenti, a, b))
+    if isinstance(a, float) and isinstance(b, float):
+        return a == b or abs(a - b) <= (abs(a) * TOLLERANZA_RELATIVA if abs(a) > 1 else TOLLERANZA_ASSOLUTA)
+    return type(a) is type(b) and a == b
+
+
 def main(argv) -> int:
     solo_controllo = "--check" in argv
     uscite = {
@@ -960,6 +972,9 @@ def main(argv) -> int:
         attuale = percorso.read_text(encoding="utf-8") if percorso.exists() else None
         if attuale == contenuto:
             continue
+        if solo_controllo and attuale and percorso.suffix == ".json":
+            if _equivalenti(json.loads(attuale), json.loads(contenuto)):
+                continue
         scaduti.append(percorso)
         if not solo_controllo:
             percorso.parent.mkdir(parents=True, exist_ok=True)

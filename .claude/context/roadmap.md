@@ -5,7 +5,7 @@ generated-date: 2026-09-01
 covers-paths:
   - src/**
   - app/**
-last-verified-commit: bea2cfc
+last-verified-commit: 6c53aaa
 ---
 
 # Direzione

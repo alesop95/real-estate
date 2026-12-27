@@ -4,7 +4,7 @@
 
 ## Stato
 
-Aggiornato il 27 dicembre 2026. Il lavoro è sul branch `web-allineamento-catasto`, aperto da `web`. L'ultimo commit è `bea2cfc`: tutto ciò che è stato fatto dal 25 dicembre sta nell'albero di lavoro e non è committato, e i commit li esegue il proprietario.
+Aggiornato il 27 dicembre 2026. Il lavoro è sul branch `web-allineamento-catasto`, aperto da `web`. Il lavoro fatto dal 25 dicembre è in sei commit, da `991028f` a `6c53aaa`, pubblicati il 27 dicembre; la [richiesta di unione verso `main`](https://github.com/alesop95/real-estate/pull/1) è aperta e non si fonde prima del passo 3 della messa in rete, perché la fusione avvia la distribuzione.
 
 Lo strumento locale è completo. Genera un workbook di ventun fogli con formule vive, e dal 25 dicembre ha tre comandi in più: `catasto` e `visura` per i dati di due servizi esterni facoltativi, `app` per scambiare gli immobili con l'applicazione. La revisione fiscale è quella del 28 agosto 2026, con le risalite dell'Euribor verificate il primo settembre.
 
@@ -16,7 +16,7 @@ Della messa in rete sono chiusi i passi 1 e 2 dei nove, cioè l'account senza me
 
 ## Punto di ripresa
 
-Il giro nel browser delle sei aree è fatto, e lo stesso immobile dà in Excel gli stessi numeri. I rilievi della revisione finale sono stati corretti il 27 dicembre e riletti da un secondo agente, comprese le ultime due correzioni, sull'IRPEF del canone concordato e sulla gestione affidata a terzi. Si riprende dai commit, che esegue il proprietario, e dalla sua decisione sull'accesso, che apre la messa in rete. Le decisioni e i pochi punti ancora aperti sono elencati in [`current-work.md`](../context/current-work.md).
+Il giro nel browser delle sei aree è fatto, e lo stesso immobile dà in Excel gli stessi numeri. I rilievi della revisione finale sono stati corretti il 27 dicembre e riletti da un secondo agente, comprese le ultime due correzioni, sull'IRPEF del canone concordato e sulla gestione affidata a terzi. Si riprende dalla decisione del proprietario sull'accesso, che apre la messa in rete. Le decisioni e i pochi punti ancora aperti sono elencati in [`current-work.md`](../context/current-work.md).
 
 Aspettano il proprietario, nell'ordine in cui bloccano qualcosa: la conferma delle decisioni da ADR-030 ad ADR-035, che sono proposte dall'agente; la scelta sul metodo di pagamento che Cloudflare chiede per attivare Zero Trust, da fare prima del passo 3 della messa in rete; la chiave di Zornade, senza la quale la parte catastale resta spenta; la licenza, perché MIT permette a chiunque di rivendere lo stesso codice; la pulizia della storia git dai dati reali già pubblicati. Dal 27 dicembre se ne aggiungono cinque, spiegate nella scheda del lavoro in corso: se il superamministratore possa nominare un amministratore in un'organizzazione esistente; se escludere o modellare le categorie non abitative; se mostrare o togliere gli effetti dell'inflazione; se offrire «salva come nuovo» quando un collega elimina l'immobile aperto; quando recepire la legge di bilancio 2027 e la rinumerazione del TUIR, che vale dal 1° gennaio 2027.
 
@@ -33,11 +33,11 @@ Generata da `verifica-schede.py --tabella` dai frontmatter; lo stato rispetto a 
 
 | Scheda | last-verified-commit | covers-paths |
 |---|---|---|
-| STACK.md | bea2cfc | 4 |
-| current-work.md | bea2cfc | 4 |
-| deployment.md | bea2cfc | 6 |
-| design-and-security.md | bea2cfc | 9 |
-| dev-testing.md | bea2cfc | 5 |
-| roadmap.md | bea2cfc | 2 |
+| STACK.md | 6c53aaa | 4 |
+| current-work.md | 6c53aaa | 4 |
+| deployment.md | 6c53aaa | 6 |
+| design-and-security.md | 6c53aaa | 9 |
+| dev-testing.md | 6c53aaa | 5 |
+| roadmap.md | 6c53aaa | 2 |
 | studio-didattico-master.md | a0b3420 | 2 |
 <!-- verifica-schede:tabella:fine -->

@@ -3,7 +3,7 @@
  "registri_testo": [
   "docs/fonti.md"
  ],
- "_esclusi_tracciati": "Copie del template e file generati: i loro collegamenti li governa il template. Il lockfile di npm enumera i pacchetti e non cita fonti.",
+ "_esclusi_tracciati": "Copie del template e file generati: i loro collegamenti li governa il template. Il lockfile di npm enumera i pacchetti e non cita fonti; l'elenco delle non fonti cita gli indirizzi che classifica.",
  "esclusi_tracciati": [
   ".claude/templates/",
   ".claude/norme/",
@@ -12,7 +12,8 @@
   ".claude/PROJECT-SYSTEM.md",
   ".agents/",
   ".codex/",
-  "app/package-lock.json"
+  "app/package-lock.json",
+  "tools/link-non-fonti.json"
  ],
  "_non_fonti": "Tracciato, e non sotto _notes come nell'esempio del pacchetto, perché il controllo dia lo stesso esito su un clone.",
  "non_fonti": "tools/link-non-fonti.json"

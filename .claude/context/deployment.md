@@ -9,12 +9,12 @@ covers-paths:
   - app/package.json
   - app/wrangler.toml
   - .github/workflows/**
-last-verified-commit: bea2cfc
+last-verified-commit: 6c53aaa
 ---
 
 # Ambiente ed esecuzione
 
-> Verificata il 25 dicembre 2026 sull'albero di lavoro del branch `web-allineamento-catasto`. L'ancora resta `bea2cfc`, che è l'ultimo commit: ciò che la scheda dice di quel giorno e del 27 dicembre, quando sono state riscritte le parti toccate dalla correzione dei rilievi, sta nell'albero e non è ancora committato.
+> Verificata il 25 e il 27 dicembre 2026 sul contenuto poi committato in `6c53aaa`.
 
 ## Lo strumento locale non ha un deployment, e questo è il punto
 
@@ -119,7 +119,7 @@ npm run tipi           controllo dei tipi
 
 In sviluppo servono due processi, l'interfaccia sulla 5173 e il Worker sulla 8787. Il rimando di Vite inoltra `/api` al Worker e dichiara un utente di comodo, che il Worker legge solo se `app/.dev.vars`, copiato da `app/.dev.vars.example`, mette la modalità a sviluppo.
 
-La distribuzione automatica è `.github/workflows/distribuzione.yml`, in due lavori con un vincolo fra loro: le prove girano a ogni spinta su `main` e `web` e su ogni richiesta di modifica verso `main`, senza alcun segreto, e la distribuzione parte solo dopo che sono passate, solo dal branch `main` o a comando. Dal 27 dicembre 2026 le prove comprendono quelle Python, e un gruppo di concorrenza lascia distribuire una corsa per volta, senza interrompere quella partita: un commit vecchio con le prove più lente non può più arrivare per ultimo. Le due aggiunte sono state lette e non eseguite, perché il flusso non è ancora partito su GitHub con questa forma. Il flusso costruisce l'interfaccia prima di distribuire, applica le migrazioni prima del codice, verifica che i vettori di riscontro non siano scaduti, e rifiuta di distribuire finché `wrangler.toml` porta ancora il segnaposto dell'identificativo del database.
+La distribuzione automatica è `.github/workflows/distribuzione.yml`, in due lavori con un vincolo fra loro: le prove girano a ogni spinta su `main` e `web` e su ogni richiesta di modifica verso `main`, senza alcun segreto, e la distribuzione parte solo dopo che sono passate, solo dal branch `main` o a comando. Dal 27 dicembre 2026 le prove comprendono quelle Python, che girano anche se un passo prima è caduto, così una corsa mostra tutti i difetti insieme, e un gruppo di concorrenza lascia distribuire una corsa per volta, senza interrompere quella partita: un commit vecchio con le prove più lente non può più arrivare per ultimo. Le due aggiunte sono state lette e non eseguite, perché il flusso non è ancora partito su GitHub con questa forma. Il flusso costruisce l'interfaccia prima di distribuire, applica le migrazioni prima del codice, verifica che i vettori di riscontro non siano scaduti, e rifiuta di distribuire finché `wrangler.toml` porta ancora il segnaposto dell'identificativo del database.
 
 Su quest'ultimo controllo vale una regola di metodo imparata il 14 settembre correggendo un difetto reale. Stava fra le prove, nella forma "se la variabile CI vale true allora l'identificativo non deve essere il segnaposto", e faceva risultare rosso il flusso a ogni singola spinta dal 9 settembre, comprese quelle da cui non si distribuiva niente. Una prova risponde alla domanda "il codice è coerente?", che non dipende da dove gira; "siamo pronti a distribuire?" è una domanda diversa e la risposta la deve dare il passo che distribuisce. Un presidio che suona a ogni corsa non è un presidio severo: è un presidio che si impara a ignorare, e quando suonerà per il motivo vero nessuno lo guarderà.
 

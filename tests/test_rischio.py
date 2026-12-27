@@ -426,3 +426,20 @@ if __name__ == "__main__":
     for nome, errore in falliti:
         print(f"  FALLITO {nome}: {errore}")
     raise SystemExit(1 if falliti else 0)
+
+
+def test_controllo_dei_vettori_tollera_solo_ultima_cifra():
+    """Windows e Linux calcolano le potenze con librerie diverse: la verifica su GitHub cadeva."""
+    import importlib.util
+    import math
+    from pathlib import Path
+
+    percorso = Path(__file__).resolve().parents[1] / "tools" / "genera-motore.py"
+    spec = importlib.util.spec_from_file_location("genera_motore", percorso)
+    G = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(G)
+
+    base = {"rata": 384.5925, "anni": [1, 0.25], "regime": "cedolare", "ok": True}
+    assert G._equivalenti(base, {**base, "rata": math.nextafter(384.5925, 400)})
+    for diverso in ({"rata": 384.5926}, {"anni": [1]}, {"anni": [2, 0.25]}, {"regime": "irpef"}, {"ok": 1}, {"nuovo": 0}):
+        assert not G._equivalenti(base, {**base, **diverso}), diverso

@@ -74,7 +74,9 @@ jobs:
 
       # Le prove dello strumento locale. Alcune sorvegliano app/: i limiti ricopiati nel ponte e
       # il divieto di nominare li' visura-api. Nessuna apre Excel ne' legge file ignorati da git.
+      # Girano anche se un passo prima e' caduto, cosi' una corsa mostra tutti i difetti insieme.
       - name: Prove Python
+        if: ${{ !cancelled() }}
         run: |
           python -m pip install -r requirements.txt "pytest>=8.0"
           python -m pytest tests

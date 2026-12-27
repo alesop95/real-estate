@@ -56,7 +56,7 @@ const FUORI_DAL_GRATUITO = [
 it("la configurazione distribuita resta in esercizio", () => {
   // In sviluppo il Worker crede all'intestazione che dichiara chi sei: distribuita cosi', chiunque
   // superi l'accesso potrebbe presentarsi come un altro.
-  expect(configurazione.match(/^\s*MODALITA\s*=.*$/gm)).toEqual(['MODALITA = "esercizio"']);
+  expect(configurazione.match(/^[ \t]*MODALITA[ \t]*=.*$/gm)).toEqual(['MODALITA = "esercizio"']);
 });
 
 describe("il piano gratuito, presidiato", () => {
