@@ -11,3 +11,8 @@ MODALITA = "sviluppo"
 # qui, perche' non sono segreti ma configurazione da versionare.
 ACCESS_TEAM = ""
 ACCESS_AUD = ""
+
+# La chiave di Zornade, che si crea da https://app.zornade.com/api. Facoltativa: vuota, i dati di
+# particella si dichiarano non attivi e il resto funziona. Questa si' che e' un segreto: in
+# esercizio si carica con "npx wrangler secret put ZORNADE_API_KEY" e non si scrive in nessun file.
+ZORNADE_API_KEY = ""

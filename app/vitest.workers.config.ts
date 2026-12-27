@@ -23,7 +23,7 @@ export default defineWorkersConfig({
         singleWorker: true,
         wrangler: { configPath: "./wrangler.toml" },
         miniflare: {
-          compatibilityDate: "2024-12-05",
+          compatibilityDate: "2025-09-06",
           // Le migrazioni arrivano ai test come una variabile: le applica il file di
           // preparazione, prima di ogni prova, su un database pulito.
           bindings: { MIGRAZIONI: migrazioni },

@@ -22,6 +22,14 @@ on:
   # quando il codice e' ancora sul branch di lavoro e l'account e' appena stato aperto.
   workflow_dispatch:
 
+# Una corsa per volta fra quelle che distribuiscono, e per intero: con il gruppo sul solo lavoro di
+# distribuzione, un commit vecchio dalle prove piu' lente arriverebbe comunque per ultimo e
+# resterebbe in esercizio. Una corsa in attesa cede il posto alla piu' recente; quella partita non
+# si interrompe, perche' potrebbe essere a meta' delle migrazioni.
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main') && 'distribuzione' || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   prove:
     name: Prove del motore, delle rotte e dei limiti
@@ -31,7 +39,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: app/package-lock.json
 
@@ -43,7 +51,7 @@ jobs:
         working-directory: app
         run: npm run tipi
 
-      # Centotre prove in due ambienti: motore, regole condivise, modello e sezioni
+      # Due ambienti: motore, regole condivise, modello e sezioni
       # dell'interfaccia in Node, rotte e identita' dentro il runtime di Cloudflare con un
       # D1 vero. Non servono account ne' rete, ed e' la ragione per cui girano qui senza
       # alcun segreto. Lo script "pretest" crea la cartella delle risorse statiche, che
@@ -59,10 +67,17 @@ jobs:
       # Il presidio della doppia implementazione. I vettori di riscontro sono generati dal
       # motore Python, e scadono appena si tocca parametri.py o calcoli.py: se questo passo
       # fallisce, le prove qui sopra hanno confrontato il motore TypeScript con un modello
-      # che non esiste piu'. Non ha dipendenze da installare, perche' il generatore legge
-      # solo la libreria standard.
+      # che non esiste piu'. Sta prima dell'installazione delle dipendenze perche' il
+      # generatore legge solo la libreria standard.
       - name: Vettori di riscontro non scaduti
         run: python tools/genera-motore.py --check
+
+      # Le prove dello strumento locale. Alcune sorvegliano app/: i limiti ricopiati nel ponte e
+      # il divieto di nominare li' visura-api. Nessuna apre Excel ne' legge file ignorati da git.
+      - name: Prove Python
+        run: |
+          python -m pip install -r requirements.txt "pytest>=8.0"
+          python -m pytest tests
 
   distribuzione:
     name: Distribuzione su Cloudflare
@@ -78,7 +93,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: app/package-lock.json
 

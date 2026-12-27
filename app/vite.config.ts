@@ -21,6 +21,14 @@ import { defineConfig } from "vite";
 /** Dove risponde wrangler dev. Cambiarlo qui, non in venti punti del codice. */
 const WORKER_LOCALE = "http://127.0.0.1:8787";
 
+/**
+ * Chi si e' in locale, dove davanti all'applicazione non c'e' Access a dirlo.
+ *
+ * L'intestazione la aggiunge questo rimando e non l'interfaccia, che cosi' non porta in esercizio
+ * un ramo di sviluppo. Il Worker la legge solo in modalita' sviluppo.
+ */
+const UTENTE_LOCALE = process.env.UTENTE_LOCALE ?? "sviluppo@esempio.invalid";
+
 export default defineConfig({
   plugins: [react()],
   build: {
@@ -37,6 +45,7 @@ export default defineConfig({
       "/api": {
         target: WORKER_LOCALE,
         changeOrigin: false,
+        headers: { "X-Utente-Sviluppo": UTENTE_LOCALE },
       },
     },
   },

@@ -44,7 +44,20 @@ const FUORI_DAL_GRATUITO = [
   { chiave: "[[mtls_certificates]]", prodotto: "certificati mTLS" },
   { chiave: "[[analytics_engine_datasets]]", prodotto: "Analytics Engine" },
   { chiave: "logpush", prodotto: "Logpush" },
+  // Questi hanno una quota gratuita, ma con un metodo di pagamento collegato l'eccesso si paga:
+  // aggiungerne uno e' una decisione, e passa da qui.
+  { chiave: "r2_buckets", prodotto: "R2" },
+  { chiave: "kv_namespaces", prodotto: "Workers KV" },
+  { chiave: "pipelines", prodotto: "Pipelines" },
+  { chiave: "[ai]", prodotto: "Workers AI" },
+  { chiave: "browser", prodotto: "Browser Rendering" },
 ];
+
+it("la configurazione distribuita resta in esercizio", () => {
+  // In sviluppo il Worker crede all'intestazione che dichiara chi sei: distribuita cosi', chiunque
+  // superi l'accesso potrebbe presentarsi come un altro.
+  expect(configurazione.match(/^\s*MODALITA\s*=.*$/gm)).toEqual(['MODALITA = "esercizio"']);
+});
 
 describe("il piano gratuito, presidiato", () => {
   it("la configurazione non dichiara servizi a pagamento", () => {

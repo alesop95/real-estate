@@ -1,34 +1,43 @@
-# Configurazione del Worker. Vale per lo sviluppo locale e per la distribuzione, e in
-# questa fase soltanto per il primo: nessun account e' stato ancora aperto, quindi
-# l'identificativo del database e' un segnaposto che si sostituira' con quello vero.
+# Configurazione del Worker. Vale per lo sviluppo locale e per la distribuzione. Finche'
+# il database remoto non viene creato, il suo identificativo qui sotto e' un segnaposto che i
+# comandi remoti rifiutano. La procedura e' in docs/messa-in-rete.md.
 #
 # Nota deliberata sui limiti del piano gratuito, per ADR-024: qui non compaiono ne'
 # code, ne' bucket R2, ne' Durable Objects, ne' cron oltre i cinque consentiti. Il
-# controllo automatico in test/limiti.test.ts fallisce se qualcuno ne aggiunge.
+# controllo automatico in test/limiti.test.ts fallisce se qualcuno ne aggiunge uno. I
+# prodotti che riconosce, R2 compreso, sono nell'elenco in testa a quel file.
 
 name = "valutazione-immobili"
 main = "src/server/indice.ts"
 # L'identificativo dell'account resta commentato di proposito, e vale dire perche'. Con
-# l'accesso interattivo, o con un token che raggiunge un solo account, wrangler lo ricava
-# da se'; serve dichiararlo soltanto quando l'account e' ambiguo, e allora si scompone
-# questa riga con il valore che "npx wrangler whoami" stampa. Non e' un segreto: e'
+# l'accesso interattivo wrangler lo ricava da se' quando l'account e' uno solo; serve
+# dichiararlo quando l'account e' ambiguo, o quando il token del flusso automatico non puo'
+# leggere le appartenenze dell'utente. Allora si toglie il commento a questa riga e vi si
+# scrive il valore che "npx wrangler whoami" stampa. Non e' un segreto: e'
 # configurazione, e per questo starebbe qui e non fra i segreti del repository.
 # account_id = ""
 # La data si tiene a quella che il runtime installato supporta davvero: chiederne una piu'
 # avanti non e' un errore, ma fa girare le prove su un runtime diverso da quello dichiarato,
-# e la differenza si scopre in esercizio. Si sposta avanti quando si aggiorna wrangler.
-compatibility_date = "2024-12-05"
+# e la differenza si scopre in esercizio. Si sposta avanti quando si aggiorna wrangler,
+# insieme a quella di vitest.workers.config.ts. Il limite lo dice il runtime stesso, da app/:
+# node -e "console.log(require('workerd').compatibilityDate)"
+compatibility_date = "2025-09-06"
 # Richiesto dalla catena di prova locale, che esegue i test dentro il runtime vero e ha
 # bisogno delle interfacce di Node per il proprio ponte con vitest.
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
+# Non si cambia qui per provare in locale: per quello c'e' .dev.vars, che non viene distribuito.
+# Con "sviluppo" in esercizio chiunque dichiarerebbe la propria identita' da se'.
 MODALITA = "esercizio"
-# Dominio dell'organizzazione Zero Trust, da compilare quando l'account esiste.
+# Nome della squadra Zero Trust, e solo il nome: il codice vi aggiunge ".cloudflareaccess.com".
 ACCESS_TEAM = ""
-# Identificativo dell'applicazione in Access, cioe' il destinatario atteso del token.
+# Identificativo dell'applicazione in Access, cioe' il destinatario atteso del token. Finche'
+# uno dei due e' vuoto l'applicazione rifiuta tutti: e' il passo 5 di docs/messa-in-rete.md.
 ACCESS_AUD = ""
 
+# Il legame si chiama DB perche' cosi' lo cerca il codice. "wrangler d1 create" stampa un blocco
+# con un legame diverso, ricavato dal nome del database: da li' si copia solo database_id.
 [[d1_databases]]
 binding = "DB"
 database_name = "valutazione-immobili"
