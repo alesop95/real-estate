@@ -27,6 +27,11 @@ export interface Ambiente {
    * legame per avviarsi renderebbe impossibile proprio il modo in cui si lavora ogni giorno.
    */
   ASSETS?: Fetcher;
+  /**
+   * La chiave di Zornade, segreto del Worker. Facoltativa: senza, le rotte del catasto rispondono
+   * che il servizio non e' attivo e tutto il resto funziona.
+   */
+  ZORNADE_API_KEY?: string;
 }
 
 export interface Identita {

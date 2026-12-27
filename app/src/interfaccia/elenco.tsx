@@ -52,8 +52,10 @@ export function Elenco({
 
       {!caricamento && !errore && immobili.length === 0 && (
         <p className="vuoto">
-          Nessun immobile in questa organizzazione. Il primo si crea qui: bastano un titolo e un
-          prezzo, il resto si aggiunge quando lo si conosce.
+          Nessun immobile in questa organizzazione.{" "}
+          {puoCreare
+            ? "Il primo si crea qui: bastano un titolo e un prezzo, il resto si aggiunge quando lo si conosce."
+            : "Il tuo ruolo è di sola lettura: chiedi a un collega di inserire il primo."}
         </p>
       )}
 
@@ -63,6 +65,7 @@ export function Elenco({
             <button
               type="button"
               className={i.id === sceltoId ? "voce scelta" : "voce"}
+              aria-current={i.id === sceltoId ? "true" : undefined}
               onClick={() => scegli(i.id)}
             >
               <span className="voce-titolo">{i.titolo}</span>

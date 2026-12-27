@@ -215,6 +215,8 @@ fieldset {
   border-radius: var(--raggio);
   padding: var(--pad-scheda);
   margin: 0;
+  /* Un fieldset per suo conto non scende sotto la larghezza del contenuto. */
+  min-width: 0;
   background: var(--bg-primary);
 }
 
@@ -228,6 +230,14 @@ legend {
   letter-spacing: 0.04em;
   color: var(--text-secondary);
   padding: 0 0.4rem;
+}
+
+/* Su un telefono i margini della scrivania mangerebbero un quinto dello schermo. */
+@media (max-width: 40rem) {
+  :root {
+    --pad-scheda: 16px;
+    --pad-scheda-ampia: 16px;
+  }
 }
 
 /* --- guscio --- */
@@ -251,6 +261,7 @@ legend {
 
 .identita {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1.25rem;
   font-size: 0.85rem;
@@ -300,20 +311,12 @@ legend {
   font-weight: 600;
 }
 
-.aree .dopo {
-  margin-left: 0.45rem;
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-tertiary);
-}
-
 main {
   padding: var(--pad-scheda-ampia);
 }
 
-.avvio,
-.in-arrivo {
+.avvio {
+  margin: 3rem auto;
   max-width: 42rem;
   background: var(--bg-primary);
   border: 1px solid var(--border-clean);
@@ -321,22 +324,22 @@ main {
   padding: var(--pad-scheda-ampia);
 }
 
-.avvio {
-  margin: 3rem auto;
-}
-
-/* --- la scrivania: elenco a sinistra, area aperta a destra --- */
+/*
+  --- la scrivania: elenco a sinistra, area aperta a destra ---
+  Il minimo a zero lascia restringere la colonna: con 1fr da solo una tabella larga allarga la
+  pagina invece di scorrere nel proprio riquadro.
+*/
 
 .scrivania {
   display: grid;
-  grid-template-columns: minmax(15rem, 22rem) 1fr;
+  grid-template-columns: minmax(15rem, 22rem) minmax(0, 1fr);
   gap: var(--pad-scheda);
   align-items: start;
 }
 
 @media (max-width: 64rem) {
   .scrivania {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -436,7 +439,7 @@ main {
 
 .griglia {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
   gap: var(--pad-scheda);
   align-items: start;
 }
@@ -578,9 +581,21 @@ main {
 
 .azioni {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   margin-top: var(--pad-scheda-ampia);
+}
+
+/* Gli errori sopra i pulsanti: sotto, in fondo alla pagina, resterebbero fuori schermo. */
+.azioni > .errori {
+  order: -1;
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.azioni .conferma {
+  margin: 0;
 }
 
 .non-salvato {
@@ -619,6 +634,11 @@ main {
   margin: 0 0 1rem;
 }
 
+/* La domanda sulle modifiche non salvate sta fuori da main: prende da se' lo stesso margine. */
+.avviso.domanda {
+  margin: var(--pad-scheda) var(--pad-scheda-ampia) 0;
+}
+
 .attesa,
 .vuoto {
   color: var(--text-secondary);
@@ -629,6 +649,7 @@ main {
 
 .amministrazione {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--pad-scheda);
   max-width: 64rem;
 }
@@ -660,6 +681,17 @@ table.membri td {
   vertical-align: middle;
 }
 
+/* L'intestazione di riga serve a chi ascolta la pagina: a vederla resta una cella come le altre. */
+table.membri tbody th {
+  font-size: inherit;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: inherit;
+  padding: 0.55rem 0.6rem;
+  vertical-align: middle;
+}
+
 table.membri td select {
   width: auto;
   min-width: 9rem;
@@ -682,6 +714,116 @@ table.membri .identificativo {
 
 .conferma-in-riga {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
   align-items: center;
+}
+
+/* --- tabelle di numeri, comuni a finanziamento, reddito, decisione e portafoglio --- */
+
+/* Su uno schermo stretto scorre la tabella e non la pagina. */
+.tabella-scorrevole {
+  overflow-x: auto;
+  margin: 0 0 var(--pad-scheda);
+}
+
+table.numerica {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+table.numerica th {
+  text-align: right;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--border-clean);
+  white-space: nowrap;
+}
+
+table.numerica td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border-clean);
+  white-space: nowrap;
+}
+
+table.numerica th:first-child,
+table.numerica td:first-child {
+  text-align: left;
+}
+
+table.numerica tbody th {
+  font-size: inherit;
+  font-weight: 400;
+  color: inherit;
+  padding: 0.45rem 0.6rem;
+}
+
+table.numerica tr.scelta th,
+table.numerica tr.scelta td {
+  background: var(--accent-investment-light);
+}
+
+table.numerica .positivo {
+  color: var(--semantic-positive);
+}
+
+table.numerica .negativo {
+  color: var(--semantic-negative);
+}
+
+/* --- dati della particella --- */
+
+.catasto,
+.approfondimento {
+  margin-top: var(--pad-scheda);
+}
+
+.catasto-ricerca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.catasto-ricerca > * {
+  flex: 0 1 10rem;
+}
+
+.catasto-trovate {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.catasto-avvisi {
+  margin: 0.75rem 0;
+  padding-left: 1.2rem;
+  font-size: 0.88rem;
+}
+
+/* --- portafoglio --- */
+
+/* L'intestazione ordina ed e' quindi un pulsante, che pero' deve leggersi come un'intestazione. */
+table.ordinabile thead th button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+table.ordinabile th[aria-sort="ascending"] button::after {
+  content: " \2191";
+}
+
+table.ordinabile th[aria-sort="descending"] button::after {
+  content: " \2193";
 }

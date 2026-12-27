@@ -1,13 +1,17 @@
 // I controlli che tutte le aree usano, in un posto solo.
 //
-// Non sono astrazioni: sono tre etichette con il loro campo, una riga di una lista di numeri e i
-// due riquadri dei messaggi. Stanno qui perche' la seconda area li avrebbe riscritti identici, e
+// Non sono astrazioni: sono etichette con il loro campo, una riga di una lista di numeri e i due
+// riquadri dei messaggi. Stanno qui perche' la seconda area li avrebbe riscritti identici, e
 // perche' due di essi portano una decisione che non va ripetuta a mano: un campo percentuale
 // mostra 3 e conserva 0,03, e un campo in euro rifiuta il valore non numerico invece di far
 // entrare NaN nel calcolo, dove attraverserebbe ogni somma senza fallire e comparirebbe come un
 // trattino in fondo a una colonna.
 
-import type { ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+
+import { ruoloSufficiente, type Ruolo } from "../condiviso/ruoli";
+
+import type { Bozza } from "./bozza";
 
 /**
  * Un campo con la sua etichetta e, sotto, il testo che lo spiega.
@@ -97,44 +101,146 @@ export function CampoNumero({
 }
 
 /**
- * Un campo percentuale: mostra 3 e conserva 0,03.
+ * Da "-0,5" a -0,005. `null` e' il campo vuoto, `NaN` cio' che e' scritto e non si puo' usare,
+ * perche' non e' un numero o sta fuori dai limiti: il primo puo' essere una scelta, il secondo no.
+ */
+export function leggiPercentuale(testo: string, minimo: number, massimo: number): number | null {
+  const pulito = testo.trim().replace(",", ".");
+  if (pulito === "") return null;
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(pulito)) return Number.NaN;
+  const frazione = Number(pulito) / 100;
+  return frazione >= minimo && frazione <= massimo ? frazione : Number.NaN;
+}
+
+function scriviPercentuale(frazione: number | null): string {
+  if (frazione === null || !Number.isFinite(frazione)) return "";
+  return String(Math.round(frazione * 1e8) / 1e6).replace(".", ",");
+}
+
+interface ProprietaPercentuale {
+  /** La frazione conservata: 0,03 si mostra 3. `null` se il campo e' vuoto, `NaN` se non si legge. */
+  frazione: number | null;
+  /** Gli estremi sono frazioni anche loro. */
+  minimo?: number;
+  massimo?: number;
+  cambia: (frazione: number | null) => void;
+  /** Il nome del campo quando nessuna etichetta lo avvolge, come nella cella di una tabella. */
+  nome?: string;
+  id?: string;
+}
+
+/**
+ * L'ingresso di una percentuale, uno solo per tutte le aree.
  *
- * La conversione sta qui e non nel modello di ciascuna area, perche' e' la specie di dettaglio
- * che, ripetuto, prima o poi viene dimenticato in un punto solo: un'aliquota che vale trenta
- * invece di zero virgola tre non produce un errore, produce una provvigione dieci volte tanto.
+ * Tiene il testo cosi' come lo si digita. Un campo numerico controllato non basta: riscrive con due
+ * decimali cio' che si batte, e un 3,125% si leggerebbe 3,13 mentre il calcolo usa l'altro; e sul
+ * segno meno restituisce vuoto, che diventava zero. Qui un valore che non si legge arriva a chi
+ * ospita il campo come `NaN`: non e' uno zero, non e' il valore di prima, e `useBozza` non lo salva.
+ */
+export function IngressoPercentuale({
+  frazione,
+  minimo = 0,
+  massimo = 1,
+  cambia,
+  nome,
+  id,
+}: ProprietaPercentuale) {
+  const [testo, setTesto] = useState(() => scriviPercentuale(frazione));
+  // Si guarda il valore e non il testo: un campo ricostruito da capo ha perso il testo, ma il valore
+  // che blocca il salvataggio e' ancora li', e va mostrato dove.
+  const scartato = frazione !== null && !(frazione >= minimo && frazione <= massimo);
+
+  // Il testo segue il valore solo quando cambia da fuori: riscriverlo a ogni battitura
+  // cancellerebbe la virgola appena digitata.
+  useEffect(() => {
+    if (!Object.is(leggiPercentuale(testo, minimo, massimo), frazione)) {
+      setTesto(scriviPercentuale(frazione));
+    }
+  }, [frazione]);
+
+  return (
+    <>
+      <input
+        id={id}
+        // Il tastierino dei decimali di un telefono non ha il segno meno.
+        inputMode={minimo < 0 ? "text" : "decimal"}
+        value={testo}
+        aria-label={nome}
+        aria-invalid={scartato}
+        onChange={(e) => {
+          setTesto(e.target.value);
+          cambia(leggiPercentuale(e.target.value, minimo, massimo));
+        }}
+      />
+      {scartato && (
+        <small className="errore" role="alert">
+          Scrivi un numero fra {scriviPercentuale(minimo)} e {scriviPercentuale(massimo)}.
+        </small>
+      )}
+    </>
+  );
+}
+
+type ConEtichetta<P> = Omit<P, "nome" | "id"> & { etichetta: string; nota?: ReactNode };
+
+/** La percentuale che puo' mancare: il vuoto e' una risposta, per esempio nessuna offerta. */
+export function CampoPercentualeFacoltativo({
+  etichetta,
+  nota,
+  ...ingresso
+}: ConEtichetta<ProprietaPercentuale>) {
+  // L'etichetta non avvolge il campo, o il messaggio d'errore entrerebbe nel suo nome.
+  const id = useId();
+  return (
+    <div className="campo">
+      <label htmlFor={id}>
+        <span>{etichetta}</span>
+      </label>
+      <IngressoPercentuale {...ingresso} id={id} />
+      {nota && <small>{nota}</small>}
+    </div>
+  );
+}
+
+/**
+ * La percentuale che serve al calcolo. Svuotarla non vale zero: un tasso a zero e' un mutuo
+ * gratuito che nessuno ha offerto, e chi vuole zero lo scrive.
  */
 export function CampoPercentuale({
-  etichetta,
-  frazione,
   cambia,
-  passo = 0.1,
-  massimo = 100,
+  ...resto
+}: Omit<ConEtichetta<ProprietaPercentuale>, "frazione" | "cambia"> & {
+  frazione: number;
+  cambia: (frazione: number) => void;
+}) {
+  return <CampoPercentualeFacoltativo {...resto} cambia={(v) => cambia(v ?? Number.NaN)} />;
+}
+
+export function CampoScelta<T extends string>({
+  etichetta,
+  valore,
+  opzioni,
+  cambia,
   nota,
 }: {
   etichetta: string;
-  frazione: number;
-  cambia: (frazione: number) => void;
-  passo?: number;
-  massimo?: number;
+  valore: T;
+  opzioni: readonly { valore: T; nome: string }[];
+  cambia: (valore: T) => void;
   nota?: ReactNode;
 }) {
-  const mostrato = Number.isFinite(frazione) ? Math.round(frazione * 10_000) / 100 : 0;
   return (
     <Campo
       etichetta={etichetta}
       nota={nota}
       controllo={
-        <input
-          type="number"
-          min={0}
-          max={massimo}
-          step={passo}
-          value={mostrato}
-          onChange={(e) => {
-            const letto = Number(e.target.value);
-            cambia(Number.isFinite(letto) ? letto / 100 : 0);
-          }}
-        />
+        <select value={valore} onChange={(e) => cambia(e.target.value as T)}>
+          {opzioni.map((o) => (
+            <option key={o.valore} value={o.valore}>
+              {o.nome}
+            </option>
+          ))}
+        </select>
       }
     />
   );
@@ -191,26 +297,50 @@ export function Errori({ errori }: { errori: readonly string[] }) {
 }
 
 export function Conferma({ messaggio }: { messaggio: string | null }) {
-  if (!messaggio) return null;
-  return <p className="conferma">{messaggio}</p>;
+  // Il contenitore c'e' anche vuoto: un lettore di schermo annuncia cio' che cambia dentro una
+  // regione che conosce gia', non una regione che compare insieme al suo testo.
+  return <div role="status">{messaggio && <p className="conferma">{messaggio}</p>}</div>;
 }
 
-/** La barra delle azioni in fondo a un'area, uguale in tutte. */
+/** Al posto di un'area che lavora su un immobile, quando nessuno e' aperto. */
+export function SenzaImmobile({
+  titolo,
+  ruolo,
+  children,
+}: {
+  titolo: string;
+  ruolo: Ruolo;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="scheda">
+      <h2>{titolo}</h2>
+      <p className="avviso">
+        Scegli un immobile dall'elenco
+        {ruoloSufficiente(ruolo, "membro") && ", oppure creane uno nell'area Immobile"}. {children}
+      </p>
+    </section>
+  );
+}
+
+/**
+ * La barra delle azioni in fondo a un'area, uguale in tutte.
+ *
+ * L'esito del salvataggio sta qui e non in cima alla scheda, che e' lunga: chi preme Salva deve
+ * vedere il rifiuto senza andarlo a cercare.
+ */
 export function Azioni({
   puoScrivere,
-  salvataggio,
-  modificata,
-  nuovo,
-  salva,
+  stato,
+  nuovo = false,
   extra,
 }: {
   puoScrivere: boolean;
-  salvataggio: boolean;
-  modificata: boolean;
-  nuovo: boolean;
-  salva: () => void;
+  stato: Pick<Bozza<unknown>, "salvataggio" | "modificata" | "salva" | "errori" | "messaggio">;
+  nuovo?: boolean;
   extra?: ReactNode;
 }) {
+  const { salvataggio, modificata, salva, errori, messaggio } = stato;
   return (
     <div className="azioni">
       <button type="button" onClick={salva} disabled={!puoScrivere || salvataggio}>
@@ -218,6 +348,8 @@ export function Azioni({
       </button>
       {extra}
       {modificata && !salvataggio && <span className="non-salvato">modifiche non salvate</span>}
+      <Conferma messaggio={messaggio} />
+      <Errori errori={errori} />
     </div>
   );
 }

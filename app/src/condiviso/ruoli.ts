@@ -7,8 +7,8 @@
 // dice che cosa una persona puo' fare sul prodotto, cioe' sul registro delle organizzazioni e
 // delle appartenenze, e non le da' alcun accesso ai dati che vivono dentro un'organizzazione.
 // Per ADR-029 le due famiglie non si sommano e non si implicano: un superamministratore che
-// voglia vedere gli immobili di un cliente deve aggiungersi fra i suoi membri, e quell'aggiunta
-// lascia una riga che si puo' leggere.
+// voglia vedere gli immobili di un cliente deve comparire fra i suoi membri, dove lo aggiunge un
+// amministratore di quell'organizzazione, e quell'aggiunta lascia una riga che si puo' leggere.
 //
 // Le due gerarchie stanno fra le cose condivise per la stessa ragione della forma di un
 // immobile, cioe' ADR-027: la domanda "questa persona puo'?" se la fanno il Worker per decidere
@@ -41,9 +41,9 @@ export const NOME_RUOLO: Record<Ruolo, string> = {
 
 /** Che cosa quel ruolo permette, in una riga, per chi deve sceglierlo per qualcun altro. */
 export const COSA_PUO_FARE: Record<Ruolo, string> = {
-  amministratore: "Tutto quello che fa un membro, piu' invitare e revocare colleghi ed eliminare immobili.",
+  amministratore: "Tutto quello che fa un membro, più invitare e revocare colleghi ed eliminare immobili.",
   membro: "Legge e modifica gli immobili dell'organizzazione, e non tocca chi ne fa parte.",
-  lettore: "Consulta e non modifica. E' il livello con cui si mostra una valutazione a un socio o a un consulente.",
+  lettore: "Consulta e non modifica. È il livello con cui si mostra una valutazione a un socio o a un consulente.",
 };
 
 // ---------------------------------------------------------------------------
@@ -77,7 +77,7 @@ export const NOME_LIVELLO: Record<LivelloPiattaforma, string> = {
 
 export const COSA_PUO_FARE_SULLA_PIATTAFORMA: Record<LivelloPiattaforma, string> = {
   superamministratore:
-    "Crea e rimuove organizzazioni e ne nomina il primo amministratore. Non vede gli immobili di nessuna organizzazione: per vederli deve entrarvi come membro, e l'appartenenza resta scritta.",
+    "Crea e rimuove organizzazioni e ne nomina il primo amministratore. Non vede gli immobili di nessuna organizzazione: per vederli deve aggiungerlo un amministratore di quell'organizzazione, e l'appartenenza resta scritta.",
   supporto:
-    "Legge quali organizzazioni esistono e chi ne fa parte, e non cambia niente. Nemmeno lui vede gli immobili.",
+    "Legge quali organizzazioni esistono e quanti membri hanno, e non cambia niente. Nemmeno lui vede gli immobili.",
 };

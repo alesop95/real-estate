@@ -18,7 +18,9 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { chiama, nominaGestore, popolaDueOrganizzazioni } from "./chiamate";
+import applicazione from "../../src/server/indice";
+
+import { AMBIENTE, chiama, nominaGestore, popolaDueOrganizzazioni } from "./chiamate";
 
 const MEMBRI_A = "/api/organizzazioni/agenzia-a/membri";
 const ORGANIZZAZIONI = "/api/piattaforma/organizzazioni";
@@ -132,6 +134,41 @@ describe("l'organizzazione non resta senza amministratori", () => {
     expect(await ruoloDi("agenzia-a", "capo@a.invalid")).toBe("amministratore");
   });
 
+  it("due amministratori che si tolgono a vicenda nello stesso momento non lasciano l'organizzazione scoperta", async () => {
+    const amministratori = async () =>
+      (await env.DB.prepare(
+        "SELECT COUNT(*) AS n FROM membri WHERE organizzazione_id = 'agenzia-a' AND ruolo = 'amministratore'",
+      ).first<{ n: number }>())?.n;
+    const nomina = () => chiama("PUT", MEMBRI_A, "capo@a.invalid", { email: "socio@a.invalid", ruolo: "amministratore" });
+
+    await nomina();
+    const retrocessioni = await Promise.all([
+      chiama("PUT", MEMBRI_A, "capo@a.invalid", { email: "socio@a.invalid", ruolo: "membro" }),
+      chiama("PUT", MEMBRI_A, "socio@a.invalid", { email: "capo@a.invalid", ruolo: "membro" }),
+    ]);
+    expect(await amministratori()).toBe(1);
+    expect(retrocessioni.filter((r) => r.status === 200)).toHaveLength(1);
+  });
+
+  it("nemmeno due revoche incrociate", async () => {
+    await chiama("PUT", MEMBRI_A, "capo@a.invalid", { email: "socio@a.invalid", ruolo: "amministratore" });
+    const revoche = await Promise.all([
+      chiama("DELETE", `${MEMBRI_A}/socio%40a.invalid`, "capo@a.invalid"),
+      chiama("DELETE", `${MEMBRI_A}/capo%40a.invalid`, "socio@a.invalid"),
+    ]);
+    expect(revoche.filter((r) => r.status === 200)).toHaveLength(1);
+  });
+
+  it("si revoca anche un indirizzo con un segno di percentuale", async () => {
+    for (const email of ["sconto%casa@a.invalid", "m%40x@a.invalid"]) {
+      await chiama("PUT", MEMBRI_A, "capo@a.invalid", { email, ruolo: "lettore" });
+      expect(await ruoloDi("agenzia-a", email)).toBe("lettore");
+      const r = await chiama("DELETE", `${MEMBRI_A}/${encodeURIComponent(email)}`, "capo@a.invalid");
+      expect(r.status).toBe(200);
+      expect(await ruoloDi("agenzia-a", email)).toBeNull();
+    }
+  });
+
   it("con due amministratori il primo puo' andarsene", async () => {
     await chiama("PUT", MEMBRI_A, "capo@a.invalid", {
       email: "socio@a.invalid",
@@ -210,6 +247,27 @@ describe("il livello di piattaforma, e cio' che non da'", () => {
       amministratore: "capo@c.invalid",
     });
     expect(r.status).toBe(409);
+  });
+
+  it("la pagina di un altro sito non crea organizzazioni con la sessione di chi la apre", async () => {
+    await nominaGestore("io@piattaforma.invalid", "superamministratore");
+    const invia = (tipo: string, intestazioni: Record<string, string> = {}) =>
+      applicazione.fetch(
+        new Request("https://prova.invalid/api/piattaforma/organizzazioni", {
+          method: "POST",
+          headers: { "Content-Type": tipo, "X-Utente-Sviluppo": "io@piattaforma.invalid", ...intestazioni },
+          body: JSON.stringify({ id: "intrusa", nome: "Intrusa", amministratore: "x@altrove.invalid" }),
+        }),
+        AMBIENTE,
+      );
+    const daFuori = { Origin: "https://altrove.invalid", "Sec-Fetch-Site": "cross-site" };
+    expect((await invia("text/plain", daFuori)).status).toBe(415);
+    // Il tipo si legge per intero: questo per il browser e' ancora testo, e non chiede il permesso.
+    expect((await invia("text/plain; application/json", daFuori)).status).toBe(415);
+    const righe = await env.DB.prepare("SELECT id FROM organizzazioni WHERE id = 'intrusa'").all();
+    expect(righe.results).toEqual([]);
+    // Lo stesso corpo dichiarato JSON passa: il rifiuto riguarda il tipo e non il contenuto.
+    expect((await invia("application/json; charset=utf-8")).status).toBe(200);
   });
 
   it("un'organizzazione non nasce senza amministratore", async () => {

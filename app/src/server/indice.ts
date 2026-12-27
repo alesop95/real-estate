@@ -9,7 +9,8 @@
 
 import { Hono } from "hono";
 
-import { livelloDi, rotta, rottaPiattaforma, type Ruolo } from "./autorizzazione";
+import { livelloDi, parametro, rotta, rottaPiattaforma, type Ruolo } from "./autorizzazione";
+import { rottaCerca, rottaScheda } from "./catasto";
 import { identita, type Ambiente } from "./identita";
 import {
   aggiornaImmobile,
@@ -22,6 +23,17 @@ import { elencaMembri, rimuoviMembro, scriviMembro } from "./membri";
 import { creaOrganizzazione, elencaOrganizzazioni, rimuoviOrganizzazione } from "./piattaforma";
 
 const app = new Hono<{ Bindings: Ambiente }>();
+
+// Ogni scrittura con un corpo lo dichiara JSON. Un modulo su un altro sito puo' mandare una POST di
+// testo con la sessione di chi lo visita, e `c.req.json()` la leggerebbe lo stesso; per mandare JSON,
+// o una DELETE, il browser chiede prima il permesso, e qui nessuno lo concede.
+app.use("/api/*", async (c, next) => {
+  const tipo = c.req.header("Content-Type")?.split(";")[0].trim().toLowerCase();
+  if (["POST", "PUT", "PATCH"].includes(c.req.method) && tipo !== "application/json") {
+    return c.json({ errore: "il corpo va mandato come application/json" }, 415);
+  }
+  await next();
+});
 
 /**
  * Chi sono io, a quali organizzazioni appartengo e che livello ho sulla piattaforma.
@@ -59,7 +71,7 @@ const IMMOBILI = "/api/organizzazioni/:org/immobili";
 
 rotta(app, "get", IMMOBILI, "lettore", (ctx) => elencaImmobili(ctx));
 
-rotta(app, "get", `${IMMOBILI}/:id`, "lettore", (ctx, c) => leggiImmobile(ctx, c.req.param("id")));
+rotta(app, "get", `${IMMOBILI}/:id`, "lettore", (ctx, c) => leggiImmobile(ctx, parametro(c, "id")));
 
 rotta(app, "post", IMMOBILI, "membro", async (ctx, c) => {
   const corpo = await c.req.json().catch(() => null);
@@ -68,10 +80,20 @@ rotta(app, "post", IMMOBILI, "membro", async (ctx, c) => {
 
 rotta(app, "put", `${IMMOBILI}/:id`, "membro", async (ctx, c) => {
   const corpo = await c.req.json().catch(() => null);
-  return aggiornaImmobile(ctx, c.req.param("id"), corpo, new Date().toISOString());
+  return aggiornaImmobile(ctx, parametro(c, "id"), corpo, new Date().toISOString());
 });
 
-rotta(app, "delete", `${IMMOBILI}/:id`, "amministratore", (ctx, c) => rimuoviImmobile(ctx, c.req.param("id")));
+rotta(app, "delete", `${IMMOBILI}/:id`, "amministratore", (ctx, c) => rimuoviImmobile(ctx, parametro(c, "id")));
+
+// I dati di particella. Chiedono il ruolo di membro e non di lettore anche se non scrivono nulla,
+// perche' ogni richiesta consuma la quota del servizio, che e' una per tutta l'applicazione.
+const PARTICELLE = "/api/organizzazioni/:org/catasto/particelle";
+
+rotta(app, "get", PARTICELLE, "membro", (_ctx, c) => rottaCerca(c.env.ZORNADE_API_KEY, c.req.query()));
+
+rotta(app, "get", `${PARTICELLE}/:fid`, "membro", (_ctx, c) =>
+  rottaScheda(c.env.ZORNADE_API_KEY, parametro(c, "fid"), new Date().toISOString()),
+);
 
 // Chi fa parte dell'organizzazione. L'elenco lo vede un membro, perche' sapere con chi si
 // condivide un archivio non e' un privilegio; cambiarlo e' dell'amministratore.
@@ -85,7 +107,7 @@ rotta(app, "put", MEMBRI, "amministratore", async (ctx, c) => {
 });
 
 rotta(app, "delete", `${MEMBRI}/:email`, "amministratore", (ctx, c) =>
-  rimuoviMembro(ctx, decodeURIComponent(c.req.param("email"))),
+  rimuoviMembro(ctx, parametro(c, "email")),
 );
 
 // L'amministrazione del prodotto. Per ADR-029 queste rotte non danno accesso ai dati di
@@ -100,7 +122,7 @@ rottaPiattaforma(app, "post", ORGANIZZAZIONI, "superamministratore", async (ctx,
 });
 
 rottaPiattaforma(app, "delete", `${ORGANIZZAZIONI}/:id`, "superamministratore", (ctx, c) =>
-  rimuoviOrganizzazione(ctx, c.req.param("id")),
+  rimuoviOrganizzazione(ctx, parametro(c, "id")),
 );
 
 app.all("/api/*", (c) => c.json({ errore: "rotta non trovata" }, 404));
@@ -124,7 +146,7 @@ app.all("/api/*", (c) => c.json({ errore: "rotta non trovata" }, 404));
 app.all("*", async (c) => {
   if (!c.env.ASSETS) {
     return c.text(
-      "L'interfaccia non e' costruita. In sviluppo si apre da Vite, con \"npm run sviluppo\"; " +
+      "L'interfaccia non è costruita. In sviluppo si apre da Vite, con \"npm run sviluppo\"; " +
         "per provarla dentro il Worker serve prima \"npm run costruisci\".",
       503,
     );

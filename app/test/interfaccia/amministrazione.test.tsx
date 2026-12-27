@@ -108,7 +108,7 @@ describe("chi fa parte dell'organizzazione", () => {
 
   it("il rifiuto sull'ultimo amministratore arriva a video con la ragione", async () => {
     const messaggio =
-      "e' l'ultimo amministratore dell'organizzazione: nominane un altro prima di revocare questo";
+      "è l'ultimo amministratore dell'organizzazione: nominane un altro prima di revocare questo";
     const { cliente } = clienteFinto({
       rimuoviMembro: vi.fn(async () => {
         throw new Error(messaggio);
@@ -148,6 +148,22 @@ describe("chi fa parte dell'organizzazione", () => {
         ruolo: "lettore",
       }),
     );
+  });
+
+  it("un invito rifiutato resta scritto, uno accettato svuota il campo", async () => {
+    const { cliente, spie } = clienteFinto();
+    spie.scriviMembro.mockRejectedValueOnce(new Error("indirizzo non valido"));
+    render(
+      <SezioneAmministrazione cliente={cliente} organizzazione="agenzia-a" ruolo="amministratore" livello={null} />,
+    );
+    const campo = (await screen.findByLabelText("Indirizzo di posta")) as HTMLInputElement;
+    fireEvent.change(campo, { target: { value: "nuovo@a" } });
+    fireEvent.click(screen.getByRole("button", { name: "Aggiungi" }));
+    await screen.findByText("indirizzo non valido");
+    expect(campo.value).toBe("nuovo@a");
+    fireEvent.click(screen.getByRole("button", { name: "Aggiungi" }));
+    await screen.findByText(/^Invito registrato/);
+    expect(campo.value).toBe("");
   });
 
   it("chi non appartiene a nessuna organizzazione lo legge invece di vedere una tabella vuota", () => {
@@ -202,6 +218,20 @@ describe("il registro delle organizzazioni", () => {
         amministratore: "titolare@rossi.invalid",
       }),
     );
+  });
+
+  it("un'organizzazione rifiutata lascia scritti i tre campi", async () => {
+    const creaOrganizzazione = vi.fn(async () => {
+      throw new Error("id: non ammesso");
+    });
+    const { cliente } = clienteFinto({ creaOrganizzazione });
+    render(<SezioneAmministrazione cliente={cliente} organizzazione={null} ruolo={null} livello="superamministratore" />);
+    await screen.findByLabelText("Nome");
+    const campi = ["Nome", "Identificativo", "Primo amministratore"].map((n) => screen.getByLabelText(n) as HTMLInputElement);
+    campi.forEach((c, i) => fireEvent.change(c, { target: { value: `scritto ${i}` } }));
+    fireEvent.click(screen.getByRole("button", { name: "Crea" }));
+    await screen.findByText("id: non ammesso");
+    expect(campi.map((c) => c.value)).toEqual(["scritto 0", "scritto 1", "scritto 2"]);
   });
 
   it("segnala un'organizzazione rimasta senza amministratori", async () => {

@@ -15,19 +15,28 @@ import {
   COSTI_PREDEFINITI,
   conSezione,
   conSezioni,
+  leggiAnalisi,
+  leggiCanoni,
   leggiCosti,
   leggiFinanziamento,
   leggiGestione,
+  leggiOperazione,
   leggiRegime,
+  leggiSimulatore,
   leggiVerifiche,
+  MASSIMI,
   REGIME_PREDEFINITO,
   SEZIONE,
 } from "../src/condiviso/ipotesi";
 import {
   ACQUIRENTE_PREDEFINITO,
+  ANALISI_PREDEFINITA,
   FINANZIAMENTO_PREDEFINITO,
   GESTIONE_PREDEFINITA,
+  SIMULATORE_PREDEFINITO,
 } from "../src/condiviso/predefiniti.generate";
+import { immobileNuovo, MASSIMO_IPOTESI } from "../src/condiviso/immobile";
+import { confrontoRegimi, proiezioneCashFlow, valutaOperazione } from "../src/motore/analisi";
 import { costoOperazione } from "../src/motore/motore";
 import type { Acquirente, Immobile } from "../src/motore/tipi";
 
@@ -119,6 +128,34 @@ describe("la lettura tollera un documento scritto da un'altra versione", () => {
     expect(leggiCosti({ [SEZIONE.costo]: { altri_costi: Number.POSITIVE_INFINITY } }).altri_costi).toBe(0);
   });
 
+  it("un valore fuori scala si legge uguale per tutte le aree, riportato nel limite", () => {
+    const lettori: Record<string, (ipotesi: Parameters<typeof leggiGestione>[0]) => object> = {
+      [SEZIONE.costo]: leggiCosti,
+      [SEZIONE.finanziamento]: leggiFinanziamento,
+      [SEZIONE.simulatore]: leggiSimulatore,
+      [SEZIONE.analisi]: leggiAnalisi,
+      [SEZIONE.gestione]: (i) => ({ ...leggiGestione(i), ...leggiCanoni(i) }),
+    };
+    for (const [sezione, massimi] of Object.entries(MASSIMI)) {
+      const leggi = lettori[sezione];
+      for (const [campo, massimo] of Object.entries(massimi)) {
+        expect(leggi({ [sezione]: { [campo]: 1e12 } })).toMatchObject({ [campo]: massimo });
+        expect(leggi({ [sezione]: { [campo]: -5 } })).toMatchObject({ [campo]: 0 });
+      }
+    }
+  });
+
+  it("legge il canone messo da parte e il segno della copia, e ignora un segno che non conosce", () => {
+    const con = (gestione: object) => leggiCanoni({ [SEZIONE.gestione]: gestione });
+    expect(con({ canone_libero_mensile: 800, canone_ripreso: "canone_concordato" })).toEqual({
+      canone_libero_mensile: 800,
+      canone_ripreso: "canone_concordato",
+    });
+    for (const g of [{}, { canone_libero_mensile: "800", canone_ripreso: 3 }, { canone_ripreso: "altro" }]) {
+      expect(con(g)).toEqual({ canone_libero_mensile: 0, canone_ripreso: null });
+    }
+  });
+
   it("scarta gli esiti di verifiche che il catalogo non conosce piu'", () => {
     const letti = leggiVerifiche({
       [SEZIONE.verifiche]: {
@@ -156,5 +193,86 @@ describe("i predefiniti non sono una seconda verita'", () => {
       COSTI_PREDEFINITI.altri_costi,
     );
     expect(con).toEqual(senza);
+  });
+});
+
+describe("le sezioni del simulatore e dell'analisi", () => {
+  it("un documento assente da' i predefiniti generati da Python", () => {
+    expect(leggiSimulatore({})).toEqual(SIMULATORE_PREDEFINITO);
+    expect(leggiAnalisi({})).toEqual(ANALISI_PREDEFINITA);
+  });
+
+  it("un giro di scrittura e lettura restituisce cio' che si e' scritto", () => {
+    const simulatore = {
+      ...SIMULATORE_PREDEFINITO,
+      conversione: "composta" as const,
+      effetto: "riduci_rata" as const,
+      gradini: [{ dal_mese: 25, variazione: 0.0126 }, { dal_mese: 29, variazione: -0.002 }],
+      surroga_tasso_annuo: 0.025,
+    };
+    const analisi = { ...ANALISI_PREDEFINITA, orizzonte_anni: 12, abitazione_principale: true, vol_tasso: 0.01 };
+    const documento = conSezioni({}, { [SEZIONE.simulatore]: simulatore, [SEZIONE.analisi]: analisi });
+    const riletto = JSON.parse(JSON.stringify(documento));
+    expect(leggiSimulatore(riletto)).toEqual(simulatore);
+    expect(leggiAnalisi(riletto)).toEqual(analisi);
+  });
+
+  it("scarta i gradini malformati e non ne tiene piu' di sei", () => {
+    const buono = { dal_mese: 13, variazione: 0.01 };
+    const gradini = [null, "x", { dal_mese: 0, variazione: 0.01 }, { dal_mese: 5 }, ...Array(9).fill(buono)];
+    expect(leggiSimulatore({ [SEZIONE.simulatore]: { gradini } }).gradini).toEqual(Array(6).fill(buono));
+    expect(leggiSimulatore({ [SEZIONE.simulatore]: { gradini: "molti" } }).gradini).toEqual([]);
+  });
+
+  it("riporta mesi e anni a interi entro i limiti delle tabelle", () => {
+    // Un orizzonte frazionario o enorme non darebbe un numero sbagliato: farebbe cadere la pagina.
+    const anni = (v: unknown) => leggiAnalisi({ [SEZIONE.analisi]: { orizzonte_anni: v } }).orizzonte_anni;
+    expect([anni(0), anni(-3), anni(12.4), anni(1e9), anni("dieci")]).toEqual([1, 1, 12, 40, 25]);
+    expect(leggiSimulatore({ [SEZIONE.simulatore]: { surroga_mese: 0 } }).surroga_mese).toBe(1);
+  });
+
+  it("un valore fuori dall'elenco torna al predefinito invece di fermare il calcolo", () => {
+    expect(leggiGestione({ [SEZIONE.gestione]: { regime: "forfettario" } }).regime).toBe("cedolare_libero");
+    const s = leggiSimulatore({ [SEZIONE.simulatore]: { conversione: "x", effetto: 3 } });
+    expect([s.conversione, s.effetto]).toEqual(["banca", "riduci_durata"]);
+  });
+
+  it("tutte le sezioni numeriche piene stanno larghe nel limite del documento", () => {
+    const documento = conSezioni({}, {
+      [SEZIONE.finanziamento]: FINANZIAMENTO_PREDEFINITO,
+      [SEZIONE.gestione]: GESTIONE_PREDEFINITA,
+      [SEZIONE.simulatore]: {
+        ...SIMULATORE_PREDEFINITO,
+        gradini: Array(6).fill({ dal_mese: 120, variazione: 0.0126 }),
+      },
+      [SEZIONE.analisi]: ANALISI_PREDEFINITA,
+    });
+    expect(JSON.stringify(documento).length).toBeLessThan(MASSIMO_IPOTESI / 5);
+  });
+
+  it("la durata del mutuo si legge in anni interi, cosi' la proiezione conta tutte le rate", () => {
+    const con = (durata_anni: number) => ({ [SEZIONE.finanziamento]: { importo: 90_000, durata_anni } });
+    expect(leggiFinanziamento(con(22.5)).durata_anni).toBe(23);
+    expect(leggiFinanziamento(con(-3)).durata_anni).toBe(0);
+    expect(leggiFinanziamento(con(1e9)).durata_anni).toBe(50);
+    const operazione = leggiOperazione({ ...immobileNuovo(), prezzo: 120_000, ipotesi: con(22.5) });
+    const { anni } = proiezioneCashFlow(operazione, leggiAnalisi({}));
+    const versato = anni.reduce((somma, a) => somma + a.rata, 0);
+    expect(versato).toBeCloseTo(valutaOperazione(operazione, leggiAnalisi({})).rataMensile * 23 * 12, 6);
+  });
+
+  it("monta l'operazione da un immobile appena creato senza rompere il calcolo", () => {
+    const vuota = leggiOperazione(immobileNuovo());
+    const analisi = leggiAnalisi({});
+    expect(proiezioneCashFlow(vuota, analisi).anni).toHaveLength(26);
+    expect(confrontoRegimi(vuota, analisi).migliore).toBeNull();
+    const compilata = leggiOperazione({
+      ...immobileNuovo(),
+      prezzo: 180_000,
+      ipotesi: { [SEZIONE.costo]: { altri_costi: 900 }, [SEZIONE.regime]: { venditore_impresa: true } },
+    });
+    const { costo } = valutaOperazione(compilata, analisi);
+    expect(costo.altriCosti).toBe(900);
+    expect(costo.imposte.iva).toBeGreaterThan(0);
   });
 });

@@ -20,7 +20,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Immobile, ImmobileInviato } from "../../condiviso/immobile";
-import type { Cliente } from "../../interfaccia/cliente";
+import { ErroreApi, type Cliente } from "../../interfaccia/cliente";
 
 export interface StatoImmobili {
   immobili: Immobile[];
@@ -43,7 +43,8 @@ function ordina(immobili: Immobile[]): Immobile[] {
 
 export function useImmobili(cliente: Cliente, organizzazione: string | null): StatoImmobili {
   const [immobili, setImmobili] = useState<Immobile[]>([]);
-  const [caricamento, setCaricamento] = useState(false);
+  // Vero da subito se c'e' qualcosa da chiedere: altrimenti il primo disegno direbbe "vuoto".
+  const [caricamento, setCaricamento] = useState(organizzazione !== null);
   const [errore, setErrore] = useState<string | null>(null);
   const corsa = useRef(0);
 
@@ -91,11 +92,21 @@ export function useImmobili(cliente: Cliente, organizzazione: string | null): St
   const aggiorna = useCallback(
     async (id: string, corpo: ImmobileInviato) => {
       if (!organizzazione) throw new Error("nessuna organizzazione selezionata");
-      const salvato = await cliente.aggiornaImmobile(organizzazione, id, corpo);
-      inserisci(salvato);
-      return salvato;
+      const versione = immobili.find((i) => i.id === id)?.aggiornato_il ?? "";
+      try {
+        const salvato = await cliente.aggiornaImmobile(organizzazione, id, corpo, versione);
+        inserisci(salvato);
+        return salvato;
+      } catch (e: unknown) {
+        // Qualcun altro ha salvato nel frattempo: si mette in elenco la sua versione, a cui la
+        // bozza aperta unisce cio' che si e' scritto, e il rifiuto arriva comunque a chi salvava.
+        if (e instanceof ErroreApi && e.stato === 409) {
+          inserisci(await cliente.leggiImmobile(organizzazione, id));
+        }
+        throw e;
+      }
     },
-    [cliente, organizzazione, inserisci],
+    [cliente, organizzazione, immobili, inserisci],
   );
 
   const rimuovi = useCallback(

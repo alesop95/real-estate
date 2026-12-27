@@ -31,26 +31,35 @@ import { Conferma, Errori } from "../../interfaccia/controlli";
 import { quando } from "../../interfaccia/formato";
 import type { ProprietaAmministrazione } from "../../interfaccia/sezione";
 
+const APPARTENENZE_VECCHIE =
+  "Operazione riuscita, ma le tue appartenenze non si sono aggiornate: ricarica la pagina.";
+
 export function SezioneAmministrazione({
   cliente,
   organizzazione,
   ruolo,
   livello,
+  cambiate,
 }: ProprietaAmministrazione) {
   return (
     <div className="amministrazione">
       {organizzazione && ruolo ? (
-        <PannelloMembri cliente={cliente} organizzazione={organizzazione} ruolo={ruolo} />
+        <PannelloMembri
+          cliente={cliente}
+          organizzazione={organizzazione}
+          ruolo={ruolo}
+          cambiate={cambiate}
+        />
       ) : (
         <section className="scheda">
           <h2>Chi fa parte dell'organizzazione</h2>
           <p className="avviso">
-            Non appartieni ad alcuna organizzazione, quindi non c'e' un elenco di membri da mostrare.
+            Non appartieni ad alcuna organizzazione, quindi non c'è un elenco di membri da mostrare.
           </p>
         </section>
       )}
 
-      {livello && <PannelloPiattaforma cliente={cliente} livello={livello} />}
+      {livello && <PannelloPiattaforma cliente={cliente} livello={livello} cambiate={cambiate} />}
     </div>
   );
 }
@@ -63,10 +72,12 @@ function PannelloMembri({
   cliente,
   organizzazione,
   ruolo,
+  cambiate,
 }: {
   cliente: ProprietaAmministrazione["cliente"];
   organizzazione: string;
   ruolo: Ruolo;
+  cambiate: ProprietaAmministrazione["cambiate"];
 }) {
   const [membri, setMembri] = useState<Membro[]>([]);
   const [caricamento, setCaricamento] = useState(true);
@@ -99,16 +110,22 @@ function PannelloMembri({
    * Non si ricostruisce lo stato a mano dopo una scrittura: il server risponde gia' con l'elenco
    * completo, e adottarlo evita la classe di difetti in cui l'interfaccia crede una cosa e il
    * database un'altra, che su un pannello dei permessi e' il posto peggiore dove averla.
+   *
+   * Dice se e' riuscita: un modulo si svuota solo allora, o un rifiuto farebbe riscrivere tutto.
    */
-  async function esegui(operazione: () => Promise<Membro[]>, conferma: string) {
+  async function esegui(operazione: () => Promise<Membro[]>, conferma: string): Promise<boolean> {
     setInCorso(true);
     setErrori([]);
     setMessaggio(null);
     try {
       setMembri(await operazione());
       setMessaggio(conferma);
+      // Chi amministra puo' cambiare o togliere anche se stesso, e il guscio deve saperlo.
+      cambiate?.().catch(() => setErrori([APPARTENENZE_VECCHIE]));
+      return true;
     } catch (e: unknown) {
       setErrori([e instanceof Error ? e.message : "errore imprevisto"]);
+      return false;
     } finally {
       setInCorso(false);
       setDaRevocare(null);
@@ -120,8 +137,8 @@ function PannelloMembri({
       <header>
         <h2>Chi fa parte dell'organizzazione</h2>
         <p className="fascia">
-          L'appartenenza e' per indirizzo di posta, ed e' lo stesso con cui la persona supera
-          l'accesso. Chi non e' in questo elenco entra, viene riconosciuto, e non vede niente: e' il
+          L'appartenenza è per indirizzo di posta, ed è lo stesso con cui la persona supera
+          l'accesso. Chi non è in questo elenco entra, viene riconosciuto, e non vede niente: è il
           comportamento voluto, non un guasto.
         </p>
       </header>
@@ -138,19 +155,20 @@ function PannelloMembri({
       {caricamento ? (
         <p className="attesa">Caricamento...</p>
       ) : (
+        <div className="tabella-scorrevole">
         <table className="membri">
           <thead>
             <tr>
-              <th>Indirizzo</th>
-              <th>Ruolo</th>
-              <th>Dal</th>
-              <th />
+              <th scope="col">Indirizzo</th>
+              <th scope="col">Ruolo</th>
+              <th scope="col">Dal</th>
+              <th scope="col">Azioni</th>
             </tr>
           </thead>
           <tbody>
             {membri.map((m) => (
               <tr key={m.email}>
-                <td>{m.email}</td>
+                <th scope="row">{m.email}</th>
                 <td>
                   {puoCambiare ? (
                     <select
@@ -190,7 +208,7 @@ function PannelloMembri({
                           onClick={() =>
                             void esegui(
                               () => cliente.rimuoviMembro(organizzazione, m.email),
-                              `${m.email} non fa piu' parte dell'organizzazione.`,
+                              `${m.email} non fa più parte dell'organizzazione.`,
                             )
                           }
                         >
@@ -215,6 +233,7 @@ function PannelloMembri({
             ))}
           </tbody>
         </table>
+        </div>
       )}
 
       {puoCambiare && (
@@ -242,20 +261,20 @@ function PannelloMembri({
           <div className="azioni">
             <button
               type="button"
-              onClick={() =>
-                void esegui(() => {
-                  const email = nuovaEmail;
-                  setNuovaEmail("");
-                  return cliente.scriviMembro(organizzazione, { email, ruolo: nuovoRuolo });
-                }, "Invito registrato. La persona vedra' l'organizzazione al prossimo accesso.")
-              }
+              onClick={async () => {
+                const riuscita = await esegui(
+                  () => cliente.scriviMembro(organizzazione, { email: nuovaEmail, ruolo: nuovoRuolo }),
+                  "Invito registrato. La persona vedrà l'organizzazione al prossimo accesso.",
+                );
+                if (riuscita) setNuovaEmail("");
+              }}
             >
               Aggiungi
             </button>
           </div>
           <small>
             Non parte nessuna posta: l'accesso lo gestisce Access, e questa riga dice soltanto che
-            quell'indirizzo, quando entrera', vedra' questa organizzazione.
+            quell'indirizzo, quando entrerà, vedrà questa organizzazione.
           </small>
         </fieldset>
       )}
@@ -270,9 +289,11 @@ function PannelloMembri({
 function PannelloPiattaforma({
   cliente,
   livello,
+  cambiate,
 }: {
   cliente: ProprietaAmministrazione["cliente"];
   livello: NonNullable<ProprietaAmministrazione["livello"]>;
+  cambiate: ProprietaAmministrazione["cambiate"];
 }) {
   const [organizzazioni, setOrganizzazioni] = useState<OrganizzazioneConMembri[]>([]);
   const [caricamento, setCaricamento] = useState(true);
@@ -298,15 +319,22 @@ function PannelloPiattaforma({
 
   useEffect(carica, [carica]);
 
-  async function esegui(operazione: () => Promise<OrganizzazioneConMembri[]>, conferma: string) {
+  async function esegui(
+    operazione: () => Promise<OrganizzazioneConMembri[]>,
+    conferma: string,
+  ): Promise<boolean> {
     setInCorso(true);
     setErrori([]);
     setMessaggio(null);
     try {
       setOrganizzazioni(await operazione());
       setMessaggio(conferma);
+      // La scrittura e' riuscita: se fallisce questa rilettura va detto quello, e non altro.
+      cambiate?.().catch(() => setErrori([APPARTENENZE_VECCHIE]));
+      return true;
     } catch (e: unknown) {
       setErrori([e instanceof Error ? e.message : "errore imprevisto"]);
+      return false;
     } finally {
       setInCorso(false);
       setDaRimuovere(null);
@@ -318,7 +346,7 @@ function PannelloPiattaforma({
       <header>
         <h2>Organizzazioni</h2>
         <p className="fascia">
-          {COSA_PUO_FARE_SULLA_PIATTAFORMA[livello]} Il tuo livello e' {NOME_LIVELLO[livello]}.
+          {COSA_PUO_FARE_SULLA_PIATTAFORMA[livello]} Il tuo livello è {NOME_LIVELLO[livello]}.
         </p>
       </header>
 
@@ -328,20 +356,21 @@ function PannelloPiattaforma({
       {caricamento ? (
         <p className="attesa">Caricamento...</p>
       ) : (
+        <div className="tabella-scorrevole">
         <table className="membri">
           <thead>
             <tr>
-              <th>Organizzazione</th>
-              <th>Identificativo</th>
-              <th>Membri</th>
-              <th>Dal</th>
-              <th />
+              <th scope="col">Organizzazione</th>
+              <th scope="col">Identificativo</th>
+              <th scope="col">Membri</th>
+              <th scope="col">Dal</th>
+              <th scope="col">Azioni</th>
             </tr>
           </thead>
           <tbody>
             {organizzazioni.map((o) => (
               <tr key={o.id}>
-                <td>{o.nome}</td>
+                <th scope="row">{o.nome}</th>
                 <td className="identificativo">{o.id}</td>
                 <td>
                   {o.membri}
@@ -361,7 +390,7 @@ function PannelloPiattaforma({
                           onClick={() =>
                             void esegui(
                               () => cliente.rimuoviOrganizzazione(o.id),
-                              `${o.nome} e' stata rimossa, con i suoi membri e i suoi immobili.`,
+                              `${o.nome} è stata rimossa, con i suoi membri e i suoi immobili.`,
                             )
                           }
                         >
@@ -386,6 +415,7 @@ function PannelloPiattaforma({
             ))}
           </tbody>
         </table>
+        </div>
       )}
 
       {puoCreare && (
@@ -409,7 +439,7 @@ function PannelloPiattaforma({
           </label>
           <small>
             Compare negli indirizzi, quindi lettere minuscole, cifre e trattini. Non si cambia
-            piu': conviene sceglierlo breve e stabile.
+            più: conviene sceglierlo breve e stabile.
           </small>
           <label>
             <span>Primo amministratore</span>
@@ -426,13 +456,13 @@ function PannelloPiattaforma({
           <div className="azioni">
             <button
               type="button"
-              onClick={() =>
-                void esegui(() => {
-                  const corpo = { ...nuova };
-                  setNuova({ id: "", nome: "", amministratore: "" });
-                  return cliente.creaOrganizzazione(corpo);
-                }, "Organizzazione creata, con il suo amministratore.")
-              }
+              onClick={async () => {
+                const riuscita = await esegui(
+                  () => cliente.creaOrganizzazione(nuova),
+                  "Organizzazione creata, con il suo amministratore.",
+                );
+                if (riuscita) setNuova({ id: "", nome: "", amministratore: "" });
+              }}
             >
               Crea
             </button>

@@ -94,6 +94,18 @@ describe("come il cliente legge un rifiuto", () => {
     expect((errore as ErroreApi).message).toContain("302");
   });
 
+  it.each<[string, Recupero]>([
+    ["non arriva", async () => { throw new TypeError("Failed to fetch"); }],
+    ["e' la pagina di accesso", async () => new Response("<!doctype html>", { status: 200 })],
+  ])("se la risposta %s lo dice in italiano, e non lo da' per un rifiuto certo", async (_nome, recupera) => {
+    const cliente = creaCliente(recupera);
+    const letto = await cliente.elencaImmobili("o1").catch((e: unknown) => e);
+    expect(letto).not.toBeInstanceOf(ErroreApi);
+    expect((letto as Error).message).toMatch(/^Il server non ha risposto.*sessione è scaduta.*riprova da qui/);
+    // Una scrittura puo' essere arrivata lo stesso: ripeterla senza guardare farebbe un doppione.
+    await expect(cliente.rimuoviImmobile("o1", "i1")).rejects.toThrow(/guarda da lì se l'operazione è riuscita/);
+  });
+
   it("la rimozione accetta una risposta senza corpo", async () => {
     const { recupera } = registratore(() => new Response(null, { status: 204 }));
     await expect(creaCliente(recupera).rimuoviImmobile("o1", "i1")).resolves.toBeUndefined();

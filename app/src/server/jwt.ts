@@ -71,11 +71,14 @@ export async function verificaToken(token: string, chiavi: readonly ChiaveJwk[],
 
   let intestazione: { alg?: string; kid?: string };
   let carico: { aud?: string | string[]; iss?: string; exp?: number; nbf?: number; email?: string };
+  let firma: Uint8Array<ArrayBuffer>;
   try {
-    intestazione = JSON.parse(testoDaBase64Url(intestazioneGrezza));
-    carico = JSON.parse(testoDaBase64Url(caricoGrezzo));
+    // Un `null` e' JSON valido e non ha campi: con Object diventa un oggetto vuoto, che si rifiuta.
+    intestazione = Object(JSON.parse(testoDaBase64Url(intestazioneGrezza)));
+    carico = Object(JSON.parse(testoDaBase64Url(caricoGrezzo)));
+    firma = daBase64Url(firmaGrezza);
   } catch {
-    return { valido: false, motivo: "intestazione o carico non sono JSON" };
+    return { valido: false, motivo: "il token non si riesce a leggere" };
   }
 
   if (intestazione.alg !== "RS256") {
@@ -102,7 +105,7 @@ export async function verificaToken(token: string, chiavi: readonly ChiaveJwk[],
   const firmaValida = await crypto.subtle.verify(
     "RSASSA-PKCS1-v1_5",
     chiavePubblica,
-    daBase64Url(firmaGrezza),
+    firma,
     new TextEncoder().encode(`${intestazioneGrezza}.${caricoGrezzo}`),
   );
   if (!firmaValida) return { valido: false, motivo: "firma non valida" };

@@ -22,6 +22,27 @@ describe("l'area del costo dell'operazione", () => {
     expect(screen.queryByLabelText(/Provvigione/)).toBeNull();
   });
 
+  it("a un lettore senza immobile aperto non propone di crearne uno", () => {
+    const { salva } = salvataggioFinto();
+    render(<SezioneCosto immobile={null} ruolo="lettore" salva={salva} rimuovi={null} />);
+    expect(screen.getByText(/Scegli un immobile dall'elenco/).textContent).not.toMatch(/creane uno/);
+  });
+
+  it("dice com'e' andato il salvataggio accanto al pulsante, e lo annuncia", async () => {
+    const base = immobileFinto();
+    const { salva } = salvataggioFinto(base);
+    render(<SezioneCosto immobile={base} ruolo="membro" salva={salva} rimuovi={null} />);
+    const pulsante = screen.getByRole("button", { name: "Salva" });
+    // La regione che annuncia c'e' prima del testo: comparendo insieme non verrebbe letta.
+    const annuncio = screen.getByRole("status");
+    fireEvent.click(pulsante);
+    await waitFor(() => expect(annuncio.textContent).toMatch(/^Salvato il/));
+    expect(pulsante.parentElement!.contains(annuncio)).toBe(true);
+    salva.mockRejectedValueOnce(new Error("rifiutato"));
+    fireEvent.click(pulsante);
+    expect(pulsante.parentElement!.contains(await screen.findByRole("alert"))).toBe(true);
+  });
+
   it("mostra il costo totale e l'esborso calcolati dal motore", () => {
     const base = immobileFinto();
     const { salva } = salvataggioFinto(base);
@@ -63,11 +84,32 @@ describe("l'area del costo dell'operazione", () => {
     const base = immobileFinto();
     const { salva } = salvataggioFinto(base);
     render(<SezioneCosto immobile={base} ruolo="membro" salva={salva} rimuovi={null} />);
-    expect(screen.queryByText(/supera il/)).toBeNull();
+    expect(screen.queryByText(/La richiesta supera/)).toBeNull();
     fireEvent.change(screen.getByLabelText(/^Importo richiesto alla banca/), {
       target: { value: "170000" },
     });
-    expect(screen.getByText(/supera il/)).toBeTruthy();
+    expect(screen.getByText(/supera l'80,0% del prezzo/)).toBeTruthy();
+  });
+
+  it("un mutuo appena oltre la soglia non si mostra uguale alla soglia", () => {
+    // 80,04% scritto 80,0% accanto a "supera l'80,0%" si smentirebbe da solo.
+    const prezzo = immobileFinto().prezzo;
+    const base = immobileFinto({ ipotesi: { [SEZIONE.finanziamento]: { importo: prezzo * 0.8004 } } });
+    render(<SezioneCosto immobile={base} ruolo="membro" salva={salvataggioFinto(base).salva} rimuovi={null} />);
+    expect(screen.getByText("Mutuo sul prezzo").nextSibling?.textContent).toBe("80,04%");
+  });
+
+  it("una provvigione che non si legge toglie i totali e non si salva", () => {
+    const base = immobileFinto();
+    const { inviati, salva } = salvataggioFinto(base);
+    render(<SezioneCosto immobile={base} ruolo="membro" salva={salva} rimuovi={null} />);
+    for (const scritto of ["", "tre", "30"]) {
+      fireEvent.change(screen.getByLabelText(/^Provvigione dell'agenzia/), { target: { value: scritto } });
+      expect(screen.getByText("Costo totale").nextSibling?.textContent).toBe("-");
+      fireEvent.click(screen.getByRole("button", { name: "Salva" }));
+      expect(screen.getByText(/Un campo non si riesce a leggere/)).toBeTruthy();
+    }
+    expect(inviati).toHaveLength(0);
   });
 
   it("a un lettore non offre il salvataggio", () => {

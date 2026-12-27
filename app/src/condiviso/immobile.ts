@@ -95,7 +95,7 @@ export function immobileNuovo(): ImmobileInviato {
  */
 export function validaImmobile(corpo: unknown): { errori: string[]; valore?: ImmobileInviato } {
   const errori: string[] = [];
-  if (corpo === null || typeof corpo !== "object") return { errori: ["il corpo non e' un oggetto"] };
+  if (corpo === null || typeof corpo !== "object") return { errori: ["il corpo non è un oggetto"] };
   const d = corpo as Record<string, unknown>;
 
   const testo = (campo: string, obbligatorio: boolean, massimo = 200): string => {
@@ -109,7 +109,7 @@ export function validaImmobile(corpo: unknown): { errori: string[]; valore?: Imm
       return "";
     }
     const pulito = v.trim();
-    if (obbligatorio && !pulito) errori.push(`${campo}: non puo' essere vuoto`);
+    if (obbligatorio && !pulito) errori.push(`${campo}: non può essere vuoto`);
     if (pulito.length > massimo) errori.push(`${campo}: oltre ${massimo} caratteri`);
     return pulito;
   };

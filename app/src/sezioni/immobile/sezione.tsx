@@ -12,7 +12,7 @@
 // anche la fonte del foglio Checklist; e il ciclo di modifica e salvataggio da useBozza, che tutte
 // le aree condividono. Cio' che resta qui e' la disposizione e i gesti.
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { STATI_IMMOBILE } from "../../condiviso/immobile";
 import { ruoloSufficiente } from "../../condiviso/ruoli";
@@ -22,14 +22,14 @@ import {
   Azioni,
   CampoNumero,
   CampoTesto,
-  Conferma,
-  Errori,
   Interruttore,
+  SenzaImmobile,
   Voce,
 } from "../../interfaccia/controlli";
 import { euro, numero, percentuale } from "../../interfaccia/formato";
-import type { ProprietaSezione } from "../../interfaccia/sezione";
+import type { FonteCatasto, ProprietaSezione } from "../../interfaccia/sezione";
 
+import { PannelloCatasto } from "./catasto";
 import {
   anteprima,
   conVerifica,
@@ -41,7 +41,57 @@ import {
 } from "./modello";
 import type { Scheda } from "./tipi";
 
-export function SezioneImmobile({ immobile, ruolo, salva, rimuovi }: ProprietaSezione) {
+/** L'eliminazione non si annulla, quindi chiede conferma in due tempi, come nell'amministrazione. */
+function Elimina({ rimuovi, disabilitato }: { rimuovi: () => Promise<void>; disabilitato: boolean }) {
+  const [chiesta, setChiesta] = useState(false);
+  const [inCorso, setInCorso] = useState(false);
+  const [errore, setErrore] = useState<string | null>(null);
+
+  async function esegui() {
+    setInCorso(true);
+    setErrore(null);
+    try {
+      await rimuovi();
+    } catch (e: unknown) {
+      setErrore(e instanceof Error ? e.message : "errore imprevisto nell'eliminazione");
+      setInCorso(false);
+      setChiesta(false);
+    }
+  }
+
+  if (!chiesta) {
+    return (
+      <>
+        <button type="button" className="pericolo" disabled={disabilitato} onClick={() => setChiesta(true)}>
+          Elimina
+        </button>
+        {errore && (
+          <span className="errore" role="alert">
+            Non eliminato: {errore}
+          </span>
+        )}
+      </>
+    );
+  }
+  return (
+    <span className="conferma-in-riga">
+      <button type="button" className="pericolo" disabled={disabilitato || inCorso} onClick={() => void esegui()}>
+        Confermi? Non si recupera
+      </button>
+      <button type="button" disabled={inCorso} onClick={() => setChiesta(false)}>
+        Annulla
+      </button>
+    </span>
+  );
+}
+
+export function SezioneImmobile({
+  immobile,
+  ruolo,
+  salva,
+  rimuovi,
+  catasto = null,
+}: ProprietaSezione & { catasto?: FonteCatasto | null }) {
   const stato = useBozza<Scheda>(
     immobile,
     (i) => (i ? schedaDa(i) : schedaNuova()),
@@ -51,7 +101,7 @@ export function SezioneImmobile({ immobile, ruolo, salva, rimuovi }: ProprietaSe
   const scheda = stato.bozza;
 
   const puoScrivere = ruoloSufficiente(ruolo, "membro");
-  const puoCancellare = ruoloSufficiente(ruolo, "amministratore") && rimuovi !== null;
+  const puoCancellare = ruoloSufficiente(ruolo, "amministratore");
 
   const numeri = useMemo(() => anteprima(scheda), [scheda]);
   const verifiche = useMemo(() => verificheInScheda(scheda), [scheda]);
@@ -63,22 +113,22 @@ export function SezioneImmobile({ immobile, ruolo, salva, rimuovi }: ProprietaSe
   const regime = (nome: keyof Scheda["regime"], valore: boolean) =>
     stato.cambia((s) => ({ ...s, regime: { ...s.regime, [nome]: valore } }));
 
+  if (!immobile && !puoScrivere) return <SenzaImmobile titolo="Immobile" ruolo={ruolo} />;
+
   return (
     <section className="scheda">
       <header>
         <h2>{immobile ? scheda.titolo || "Immobile" : "Nuovo immobile"}</h2>
         <p className="fascia">
           Qui si scrive. I numeri della colonna di destra sono calcolati dal motore mentre si
-          digita, e non si salvano: si ricavano ogni volta dagli input, che e' la ragione per cui
+          digita, e non si salvano: si ricavano ogni volta dagli input, che è la ragione per cui
           non possono diventare falsi quando cambia un'aliquota.
         </p>
       </header>
 
-      <Errori errori={stato.errori} />
-      <Conferma messaggio={stato.messaggio} />
       {!puoScrivere && (
         <p className="avviso">
-          Il tuo ruolo in questa organizzazione e' di sola lettura: puoi consultare, non modificare.
+          Il tuo ruolo in questa organizzazione è di sola lettura: puoi consultare, non modificare.
         </p>
       )}
 
@@ -135,7 +185,7 @@ export function SezioneImmobile({ immobile, ruolo, salva, rimuovi }: ProprietaSe
             valore={scheda.rendita_catastale}
             massimo={100_000}
             cambia={(v) => campo("rendita_catastale", v)}
-            nota="E' il dato che sblocca il prezzo-valore. Si chiede al venditore insieme alla superficie calpestabile, con una richiesta sola."
+            nota="È il dato che sblocca il prezzo-valore. Si chiede al venditore insieme alla superficie calpestabile, con una richiesta sola."
           />
         </fieldset>
 
@@ -163,7 +213,7 @@ export function SezioneImmobile({ immobile, ruolo, salva, rimuovi }: ProprietaSe
           />
           <small>
             Nel workbook questi quattro valori valgono per l'intera lista. Qui sono di questo
-            immobile: e' il modo in cui il limite dichiarato del foglio sparisce invece di essere
+            immobile: è il modo in cui il limite dichiarato del foglio sparisce invece di essere
             aggirato.
           </small>
         </fieldset>
@@ -200,12 +250,21 @@ export function SezioneImmobile({ immobile, ruolo, salva, rimuovi }: ProprietaSe
         </aside>
       </div>
 
+      <PannelloCatasto
+        key={immobile?.id ?? "nuovo"}
+        comune={scheda.comune}
+        prezzoAlMq={numeri.prezzoAlMq}
+        scheda={scheda.catasto}
+        fonte={puoScrivere ? catasto : null}
+        scegli={(s) => campo("catasto", s)}
+      />
+
       <details className="verifiche" open>
         <summary>Verifiche prima di firmare ({numero(aperte)} aperte)</summary>
         <p className="fascia">
-          Una proposta di acquisto accettata dal venditore e' gia' un contratto preliminare
+          Una proposta di acquisto accettata dal venditore è già un contratto preliminare
           vincolante: le verifiche vanno chiuse prima, oppure vanno trasformate in condizioni
-          scritte nella proposta stessa. L'elenco e' lo stesso del foglio Checklist, e viene dalla
+          scritte nella proposta stessa. L'elenco è lo stesso del foglio Checklist, e viene dalla
           stessa fonte.
         </p>
         {FASI_VERIFICA.map((fase) => {
@@ -258,20 +317,11 @@ export function SezioneImmobile({ immobile, ruolo, salva, rimuovi }: ProprietaSe
 
       <Azioni
         puoScrivere={puoScrivere}
-        salvataggio={stato.salvataggio}
-        modificata={stato.modificata}
+        stato={stato}
         nuovo={immobile === null}
-        salva={stato.salva}
         extra={
-          puoCancellare && (
-            <button
-              type="button"
-              className="pericolo"
-              onClick={() => void rimuovi?.()}
-              disabled={stato.salvataggio}
-            >
-              Elimina
-            </button>
+          puoCancellare && rimuovi && (
+            <Elimina key={immobile?.id} rimuovi={rimuovi} disabilitato={stato.salvataggio} />
           )
         }
       />

@@ -13,7 +13,7 @@
 // vedo nulla" mentre nel pannello la sua riga c'e'. La normalizzazione sta quindi qui, dove la
 // applicano sia chi scrive dal browser sia chi valida sul server, e non in uno dei due.
 
-import { LIVELLI_PIATTAFORMA, RUOLI, type LivelloPiattaforma, type Ruolo } from "./ruoli";
+import { RUOLI, type Ruolo } from "./ruoli";
 
 /**
  * La forma di un indirizzo di posta, volutamente permissiva.
@@ -34,6 +34,18 @@ export const FORMA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  */
 export const FORMA_ID_ORGANIZZAZIONE = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/;
 
+/**
+ * Quanti immobili puo' avere un'organizzazione.
+ *
+ * L'elenco li manda tutti insieme e ogni area lo usa per aprirsi. Il piano concede 10 ms di calcolo
+ * a una richiesta. Misurato due volte in Node il 27 dicembre 2026, con ipotesi da 3.300 caratteri:
+ * cinquecento costano circa 10 ms, e circa 15 con la macchina carica; duemila piu' di 30. In
+ * esercizio non e' ancora misurato. Senza un tetto chi lo supera non apre piu' niente.
+ *
+ * shortcut: l'elenco non ha pagine, da aggiungere il giorno in cui un cliente arriva al tetto.
+ */
+export const MASSIMO_IMMOBILI = 500;
+
 export interface Organizzazione {
   id: string;
   nome: string;
@@ -43,12 +55,6 @@ export interface Organizzazione {
 export interface Membro {
   email: string;
   ruolo: Ruolo;
-  aggiunto_il: string;
-}
-
-export interface Gestore {
-  email: string;
-  livello: LivelloPiattaforma;
   aggiunto_il: string;
 }
 
@@ -89,7 +95,7 @@ export function validaOrganizzazione(corpo: unknown): {
   valore?: OrganizzazioneInviata;
 } {
   const errori: string[] = [];
-  if (corpo === null || typeof corpo !== "object") return { errori: ["il corpo non e' un oggetto"] };
+  if (corpo === null || typeof corpo !== "object") return { errori: ["il corpo non è un oggetto"] };
   const d = corpo as Record<string, unknown>;
 
   const id = typeof d.id === "string" ? d.id.trim().toLowerCase() : "";
@@ -121,7 +127,7 @@ export function validaAppartenenza(corpo: unknown): {
   valore?: AppartenenzaInviata;
 } {
   const errori: string[] = [];
-  if (corpo === null || typeof corpo !== "object") return { errori: ["il corpo non e' un oggetto"] };
+  if (corpo === null || typeof corpo !== "object") return { errori: ["il corpo non è un oggetto"] };
   const d = corpo as Record<string, unknown>;
 
   const email = typeof d.email === "string" ? normalizzaEmail(d.email) : "";
@@ -136,27 +142,4 @@ export function validaAppartenenza(corpo: unknown): {
 
   if (errori.length) return { errori };
   return { errori: [], valore: { email, ruolo: ruolo as Ruolo } };
-}
-
-/** Valida l'attribuzione di un livello di piattaforma. */
-export function validaGestore(corpo: unknown): {
-  errori: string[];
-  valore?: { email: string; livello: LivelloPiattaforma };
-} {
-  const errori: string[] = [];
-  if (corpo === null || typeof corpo !== "object") return { errori: ["il corpo non e' un oggetto"] };
-  const d = corpo as Record<string, unknown>;
-
-  const email = typeof d.email === "string" ? normalizzaEmail(d.email) : "";
-  if (!email) errori.push("email: manca");
-  else if (!FORMA_EMAIL.test(email)) errori.push("email: non sembra un indirizzo di posta");
-
-  const livello = typeof d.livello === "string" ? d.livello : "";
-  if (!livello) errori.push("livello: manca");
-  else if (!(LIVELLI_PIATTAFORMA as readonly string[]).includes(livello)) {
-    errori.push(`livello: uno fra ${LIVELLI_PIATTAFORMA.join(", ")}`);
-  }
-
-  if (errori.length) return { errori };
-  return { errori: [], valore: { email, livello: livello as LivelloPiattaforma } };
 }

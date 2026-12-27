@@ -57,6 +57,57 @@ export function percentuale(frazione: number): string {
 }
 
 /**
+ * La percentuale con davanti la preposizione, che dipende da come si pronuncia il numero: il 3,0%,
+ * l'8,0%, lo 0,5%.
+ */
+export function conArticolo(preposizione: "il" | "del" | "al", frazione: number): string {
+  const testo = percentuale(frazione);
+  const base = preposizione === "il" ? "l" : preposizione === "del" ? "dell" : "all";
+  if (/^(8|11?(?!\d))/.test(testo)) return `${base}'${testo}`;
+  if (testo.startsWith("0")) return `${base}o ${testo}`;
+  return `${preposizione} ${testo}`;
+}
+
+/**
+ * Quanti decimali servono perche' il numero scritto stia dalla stessa parte delle soglie di quello
+ * calcolato. Un DSCR di 0,998 scritto 1,00 accanto a "sotto uno" smentisce il proprio avviso.
+ */
+function decimaliPer(valore: number, soglie: readonly number[], partenza: number, massimo: number): number {
+  // Sotto questa distanza la differenza e' il resto di una divisione, non un'informazione.
+  const lato = (v: number, soglia: number) => (Math.abs(v - soglia) < 1e-9 ? 0 : Math.sign(v - soglia));
+  // Si rilegge cio' che si scrivera' davvero, e non `toFixed`, che arrotonda in un altro modo: di
+  // 0,995 fa 0,99, mentre la forma scritta e' 1,00.
+  const scritto = (cifre: number) =>
+    Number(valore.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: cifre }));
+  let decimali = partenza;
+  while (decimali < massimo && soglie.some((s) => lato(scritto(decimali), s) !== lato(valore, s))) {
+    decimali += 1;
+  }
+  return decimali;
+}
+
+/** Un rapporto, come il DSCR: due decimali, o quanti ne servono per non contraddire la soglia. */
+export function rapporto(valore: number, soglia: number): string {
+  if (!Number.isFinite(valore)) return "-";
+  const decimali = decimaliPer(valore, [soglia], 2, 9);
+  return valore.toLocaleString("it-IT", {
+    minimumFractionDigits: decimali,
+    maximumFractionDigits: decimali,
+  });
+}
+
+/** Una percentuale che si confronta con delle soglie, come il mutuo sul prezzo. */
+export function percentualeConSoglie(frazione: number, ...soglie: number[]): string {
+  if (!Number.isFinite(frazione)) return "-";
+  const decimali = decimaliPer(frazione, soglie, 3, 9) - 2;
+  return frazione.toLocaleString("it-IT", {
+    style: "percent",
+    minimumFractionDigits: decimali,
+    maximumFractionDigits: decimali,
+  });
+}
+
+/**
  * Una data ISO come la scrive il server, mostrata nel fuso di chi guarda.
  *
  * Il server scrive sempre in tempo universale, che e' la sola scelta che non si rompe quando

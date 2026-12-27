@@ -2,15 +2,17 @@
 //
 // Queste rotte sono l'unico posto in cui nasce un'organizzazione, e con essa un cliente. Per
 // ADR-029 chi le usa non guadagna alcun accesso ai dati che vivono dentro le organizzazioni che
-// crea: vede quante sono, come si chiamano, quanti membri hanno e chi sono, e nient'altro. Gli
-// immobili di un cliente restano dietro la stessa porta di prima, cioe' l'appartenenza, e per
-// attraversarla anche un superamministratore deve aggiungersi ai membri, lasciando una riga.
+// crea: vede quante sono, come si chiamano e quanti membri hanno, e nient'altro. Gli immobili di un
+// cliente restano dietro la stessa porta di prima, cioe' l'appartenenza, e a un superamministratore
+// la apre solo un amministratore di quell'organizzazione, lasciando una riga.
 //
-// Vale enunciare il limite di questa difesa senza addolcirlo: un superamministratore puo'
-// aggiungersi da solo, quindi la protezione non e' impossibilita' ma tracciabilita'. La forma
-// tecnica che renderebbe impossibile la lettura, cioe' cifrare i dati con una chiave che il
-// fornitore non possiede, e' una scelta diversa e piu' costosa, che questo progetto non ha preso.
-// Dichiararlo qui serve a che nessuno, fra sei mesi, prometta a un cliente la cosa sbagliata.
+// Il limite di questa difesa va detto senza addolcirlo: chi gestisce il prodotto ha accesso al
+// database, quindi la protezione non e' impossibilita'. La forma tecnica che renderebbe impossibile
+// la lettura, cioe' cifrare i dati con una chiave che il fornitore non possiede, e' una scelta
+// diversa e piu' costosa, che questo progetto non ha preso.
+//
+// Nessuna rotta nomina un amministratore in un'organizzazione che esiste gia'. Se l'unico se ne va
+// serve una scrittura nel database: se darne il potere a questo livello e' una decisione aperta.
 
 import {
   validaOrganizzazione,
@@ -56,7 +58,7 @@ export async function creaOrganizzazione(
     .bind(valore.id)
     .first<{ id: string }>();
   if (esistente) {
-    return Response.json({ errore: `esiste gia' un'organizzazione con identificativo ${valore.id}` }, { status: 409 });
+    return Response.json({ errore: `esiste già un'organizzazione con identificativo ${valore.id}` }, { status: 409 });
   }
 
   await ctx.db.batch([

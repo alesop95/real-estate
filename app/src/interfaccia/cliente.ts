@@ -9,6 +9,7 @@
 // per cui nel Worker lo e' la fonte delle chiavi di Access: cosi' le prove esercitano il
 // cliente vero contro un server finto, invece di esercitare un cliente finto.
 
+import type { Particella, RicercaParticella, SchedaParticella } from "../condiviso/catasto";
 import type { Immobile, ImmobileInviato } from "../condiviso/immobile";
 import type {
   AppartenenzaInviata,
@@ -61,27 +62,47 @@ export type Recupero = (richiesta: string, opzioni?: RequestInit) => Promise<Res
 
 const RECUPERO_PREDEFINITO: Recupero = (richiesta, opzioni) => fetch(richiesta, opzioni);
 
-async function esigi<T>(risposta: Response): Promise<T> {
-  if (risposta.ok) {
-    if (risposta.status === 204) return undefined as T;
-    return (await risposta.json()) as T;
-  }
-  // Un rifiuto puo' non essere JSON: Access, quando la sessione scade, risponde con una
-  // pagina. Leggerlo come JSON senza rete di sicurezza trasformerebbe "devi rientrare" in
-  // un errore di sintassi, che e' il messaggio piu' inutile possibile.
-  const corpo = (await risposta.json().catch(() => null)) as
-    | { errore?: string; errori?: string[] }
-    | null;
-  const errori = corpo?.errori ?? [];
-  const messaggio =
-    corpo?.errore ??
-    (errori.length ? errori.join("; ") : `il server ha risposto ${risposta.status}`);
-  throw new ErroreApi(risposta.status, errori, messaggio);
+/**
+ * La risposta che non e' arrivata, o che non e' dell'applicazione: la rete manca, oppure la sessione
+ * di Access e' scaduta e al posto dei dati c'e' il rinvio alla pagina di accesso.
+ *
+ * E' un Error e non un ErroreApi, perche' l'esito e' incerto: una scrittura puo' essere arrivata lo
+ * stesso, e l'importazione deve fermarsi invece di trattarla come un rifiuto.
+ */
+function senzaRisposta(opzioni?: RequestInit): Error {
+  return new Error(
+    "Il server non ha risposto. Controlla la connessione; se la sessione è scaduta, rientra da " +
+      "un'altra scheda del browser. " +
+      (opzioni
+        ? "Poi guarda da lì se l'operazione è riuscita lo stesso, prima di ripeterla da qui."
+        : "Poi riprova da qui."),
+  );
 }
 
 const ORGANIZZAZIONI = "/api/piattaforma/organizzazioni";
 
 export function creaCliente(recupera: Recupero = RECUPERO_PREDEFINITO) {
+  async function esigi<T>(richiesta: string, opzioni?: RequestInit): Promise<T> {
+    const risposta = await recupera(richiesta, opzioni).catch(() => {
+      throw senzaRisposta(opzioni);
+    });
+    if (risposta.ok) {
+      if (risposta.status === 204) return undefined as T;
+      return (await risposta.json().catch(() => {
+        throw senzaRisposta(opzioni);
+      })) as T;
+    }
+    // Anche un rifiuto puo' non essere JSON, e allora lo stato e' tutto cio' che si sa.
+    const corpo = (await risposta.json().catch(() => null)) as
+      | { errore?: string; errori?: string[] }
+      | null;
+    const errori = corpo?.errori ?? [];
+    const messaggio =
+      corpo?.errore ??
+      (errori.length ? errori.join("; ") : `il server ha risposto ${risposta.status}`);
+    throw new ErroreApi(risposta.status, errori, messaggio);
+  }
+
   const json = (metodo: string, corpo: unknown): RequestInit => ({
     method: metodo,
     headers: { "Content-Type": "application/json" },
@@ -94,38 +115,52 @@ export function creaCliente(recupera: Recupero = RECUPERO_PREDEFINITO) {
 
   return {
     async io(): Promise<Io> {
-      return esigi<Io>(await recupera("/api/io"));
+      return esigi<Io>("/api/io");
     },
 
     async elencaImmobili(org: string): Promise<Immobile[]> {
-      const esito = await esigi<{ immobili: Immobile[] }>(await recupera(immobiliDi(org)));
+      const esito = await esigi<{ immobili: Immobile[] }>(immobiliDi(org));
       return esito.immobili;
     },
 
     async leggiImmobile(org: string, id: string): Promise<Immobile> {
-      return esigi<Immobile>(await recupera(`${immobiliDi(org)}/${encodeURIComponent(id)}`));
+      return esigi<Immobile>(`${immobiliDi(org)}/${encodeURIComponent(id)}`);
     },
 
     async creaImmobile(org: string, corpo: ImmobileInviato): Promise<Immobile> {
-      return esigi<Immobile>(await recupera(immobiliDi(org), json("POST", corpo)));
+      return esigi<Immobile>(immobiliDi(org), json("POST", corpo));
     },
 
-    async aggiornaImmobile(org: string, id: string, corpo: ImmobileInviato): Promise<Immobile> {
+    /** `versione` e' l'`aggiornato_il` della copia da cui si e' partiti: se non e' piu' quella, 409. */
+    async aggiornaImmobile(org: string, id: string, corpo: ImmobileInviato, versione: string): Promise<Immobile> {
       return esigi<Immobile>(
-        await recupera(`${immobiliDi(org)}/${encodeURIComponent(id)}`, json("PUT", corpo)),
+        `${immobiliDi(org)}/${encodeURIComponent(id)}`,
+        json("PUT", { ...corpo, aggiornato_il: versione }),
       );
     },
 
     async rimuoviImmobile(org: string, id: string): Promise<void> {
-      await esigi<void>(
-        await recupera(`${immobiliDi(org)}/${encodeURIComponent(id)}`, { method: "DELETE" }),
+      await esigi<void>(`${immobiliDi(org)}/${encodeURIComponent(id)}`, { method: "DELETE" });
+    },
+
+    // --- i dati di particella ---
+
+    async cercaParticelle(org: string, ricerca: RicercaParticella): Promise<Particella[]> {
+      const domanda = new URLSearchParams({ ...ricerca });
+      const esito = await esigi<{ particelle: Particella[] }>(
+        `${sotto(org)}/catasto/particelle?${domanda}`,
       );
+      return esito.particelle;
+    },
+
+    async leggiParticella(org: string, fid: string): Promise<SchedaParticella> {
+      return esigi<SchedaParticella>(`${sotto(org)}/catasto/particelle/${encodeURIComponent(fid)}`);
     },
 
     // --- chi fa parte di un'organizzazione ---
 
     async elencaMembri(org: string): Promise<Membro[]> {
-      const esito = await esigi<{ membri: Membro[] }>(await recupera(membriDi(org)));
+      const esito = await esigi<{ membri: Membro[] }>(membriDi(org));
       return esito.membri;
     },
 
@@ -138,15 +173,14 @@ export function creaCliente(recupera: Recupero = RECUPERO_PREDEFINITO) {
      * non ricostruisce uno stato che il server conosce meglio di lei.
      */
     async scriviMembro(org: string, appartenenza: AppartenenzaInviata): Promise<Membro[]> {
-      const esito = await esigi<{ membri: Membro[] }>(
-        await recupera(membriDi(org), json("PUT", appartenenza)),
-      );
+      const esito = await esigi<{ membri: Membro[] }>(membriDi(org), json("PUT", appartenenza));
       return esito.membri;
     },
 
     async rimuoviMembro(org: string, email: string): Promise<Membro[]> {
       const esito = await esigi<{ membri: Membro[] }>(
-        await recupera(`${membriDi(org)}/${encodeURIComponent(email)}`, { method: "DELETE" }),
+        `${membriDi(org)}/${encodeURIComponent(email)}`,
+        { method: "DELETE" },
       );
       return esito.membri;
     },
@@ -154,22 +188,22 @@ export function creaCliente(recupera: Recupero = RECUPERO_PREDEFINITO) {
     // --- l'amministrazione del prodotto ---
 
     async elencaOrganizzazioni(): Promise<OrganizzazioneConMembri[]> {
-      const esito = await esigi<{ organizzazioni: OrganizzazioneConMembri[] }>(
-        await recupera(ORGANIZZAZIONI),
-      );
+      const esito = await esigi<{ organizzazioni: OrganizzazioneConMembri[] }>(ORGANIZZAZIONI);
       return esito.organizzazioni;
     },
 
     async creaOrganizzazione(nuova: OrganizzazioneInviata): Promise<OrganizzazioneConMembri[]> {
       const esito = await esigi<{ organizzazioni: OrganizzazioneConMembri[] }>(
-        await recupera(ORGANIZZAZIONI, json("POST", nuova)),
+        ORGANIZZAZIONI,
+        json("POST", nuova),
       );
       return esito.organizzazioni;
     },
 
     async rimuoviOrganizzazione(id: string): Promise<OrganizzazioneConMembri[]> {
       const esito = await esigi<{ organizzazioni: OrganizzazioneConMembri[] }>(
-        await recupera(`${ORGANIZZAZIONI}/${encodeURIComponent(id)}`, { method: "DELETE" }),
+        `${ORGANIZZAZIONI}/${encodeURIComponent(id)}`,
+        { method: "DELETE" },
       );
       return esito.organizzazioni;
     },

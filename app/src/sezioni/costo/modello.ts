@@ -28,16 +28,16 @@
 import type { Immobile, ImmobileInviato } from "../../condiviso/immobile";
 import {
   conSezioni,
+  entro,
   leggiCosti,
   leggiFinanziamento,
-  leggiRegime,
+  leggiOperazione,
+  MASSIMI,
   SEZIONE,
   type CostiOperazione,
 } from "../../condiviso/ipotesi";
-import { ACQUIRENTE_PREDEFINITO } from "../../condiviso/predefiniti.generate";
 import { costoOperazione } from "../../motore/motore";
 import { mutuo as parametriMutuo } from "../../motore/parametri.generati";
-import type { Acquirente, Finanziamento, Immobile as ImmobileDiCalcolo } from "../../motore/tipi";
 
 import type { RiepilogoCosto, SchedaCosto } from "./tipi";
 
@@ -54,57 +54,28 @@ export function schedaDa(immobile: Immobile): SchedaCosto {
  *
  * Le colonne dell'immobile si ricopiano tali e quali, perche' quest'area non le governa: toccarle
  * qui, anche solo normalizzandole, significherebbe che salvare un costo cambia silenziosamente un
- * dato di un'altra schermata.
+ * dato di un'altra schermata. Del finanziamento partono i soli campi che qui si vedono: con gli
+ * altri, un tasso predefinito passerebbe nel portafoglio per dichiarato.
  */
 export function versoInvio(scheda: SchedaCosto, immobile: Immobile): ImmobileInviato {
+  const { importo, istruttoria, perizia, notaio_atto_mutuo } = scheda.finanziamento;
   return {
-    titolo: immobile.titolo,
-    comune: immobile.comune,
-    indirizzo: immobile.indirizzo,
-    prezzo: immobile.prezzo,
-    superficie_mq: immobile.superficie_mq,
-    categoria: immobile.categoria,
-    rendita_catastale: immobile.rendita_catastale,
-    stato: immobile.stato,
+    ...immobile,
     ipotesi: conSezioni(immobile.ipotesi, {
       [SEZIONE.costo]: scheda.costi,
-      [SEZIONE.finanziamento]: scheda.finanziamento,
+      [SEZIONE.finanziamento]: { importo, istruttoria, perizia, notaio_atto_mutuo },
     }),
-  };
-}
-
-/** Gli ingressi del motore: l'immobile e il regime vengono dall'area immobile, il resto da qui. */
-export function versoMotore(
-  scheda: SchedaCosto,
-  immobile: Immobile,
-): { immobile: ImmobileDiCalcolo; acquirente: Acquirente; finanziamento: Finanziamento } {
-  const regime = leggiRegime(immobile.ipotesi);
-  return {
-    immobile: {
-      prezzo: immobile.prezzo,
-      rendita_catastale: immobile.rendita_catastale,
-      categoria: immobile.categoria,
-      superficie_mq: immobile.superficie_mq,
-      comune: immobile.comune,
-      nuova_costruzione: regime.nuova_costruzione,
-      venditore_impresa: regime.venditore_impresa,
-    },
-    acquirente: {
-      ...ACQUIRENTE_PREDEFINITO,
-      prima_casa: regime.prima_casa,
-      prezzo_valore: regime.prezzo_valore,
-    },
-    finanziamento: scheda.finanziamento,
   };
 }
 
 /** Tutte le voci del costo, prese dal motore, piu' il rapporto fra mutuo e prezzo. */
 export function riepilogo(scheda: SchedaCosto, immobile: Immobile): RiepilogoCosto {
-  const ingressi = versoMotore(scheda, immobile);
+  // Dalla bozza e non dalle ipotesi lette vengono mutuo e costi: un campo illeggibile resta NaN.
+  const { immobile: casa, acquirente } = leggiOperazione(immobile);
   const c = costoOperazione(
-    ingressi.immobile,
-    ingressi.acquirente,
-    ingressi.finanziamento,
+    casa,
+    acquirente,
+    scheda.finanziamento,
     scheda.costi.provvigione_aliquota,
     scheda.costi.notaio_compravendita,
     scheda.costi.altri_costi,
@@ -135,20 +106,28 @@ export function riepilogo(scheda: SchedaCosto, immobile: Immobile): RiepilogoCos
   };
 }
 
-/** Scrive una voce di costo, lasciando immutata la scheda ricevuta. */
+/**
+ * Scrive una voce di costo, lasciando immutata la scheda ricevuta.
+ *
+ * Il valore si riporta nei limiti gia' qui, con la regola che varra' alla riapertura: cio' che si
+ * calcola e' cio' che si rileggera'. Un `NaN` passa, perche' e' un campo che non si legge: i totali
+ * che ne dipendono restano senza numero e la bozza non si salva.
+ */
 export function conCosto(
   scheda: SchedaCosto,
   campo: keyof CostiOperazione,
   valore: number,
 ): SchedaCosto {
-  return { ...scheda, costi: { ...scheda.costi, [campo]: valore } };
+  const nuovo = Number.isNaN(valore) ? valore : entro(valore, MASSIMI.costo_operazione[campo]);
+  return { ...scheda, costi: { ...scheda.costi, [campo]: nuovo } };
 }
 
 /** Scrive un campo del finanziamento, conservando tutti gli altri della stessa sezione. */
 export function conFinanziamento(
   scheda: SchedaCosto,
-  campo: keyof Finanziamento,
+  campo: keyof typeof MASSIMI.finanziamento,
   valore: number,
 ): SchedaCosto {
-  return { ...scheda, finanziamento: { ...scheda.finanziamento, [campo]: valore } };
+  const nuovo = entro(valore, MASSIMI.finanziamento[campo]);
+  return { ...scheda, finanziamento: { ...scheda.finanziamento, [campo]: nuovo } };
 }

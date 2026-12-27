@@ -10,8 +10,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { Immobile } from "../../src/condiviso/immobile";
-import { COSTI_PREDEFINITI, SEZIONE } from "../../src/condiviso/ipotesi";
-import { ACQUIRENTE_PREDEFINITO, FINANZIAMENTO_PREDEFINITO } from "../../src/condiviso/predefiniti.generate";
+import { COSTI_PREDEFINITI, leggiOperazione, SEZIONE } from "../../src/condiviso/ipotesi";
+import { FINANZIAMENTO_PREDEFINITO } from "../../src/condiviso/predefiniti.generate";
 import { costoOperazione } from "../../src/motore/motore";
 import { mutuo as parametriMutuo } from "../../src/motore/parametri.generati";
 import {
@@ -20,7 +20,6 @@ import {
   riepilogo,
   schedaDa,
   versoInvio,
-  versoMotore,
 } from "../../src/sezioni/costo/modello";
 
 function immobileFinto(ipotesi: Record<string, unknown> = {}): Immobile {
@@ -66,7 +65,6 @@ describe("quest'area non tocca cio' che non governa", () => {
 
   it("conserva i campi del finanziamento che non mostra", () => {
     // Tasso e durata appartengono all'area del finanziamento e vivono nella stessa sezione.
-    // Quest'area li riscrive perche' riscrive la sezione intera, e deve riscriverli uguali.
     const immobile = immobileFinto({
       [SEZIONE.finanziamento]: { ...FINANZIAMENTO_PREDEFINITO, tasso_annuo: 0.041, durata_anni: 30 },
     });
@@ -99,7 +97,7 @@ describe("il riepilogo viene dal motore, non da una riscrittura", () => {
       [SEZIONE.finanziamento]: { ...FINANZIAMENTO_PREDEFINITO, importo: 120_000 },
     });
     const scheda = schedaDa(immobile);
-    const ingressi = versoMotore(scheda, immobile);
+    const ingressi = leggiOperazione(immobile);
     const dalMotore = costoOperazione(
       ingressi.immobile,
       ingressi.acquirente,
@@ -119,9 +117,6 @@ describe("il riepilogo viene dal motore, non da una riscrittura", () => {
 
   it("prende il regime dall'area immobile e non da predefiniti propri", () => {
     const conImpresa = immobileFinto({ [SEZIONE.regime]: { venditore_impresa: true } });
-    const ingressi = versoMotore(schedaDa(conImpresa), conImpresa);
-    expect(ingressi.immobile.venditore_impresa).toBe(true);
-    expect(ingressi.acquirente.prima_casa).toBe(ACQUIRENTE_PREDEFINITO.prima_casa);
     expect(riepilogo(schedaDa(conImpresa), conImpresa).regimeImposte).toContain("IVA");
   });
 

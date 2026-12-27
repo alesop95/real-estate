@@ -16,6 +16,7 @@
 // pattern da ricopiare, e la conservazione di cio' che non si conosce non e' una cosa che
 // convenga affidare alla memoria di chi scrivera' la quarta.
 
+import { leggiSchedaCatasto } from "../../condiviso/catasto";
 import type { Immobile, ImmobileInviato, Ipotesi } from "../../condiviso/immobile";
 import { immobileNuovo } from "../../condiviso/immobile";
 import { conSezioni, leggiRegime, leggiVerifiche, SEZIONE } from "../../condiviso/ipotesi";
@@ -39,6 +40,7 @@ export function schedaDa(immobile: Immobile | ImmobileInviato): Scheda {
     stato: immobile.stato,
     regime: leggiRegime(immobile.ipotesi),
     verifiche: leggiVerifiche(immobile.ipotesi),
+    catasto: leggiSchedaCatasto(immobile.ipotesi[SEZIONE.catasto]),
   };
 }
 
@@ -67,7 +69,13 @@ export function versoInvio(scheda: Scheda, ipotesiOriginali: Ipotesi = {}): Immo
     stato: scheda.stato,
     ipotesi: conSezioni(ipotesiOriginali, {
       [SEZIONE.regime]: scheda.regime,
-      [SEZIONE.verifiche]: scheda.verifiche,
+      [SEZIONE.verifiche]: Object.fromEntries(
+        verificheInScheda(scheda)
+          .filter((v) => scheda.verifiche[v.id])
+          .map(({ id, stato, note }) => [id, { stato, note }]),
+      ),
+      // Si scrive solo se c'e': un immobile senza dati di particella non ne porta la chiave.
+      ...(scheda.catasto ? { [SEZIONE.catasto]: { ...scheda.catasto } } : {}),
     }),
   };
 }
@@ -136,9 +144,8 @@ export function verificheInScheda(scheda: Scheda): VerificaInScheda[] {
       percheConta: v.percheConta,
       fonte: v.fonte,
       chi: v.chi,
-      stato: esito ? esito.stato : v.statoIniziale,
-      note: esito ? esito.note : "",
-      intatta: esito === undefined,
+      stato: esito?.stato ?? v.statoIniziale,
+      note: esito?.note ?? "",
     };
   });
 }
@@ -157,11 +164,9 @@ export function verificheAperte(scheda: Scheda): number {
 
 /** Scrive lo stato di una verifica, lasciando immutata la scheda ricevuta. */
 export function conVerifica(scheda: Scheda, id: string, cambio: Partial<EsitoVerifica>): Scheda {
-  const catalogo = VERIFICHE.find((v) => v.id === id);
-  if (!catalogo) return scheda;
-  const corrente = scheda.verifiche[id] ?? { stato: catalogo.statoIniziale, note: "" };
+  if (!VERIFICHE.some((v) => v.id === id)) return scheda;
   return {
     ...scheda,
-    verifiche: { ...scheda.verifiche, [id]: { ...corrente, ...cambio } },
+    verifiche: { ...scheda.verifiche, [id]: { ...scheda.verifiche[id], ...cambio } },
   };
 }

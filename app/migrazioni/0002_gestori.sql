@@ -10,8 +10,9 @@
 -- La scelta che conta non e' l'esistenza di questa tabella ma il suo perimetro, ed e' registrata
 -- in ADR-029: un livello di piattaforma amministra le organizzazioni e le appartenenze, e non
 -- legge i dati che vivono dentro un'organizzazione. Un superamministratore che voglia vedere gli
--- immobili di un cliente deve aggiungersi fra i suoi membri, e quell'aggiunta lascia una riga
--- che si puo' leggere. Non e' impossibilita', e' tracciabilita': la differenza va detta, perche'
+-- immobili di un cliente deve comparire fra i suoi membri: non puo' aggiungersi da se', lo
+-- aggiunge un amministratore di quell'organizzazione, e l'aggiunta lascia una riga che si puo'
+-- leggere. Non e' impossibilita', e' tracciabilita': la differenza va detta, perche'
 -- chi compra il prodotto ha diritto di sapere quale delle due gli si sta promettendo.
 --
 -- L'appartenenza e' per posta elettronica come in `membri`, e per la stessa ragione: l'identita'
@@ -22,8 +23,8 @@ CREATE TABLE gestori (
   -- Due livelli e non uno, e la ragione non e' la previsione di un bisogno futuro. Un livello
   -- solo non e' una gerarchia: e' un valore booleano travestito, e la prima volta che servisse
   -- distinguere fra chi guarda e chi cambia andrebbe migrata la tabella. I due si distinguono su
-  -- cio' che questo registro consente: `supporto` legge quali organizzazioni esistono e chi ne
-  -- fa parte, `superamministratore` le crea, le rimuove e ne nomina gli amministratori.
+  -- cio' che questo registro consente: `supporto` legge quali organizzazioni esistono e quanti
+  -- membri hanno, `superamministratore` le crea, le rimuove e ne nomina il primo amministratore.
   livello     TEXT NOT NULL CHECK (livello IN ('supporto', 'superamministratore')),
   aggiunto_il TEXT NOT NULL
 );

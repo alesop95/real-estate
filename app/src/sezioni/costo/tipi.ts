@@ -1,10 +1,8 @@
 // La forma con cui l'area del costo dell'operazione lavora.
 //
-// La scheda porta due sezioni intere del documento delle ipotesi e non i singoli campi che la
-// schermata mostra, ed e' una scelta. Le sezioni sono dichiarate in src/condiviso/ipotesi.ts, le
-// scrive anche l'area del finanziamento, e leggerle e riscriverle per intero e' il modo in cui un
-// campo che quest'area non mostra, per esempio il tasso, sopravvive al salvataggio senza che
-// quest'area debba saperne l'esistenza.
+// La scheda porta due sezioni intere del documento delle ipotesi perche' il motore le vuole intere.
+// Del finanziamento si salvano pero' i soli campi che la schermata mostra: gli altri, per esempio il
+// tasso, sono dell'area del finanziamento, e li conserva `conSezioni`.
 
 import type { CostiOperazione } from "../../condiviso/ipotesi";
 import type { Finanziamento } from "../../motore/tipi";

@@ -11,9 +11,11 @@
 import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { MASSIMO_IMMOBILI } from "../../src/condiviso/organizzazione";
 import { registro, ruoloSufficiente } from "../../src/server/autorizzazione";
+import applicazione from "../../src/server/indice";
 
-import { chiama, popolaDueOrganizzazioni } from "./chiamate";
+import { AMBIENTE, chiama, popolaDueOrganizzazioni } from "./chiamate";
 
 const IMMOBILE = {
   titolo: "Monolocale in centro",
@@ -78,11 +80,12 @@ describe("isolamento fra organizzazioni", () => {
 
   it("nemmeno la modifica e la cancellazione attraversano il confine", async () => {
     const creato = await chiama("POST", "/api/organizzazioni/agenzia-a/immobili", "socio@a.invalid", IMMOBILE);
-    const id = ((await creato.json()) as { id: string }).id;
+    const id = ((await creato.clone().json()) as { id: string }).id;
 
     const modifica = await chiama("PUT", `/api/organizzazioni/agenzia-b/immobili/${id}`, "capo@b.invalid", {
       ...IMMOBILE,
       titolo: "preso",
+      aggiornato_il: ((await creato.clone().json()) as { aggiornato_il: string }).aggiornato_il,
     });
     expect(modifica.status).toBe(404);
 
@@ -162,13 +165,74 @@ describe("forma dei dati", () => {
       ...IMMOBILE,
       prezzo: 111_000,
       stato: "trattativa",
+      aggiornato_il: prima.aggiornato_il,
     });
-    const aggiornato = (await dopo.json()) as { prezzo: number; stato: string; creato_il: string };
+    const aggiornato = (await dopo.json()) as {
+      prezzo: number; stato: string; creato_il: string; aggiornato_il: string;
+    };
+    expect(aggiornato.aggiornato_il > prima.aggiornato_il).toBe(true);
     expect(aggiornato.prezzo).toBe(111_000);
     expect(aggiornato.stato).toBe("trattativa");
     // La data di creazione non si tocca: e' il genere di campo che un aggiornamento
     // distratto sovrascrive, e poi non si recupera.
     expect(aggiornato.creato_il).toBe(prima.creato_il);
+  });
+
+  it("chi salva su una copia superata viene fermato, e il lavoro del primo resta", async () => {
+    const creato = await chiama("POST", "/api/organizzazioni/agenzia-a/immobili", "socio@a.invalid", IMMOBILE);
+    const letto = (await creato.json()) as { id: string; aggiornato_il: string };
+    const indirizzo = `/api/organizzazioni/agenzia-a/immobili/${letto.id}`;
+    const salva = (chi: string, prezzo: number) =>
+      chiama("PUT", indirizzo, chi, { ...IMMOBILE, prezzo, aggiornato_il: letto.aggiornato_il });
+
+    expect((await salva("socio@a.invalid", 111_000)).status).toBe(200);
+    const secondo = await salva("capo@a.invalid", 99_000);
+    expect(secondo.status).toBe(409);
+    expect(((await secondo.json()) as { errore: string }).errore).toContain("modificato da qualcun altro");
+
+    const rimasto = (await (await chiama("GET", indirizzo, "socio@a.invalid")).json()) as { prezzo: number };
+    expect(rimasto.prezzo).toBe(111_000);
+  });
+
+  it("un salvataggio che non dice da quale copia parte non scrive", async () => {
+    const creato = await chiama("POST", "/api/organizzazioni/agenzia-a/immobili", "socio@a.invalid", IMMOBILE);
+    const { id } = (await creato.json()) as { id: string };
+    const r = await chiama("PUT", `/api/organizzazioni/agenzia-a/immobili/${id}`, "socio@a.invalid", IMMOBILE);
+    expect(r.status).toBe(422);
+  });
+
+  it("l'elenco e la lettura singola danno lo stesso immobile, con le ipotesi come documento", async () => {
+    const creato = await chiama("POST", "/api/organizzazioni/agenzia-a/immobili", "socio@a.invalid", IMMOBILE);
+    const uno = (await creato.json()) as Record<string, unknown>;
+    await chiama("POST", "/api/organizzazioni/agenzia-a/immobili", "socio@a.invalid", { ...IMMOBILE, ipotesi: {} });
+    const elenco = await chiama("GET", "/api/organizzazioni/agenzia-a/immobili", "socio@a.invalid");
+    const { immobili } = (await elenco.json()) as { immobili: Record<string, unknown>[] };
+    expect(immobili).toHaveLength(2);
+    expect(immobili).toContainEqual(uno);
+    expect(uno.organizzazione).toBe("agenzia-a");
+    expect("organizzazione_id" in uno).toBe(false);
+  });
+});
+
+describe("il tetto agli immobili di un'organizzazione", () => {
+  it("al massimo si rifiuta il successivo, e le altre organizzazioni non c'entrano", async () => {
+    await env.DB.prepare(
+      `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)
+       INSERT INTO immobili (id, organizzazione_id, titolo, comune, indirizzo, prezzo, superficie_mq,
+                             categoria, rendita_catastale, stato, ipotesi, creato_il, aggiornato_il)
+       SELECT 'x' || i, 'agenzia-a', 't', '', '', 1, 1, 'A/2', 0, 'da valutare', '{}', 'ora', 'ora' FROM n`,
+    )
+      .bind(MASSIMO_IMMOBILI)
+      .run();
+    const crea = (org: string, chi: string) => chiama("POST", `/api/organizzazioni/${org}/immobili`, chi, IMMOBILE);
+
+    const pieno = await crea("agenzia-a", "socio@a.invalid");
+    expect(pieno.status).toBe(409);
+    expect(((await pieno.json()) as { errore: string }).errore).toContain("un amministratore deve prima eliminarne uno");
+    expect((await crea("agenzia-b", "capo@b.invalid")).status).toBe(200);
+
+    await chiama("DELETE", "/api/organizzazioni/agenzia-a/immobili/x1", "capo@a.invalid");
+    expect((await crea("agenzia-a", "socio@a.invalid")).status).toBe(200);
   });
 });
 
@@ -206,7 +270,7 @@ describe("il registro delle rotte", () => {
     // Il registro esiste per questo: non si puo' scrivere una rotta autorizzata senza passare da
     // `rotta` o da `rottaPiattaforma`, ed entrambe pretendono il requisito. Il test verifica che
     // nessuna rotta sia stata aggiunta altrove, cioe' che il numero e le forme siano quelle attese.
-    expect(registro).toHaveLength(11);
+    expect(registro).toHaveLength(13);
     for (const r of registro) {
       if (r.requisito.tipo === "organizzazione") {
         expect(r.percorso.startsWith("/api/organizzazioni/:org/")).toBe(true);
@@ -215,6 +279,25 @@ describe("il registro delle rotte", () => {
         expect(r.percorso.startsWith("/api/piattaforma/")).toBe(true);
         expect(["supporto", "superamministratore"]).toContain(r.requisito.livelloMinimo);
       }
+    }
+  });
+
+  it("ogni scrittura con un corpo lo pretende dichiarato JSON", async () => {
+    const conCorpo = registro.filter((r) => r.metodo === "post" || r.metodo === "put");
+    expect(conCorpo.length).toBeGreaterThan(0);
+    for (const r of conCorpo) {
+      const percorso = r.percorso.replace(":org", "agenzia-a").replace(":id", "x1");
+      const invia = (corpo: BodyInit) =>
+        applicazione.fetch(
+          new Request(`https://prova.invalid${percorso}`, {
+            method: r.metodo.toUpperCase(),
+            headers: { "X-Utente-Sviluppo": "capo@a.invalid" },
+            body: corpo,
+          }),
+          AMBIENTE,
+        );
+      expect((await invia("{}")).status, `${r.metodo} ${r.percorso}, testo`).toBe(415);
+      expect((await invia(new TextEncoder().encode("{}"))).status, `${r.metodo} ${r.percorso}, senza tipo`).toBe(415);
     }
   });
 

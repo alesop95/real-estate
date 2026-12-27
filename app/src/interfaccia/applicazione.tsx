@@ -18,19 +18,24 @@
 // pignoleria: su un prodotto venduto a piu' agenzie, sapere in quale perimetro si sta scrivendo e'
 // la prima informazione, non un dettaglio di configurazione.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ImmobileInviato } from "../condiviso/immobile";
 import { NOME_LIVELLO, NOME_RUOLO, ruoloSufficiente } from "../condiviso/ruoli";
 import { SezioneAmministrazione } from "../sezioni/amministrazione/sezione";
 import { SezioneCosto } from "../sezioni/costo/sezione";
+import { SezioneDecisione } from "../sezioni/decisione/sezione";
+import { SezioneFinanziamento } from "../sezioni/finanziamento/sezione";
 import { SezioneImmobile } from "../sezioni/immobile/sezione";
 import { useImmobili } from "../sezioni/immobile/hook";
+import { SezionePortafoglio } from "../sezioni/portafoglio/sezione";
+import { SezioneReddito } from "../sezioni/reddito/sezione";
 
 import { AREE } from "./aree";
+import { SegnalaBozza } from "./bozza";
 import { creaCliente, type Cliente, type Io } from "./cliente";
 import { Elenco } from "./elenco";
-import type { ProprietaSezione } from "./sezione";
+import type { FonteCatasto, ProprietaSezione } from "./sezione";
 
 interface Proprieta {
   /** Iniettabile: le prove passano un cliente che parla con un server finto. */
@@ -52,6 +57,9 @@ export function Applicazione({ cliente: clienteEsterno }: Proprieta = {}) {
   const [errore, setErrore] = useState<string | null>(null);
   const [caricamento, setCaricamento] = useState(true);
   const [organizzazione, setOrganizzazione] = useState<string | null>(null);
+  // Sta qui e non nella scrivania, che si rimonta a ogni cambio di organizzazione: chi confronta
+  // due archivi deve restare nell'area in cui si trova.
+  const [area, setArea] = useState("immobile");
 
   const carica = useCallback(() => {
     setCaricamento(true);
@@ -61,6 +69,10 @@ export function Applicazione({ cliente: clienteEsterno }: Proprieta = {}) {
       .then((risposta) => {
         setIo(risposta);
         setOrganizzazione(risposta.organizzazioni[0]?.id ?? null);
+        // Chi entra senza appartenenze ma con un livello di piattaforma parte dall'amministrazione,
+        // che e' la sola schermata che per lui abbia qualcosa dentro. Si decide una volta: rifarlo a
+        // ogni resa lo sposterebbe da li' appena crea la sua prima organizzazione.
+        if (risposta.organizzazioni.length === 0) setArea(AMMINISTRAZIONE);
         setCaricamento(false);
       })
       .catch((e: unknown) => {
@@ -71,6 +83,20 @@ export function Applicazione({ cliente: clienteEsterno }: Proprieta = {}) {
 
   useEffect(carica, [carica]);
 
+  // Dopo una scrittura nell'amministrazione puo' cambiare cio' a cui si appartiene. Si rilegge senza
+  // passare dallo stato di caricamento, che smonterebbe la schermata con la sua conferma. Se cambia
+  // l'organizzazione aperta la scrivania si rimonta comunque, e la conferma si perde: l'esito si
+  // legge allora nella testata e nel registro.
+  const rileggi = useCallback(async () => {
+    const risposta = await cliente.io();
+    setIo(risposta);
+    setOrganizzazione((attuale) =>
+      risposta.organizzazioni.some((o) => o.id === attuale)
+        ? attuale
+        : (risposta.organizzazioni[0]?.id ?? null),
+    );
+  }, [cliente]);
+
   if (caricamento) {
     return <p className="attesa">Caricamento...</p>;
   }
@@ -78,12 +104,12 @@ export function Applicazione({ cliente: clienteEsterno }: Proprieta = {}) {
   if (errore) {
     return (
       <main className="avvio">
-        <h1>Non e' stato possibile riconoscerti</h1>
+        <h1>Non è stato possibile riconoscerti</h1>
         <p className="errore" role="alert">
           {errore}
         </p>
         <p>
-          Se la sessione e' scaduta basta ricaricare la pagina: l'accesso viene chiesto di nuovo e
+          Se la sessione è scaduta basta ricaricare la pagina: l'accesso viene chiesto di nuovo e
           si rientra dove si era.
         </p>
         <button type="button" onClick={carica}>
@@ -105,8 +131,8 @@ export function Applicazione({ cliente: clienteEsterno }: Proprieta = {}) {
       <main className="avvio">
         <h1>Sei entrato, ma non appartieni ancora a nessuna organizzazione</h1>
         <p>
-          Non e' un errore: l'accesso identifica la persona, l'appartenenza decide che cosa vede, e
-          finche' non c'e' non c'e' niente da vedere. Chiedi a chi amministra l'organizzazione di
+          Non è un errore: l'accesso identifica la persona, l'appartenenza decide che cosa vede, e
+          finché non c'è non c'è niente da vedere. Chiedi a chi amministra l'organizzazione di
           aggiungere {io ? io.email : "il tuo indirizzo"} fra i membri.
         </p>
       </main>
@@ -115,10 +141,16 @@ export function Applicazione({ cliente: clienteEsterno }: Proprieta = {}) {
 
   return (
     <Scrivania
+      // La chiave la rimonta quando cambia l'organizzazione: immobile aperto, bozze, anteprime e
+      // risposte ancora in volo appartengono all'archivio di prima e non devono comparire in un altro.
+      key={organizzazione ?? ""}
       cliente={cliente}
       io={io}
       organizzazione={organizzazione}
       cambiaOrganizzazione={setOrganizzazione}
+      area={area}
+      setArea={setArea}
+      rileggi={rileggi}
     />
   );
 }
@@ -136,38 +168,59 @@ function Scrivania({
   io,
   organizzazione,
   cambiaOrganizzazione,
+  area,
+  setArea,
+  rileggi,
 }: {
   cliente: Cliente;
   io: Io;
   organizzazione: string | null;
   cambiaOrganizzazione: (id: string) => void;
+  area: string;
+  setArea: (area: string) => void;
+  rileggi: () => Promise<void>;
 }) {
   const elenco = useImmobili(cliente, organizzazione);
-  // Chi entra senza appartenenze ma con un livello di piattaforma parte dall'amministrazione, che
-  // e' la sola schermata che per lui abbia qualcosa dentro.
-  const [area, setArea] = useState<string>(
-    io.organizzazioni.length === 0 ? AMMINISTRAZIONE : "immobile",
-  );
   const [sceltoId, setSceltoId] = useState<string | null>(null);
+  // Quante volte si e' aperto qualcosa. L'identificativo non basta a sapere se si e' rimasti li':
+  // due immobili nuovi, uno dopo l'altro, sono entrambi senza.
+  const aperture = useRef(0);
+  const apri = useCallback((id: string | null) => {
+    aperture.current += 1;
+    setSceltoId(id);
+  }, []);
+  const [modificata, setModificata] = useState(false);
+  // Lo spostamento chiesto e non ancora fatto, perche' farebbe perdere delle modifiche.
+  const [inAttesa, setInAttesa] = useState<{ vai: () => void } | null>(null);
+
+  // Ogni modo di lasciare la bozza passa di qui: cambiare immobile, area o organizzazione.
+  const lascia = (vai: () => void) => {
+    if (modificata) setInAttesa({ vai });
+    else vai();
+  };
+  // Salvata la bozza, la domanda non ha piu' senso.
+  useEffect(() => {
+    if (!modificata) setInAttesa(null);
+  }, [modificata]);
+
+  const vaiAllArea = (chiave: string) => {
+    if (chiave !== area) lascia(() => setArea(chiave));
+  };
 
   const appartenenza = io.organizzazioni.find((o) => o.id === organizzazione) ?? null;
   const ruolo = appartenenza?.ruolo ?? "lettore";
   const puoScrivere = ruoloSufficiente(ruolo, "membro");
 
-  // Cambiando organizzazione l'immobile aperto non esiste piu' in questo perimetro: si torna alla
-  // scheda vuota invece di mostrare i dati di prima sotto un altro nome.
-  useEffect(() => {
-    setSceltoId(null);
-  }, [organizzazione]);
-
   const immobile = elenco.immobili.find((i) => i.id === sceltoId) ?? null;
 
   const salva = useCallback(
     async (corpo: ImmobileInviato) => {
+      const apertura = aperture.current;
       const salvato = sceltoId
         ? await elenco.aggiorna(sceltoId, corpo)
         : await elenco.crea(corpo);
-      setSceltoId(salvato.id);
+      // Solo se si sta ancora guardando quello: chi intanto ne ha aperto un altro ci resta.
+      if (aperture.current === apertura) setSceltoId(salvato.id);
       return salvato;
     },
     [elenco, sceltoId],
@@ -175,9 +228,10 @@ function Scrivania({
 
   const rimuovi = useCallback(async () => {
     if (!sceltoId) return;
+    const apertura = aperture.current;
     await elenco.rimuovi(sceltoId);
-    setSceltoId(null);
-  }, [elenco, sceltoId]);
+    if (aperture.current === apertura) apri(null);
+  }, [elenco, sceltoId, apri]);
 
   const proprieta: ProprietaSezione = {
     immobile,
@@ -186,7 +240,17 @@ function Scrivania({
     rimuovi: sceltoId ? rimuovi : null,
   };
 
-  const aperta = AREE.find((a) => a.chiave === area) ?? AREE[0];
+  const catasto = useMemo<FonteCatasto | null>(
+    () =>
+      organizzazione && puoScrivere
+        ? {
+            cerca: (ricerca) => cliente.cercaParticelle(organizzazione, ricerca),
+            leggi: (fid) => cliente.leggiParticella(organizzazione, fid),
+          }
+        : null,
+    [cliente, organizzazione, puoScrivere],
+  );
+
   const suAmministrazione = area === AMMINISTRAZIONE;
 
   return (
@@ -199,7 +263,10 @@ function Scrivania({
               <span>Organizzazione</span>
               <select
                 value={organizzazione ?? ""}
-                onChange={(e) => cambiaOrganizzazione(e.target.value)}
+                onChange={(e) => {
+                  const altra = e.target.value;
+                  lascia(() => cambiaOrganizzazione(altra));
+                }}
               >
                 {io.organizzazioni.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -227,22 +294,33 @@ function Scrivania({
             key={a.chiave}
             type="button"
             className={a.chiave === area ? "area scelta" : "area"}
-            onClick={() => setArea(a.chiave)}
+            aria-current={a.chiave === area ? "page" : undefined}
+            onClick={() => vaiAllArea(a.chiave)}
             title={a.descrizione}
           >
             {a.nome}
-            {!a.disponibile && <span className="dopo">in arrivo</span>}
           </button>
         ))}
         <button
           type="button"
           className={suAmministrazione ? "area scelta amministra" : "area amministra"}
-          onClick={() => setArea(AMMINISTRAZIONE)}
+          aria-current={suAmministrazione ? "page" : undefined}
+          onClick={() => vaiAllArea(AMMINISTRAZIONE)}
           title="Chi fa parte dell'organizzazione, e le organizzazioni che esistono"
         >
           Amministrazione
         </button>
       </nav>
+
+      {inAttesa && (
+        <DomandaBozza
+          resta={() => setInAttesa(null)}
+          prosegui={() => {
+            setInAttesa(null);
+            inAttesa.vai();
+          }}
+        />
+      )}
 
       {suAmministrazione ? (
         <main>
@@ -251,9 +329,23 @@ function Scrivania({
             organizzazione={organizzazione}
             ruolo={appartenenza?.ruolo ?? null}
             livello={io.livello}
+            cambiate={rileggi}
           />
         </main>
+      ) : !organizzazione ? (
+        // Il ruolo predefinito, lettore, qui direbbe "sola lettura" a chi non ha nessun ruolo.
+        <main>
+          <section className="scheda">
+            <h2>Nessuna organizzazione</h2>
+            <p className="avviso">
+              Non fai parte di nessuna organizzazione, quindi qui non c'è niente da vedere. Il
+              livello di piattaforma non dà accesso agli immobili: per vederli serve essere fra i
+              membri di un'organizzazione.
+            </p>
+          </section>
+        </main>
       ) : (
+      <SegnalaBozza.Provider value={setModificata}>
       <main className="scrivania">
         <Elenco
           immobili={elenco.immobili}
@@ -261,24 +353,81 @@ function Scrivania({
           caricamento={elenco.caricamento}
           errore={elenco.errore}
           puoCreare={puoScrivere}
-          scegli={setSceltoId}
+          scegli={(id) => {
+            // Un immobile nuovo si scrive solo nell'area Immobile: da un'altra il gesto vi porta.
+            const altrove = id === null && area !== "immobile";
+            if (id === sceltoId && !altrove) return;
+            lascia(() => {
+              apri(id);
+              if (altrove) setArea("immobile");
+            });
+          }}
           ricarica={elenco.ricarica}
         />
-        {aperta.chiave === "immobile" && <SezioneImmobile {...proprieta} />}
-        {aperta.chiave === "costo" && <SezioneCosto {...proprieta} />}
-        {!aperta.disponibile && (
-          <section className="in-arrivo">
-            <h2>{aperta.nome}</h2>
-            <p>{aperta.descrizione}</p>
-            <p className="nota">
-              Quest'area non e' ancora scritta. Nel workbook corrisponde a: {aperta.fogli}. Le sei
-              aree si scrivono una per volta, ciascuna con la propria sezione, il proprio modello e
-              i propri tipi, e finche' non esiste il modo di usarla resta il foglio di calcolo.
+        {area === "immobile" && <SezioneImmobile {...proprieta} catasto={catasto} />}
+        {area === "costo" && <SezioneCosto {...proprieta} />}
+        {area === "finanziamento" && <SezioneFinanziamento {...proprieta} />}
+        {area === "reddito" && <SezioneReddito {...proprieta} />}
+        {area === "decisione" && <SezioneDecisione {...proprieta} />}
+        {/* Finche' l'elenco non c'e' il portafoglio lo crederebbe vuoto, e un'importazione
+            ricreerebbe immobili che esistono gia'. L'avviso di errore lo mostra l'elenco. */}
+        {area === "portafoglio" && (elenco.caricamento || elenco.errore) && (
+          <section className="scheda">
+            <h2>Portafoglio</h2>
+            <p className="attesa">
+              {elenco.errore ? "Serve l'elenco degli immobili, che non è arrivato." : "Caricamento..."}
             </p>
           </section>
         )}
+        {area === "portafoglio" && !elenco.caricamento && !elenco.errore && (
+          <SezionePortafoglio
+            immobili={elenco.immobili}
+            ruolo={ruolo}
+            apri={(id) => {
+              apri(id);
+              setArea("immobile");
+            }}
+            crea={elenco.crea}
+          />
+        )}
       </main>
+      </SegnalaBozza.Provider>
       )}
+    </div>
+  );
+}
+
+/** La domanda prima di perdere una bozza. Esc vale come restare, e chiudendosi rida' il fuoco. */
+function DomandaBozza({ resta, prosegui }: { resta: () => void; prosegui: () => void }) {
+  // Letto durante la prima resa, prima che autoFocus lo sposti: e' il controllo da cui si veniva.
+  const [daDove] = useState(() => document.activeElement as HTMLElement | null);
+  useEffect(
+    () => () => {
+      if (document.activeElement === document.body) daDove?.focus();
+    },
+    [daDove],
+  );
+  return (
+    <div
+      className="avviso domanda"
+      role="alertdialog"
+      aria-labelledby="domanda-bozza"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") resta();
+      }}
+    >
+      <p id="domanda-bozza">
+        Ci sono modifiche non salvate: proseguendo vanno perse. Per tenerle resta qui e salva.
+      </p>
+      <span className="conferma-in-riga">
+        {/* Il fuoco va sulla risposta che non fa danni, e porta la domanda sotto gli occhi. */}
+        <button type="button" autoFocus onClick={resta}>
+          Resta qui
+        </button>
+        <button type="button" className="pericolo" onClick={prosegui}>
+          Prosegui senza salvare
+        </button>
+      </span>
     </div>
   );
 }

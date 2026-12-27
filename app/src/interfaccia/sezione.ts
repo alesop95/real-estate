@@ -8,6 +8,7 @@
 // produrrebbe sei elenchi caricati sei volte e sei selezioni che si perdono passando da un'area
 // all'altra.
 
+import type { Particella, RicercaParticella, SchedaParticella } from "../condiviso/catasto";
 import type { Immobile, ImmobileInviato } from "../condiviso/immobile";
 import type { LivelloPiattaforma, Ruolo } from "../condiviso/ruoli";
 
@@ -32,6 +33,33 @@ export interface ProprietaSezione {
 }
 
 /**
+ * Da dove l'area immobile prende i dati di particella.
+ *
+ * E' un'aggiunta al contratto della sola area immobile, e non il cliente: due domande gia' legate
+ * all'organizzazione aperta, con cui non si puo' fare altro.
+ */
+export interface FonteCatasto {
+  cerca: (ricerca: RicercaParticella) => Promise<Particella[]>;
+  leggi: (fid: string) => Promise<SchedaParticella>;
+}
+
+/**
+ * Che cosa riceve il portafoglio, che e' una delle sei aree ma lavora su tutti gli immobili.
+ *
+ * Non riusa `ProprietaSezione` perche' la sua materia non e' l'immobile aperto: e' il confronto fra
+ * tutti. Riceve l'elenco gia' caricato dal guscio, un gesto per aprirne uno e uno per crearne, e
+ * non riceve il cliente, per la stessa ragione delle altre cinque.
+ */
+export interface ProprietaPortafoglio {
+  immobili: readonly Immobile[];
+  ruolo: Ruolo;
+  /** Apre l'immobile e porta alla sua scheda. */
+  apri: (id: string) => void;
+  /** Crea un immobile nuovo senza toccare quello aperto: serve all'importazione del registro. */
+  crea: (corpo: ImmobileInviato) => Promise<Immobile>;
+}
+
+/**
  * Che cosa riceve la schermata di amministrazione, che non e' una delle sei aree.
  *
  * Ha un contratto proprio e non riusa quello sopra, e la differenza non e' burocratica: le sei
@@ -50,4 +78,6 @@ export interface ProprietaAmministrazione {
   ruolo: Ruolo | null;
   /** Il livello sulla piattaforma, o null per la stragrande maggioranza di chi entra. */
   livello: LivelloPiattaforma | null;
+  /** Dopo aver cambiato membri o organizzazioni, perche' il guscio rilegga le appartenenze. */
+  cambiate?: () => Promise<void>;
 }

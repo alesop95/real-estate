@@ -126,7 +126,6 @@ describe("le verifiche di un immobile", () => {
     const scheda = schedaNuova();
     const unite = verificheInScheda(scheda);
     expect(unite.length).toBe(VERIFICHE.length);
-    expect(unite.every((v) => v.intatta)).toBe(true);
     expect(verificheAperte(scheda)).toBe(
       VERIFICHE.filter((v) => v.statoIniziale === "da fare" || v.statoIniziale === "in corso").length,
     );

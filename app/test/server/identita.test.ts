@@ -108,6 +108,16 @@ describe("verifica del token di Access", () => {
     expect((await verificaToken(appena, [pubblica], { aud: AUD, iss: EMITTENTE, adesso: ADESSO })).valido).toBe(true);
   });
 
+  it("rifiuta senza sollevare un token malformato", async () => {
+    const { privata, pubblica } = await coppiaDiChiavi();
+    const [intestazione, corpo] = (await firma(privata, caricoValido)).split(".");
+    const nullo = base64url("null");
+    for (const token of [`${intestazione}.${corpo}.a`, `${nullo}.${corpo}.AAAA`, `${intestazione}.${nullo}.AAAA`]) {
+      const esito = await verificaToken(token, [pubblica], { aud: AUD, iss: EMITTENTE, adesso: ADESSO });
+      expect(esito.valido).toBe(false);
+    }
+  });
+
   it("rifiuta un token per cui non esiste la chiave dichiarata", async () => {
     const { privata, pubblica } = await coppiaDiChiavi();
     const token = await firma(privata, caricoValido, "chiave-sconosciuta");

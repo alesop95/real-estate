@@ -41,6 +41,12 @@ describe("l'area immobile", () => {
     expect(salva).not.toHaveBeenCalled();
   });
 
+  it("a un lettore senza immobile aperto non mostra un modulo che non puo' usare", () => {
+    render(<SezioneImmobile immobile={null} ruolo="lettore" salva={salvataggioFinto().salva} rimuovi={null} />);
+    expect(screen.getByText(/Scegli un immobile dall'elenco/)).toBeTruthy();
+    expect(screen.queryByLabelText("Titolo")).toBeNull();
+  });
+
   it("a un membro non offre la cancellazione, che e' dell'amministratore", () => {
     const { salva } = salvataggioFinto();
     const { rerender } = render(
@@ -63,12 +69,27 @@ describe("l'area immobile", () => {
     expect(screen.getByRole("button", { name: "Elimina" })).toBeTruthy();
   });
 
+  it("elimina solo dopo la conferma, e un rifiuto si legge", async () => {
+    const { salva } = salvataggioFinto();
+    const rimuovi = vi.fn(async () => {
+      throw new Error("il server ha rifiutato");
+    });
+    render(<SezioneImmobile immobile={immobileFinto()} ruolo="amministratore" salva={salva} rimuovi={rimuovi} />);
+    fireEvent.click(screen.getByRole("button", { name: "Elimina" }));
+    expect(rimuovi).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Annulla" }));
+    fireEvent.click(screen.getByRole("button", { name: "Elimina" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Confermi/ }));
+    expect(await screen.findByText(/il server ha rifiutato/)).toBeTruthy();
+    expect(rimuovi).toHaveBeenCalledTimes(1);
+  });
+
   it("applica la regola condivisa prima di chiamare il server", async () => {
     const { salva } = salvataggioFinto();
     render(<SezioneImmobile immobile={null} ruolo="membro" salva={salva} rimuovi={null} />);
     fireEvent.click(screen.getByRole("button", { name: /Crea immobile/ }));
     // Il titolo manca: l'errore arriva dal modulo condiviso, senza un giro di rete.
-    expect(await screen.findByText("titolo: non puo' essere vuoto")).toBeTruthy();
+    expect(await screen.findByText("titolo: non può essere vuoto")).toBeTruthy();
     expect(salva).not.toHaveBeenCalled();
   });
 
@@ -165,7 +186,7 @@ describe("il ciclo di bozza, comune a tutte le aree", () => {
     await waitFor(() => expect(salva).toHaveBeenCalled());
     const salvato = immobileFinto({ aggiornato_il: "2026-09-14T12:00:00.000Z" });
     rerender(<SezioneImmobile immobile={salvato} ruolo="membro" salva={salva} rimuovi={null} />);
-    expect(await screen.findByText(/^Salvato alle/)).toBeTruthy();
+    expect(await screen.findByText(/^Salvato il/)).toBeTruthy();
   });
 });
 

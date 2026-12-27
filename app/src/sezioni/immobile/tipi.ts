@@ -12,6 +12,7 @@
 // tutte le altre aree. Qui restano i tipi che esistono soltanto dentro questa schermata: la
 // scheda su cui si lavora, la riga di verifica come la si mostra, e i numeri che si leggono.
 
+import type { SchedaParticella } from "../../condiviso/catasto";
 import type { EsitoVerifica, RegimeAcquisto } from "../../condiviso/ipotesi";
 import type { StatoVerifica } from "../../condiviso/verifiche.generate";
 
@@ -28,8 +29,13 @@ export interface Scheda {
   rendita_catastale: number;
   stato: string;
   regime: RegimeAcquisto;
-  /** Per chiave di verifica, e solo per quelle che qualcuno ha toccato. */
-  verifiche: Record<string, EsitoVerifica>;
+  /**
+   * Per chiave di verifica, e solo per quelle che qualcuno ha toccato. Di una mai salvata c'e' il
+   * solo campo scritto: riempire l'altro cancellerebbe cio' che un collega vi scrive intanto.
+   */
+  verifiche: Record<string, Partial<EsitoVerifica>>;
+  /** I dati di particella scelti per questo immobile, o null finche' nessuno li ha chiesti. */
+  catasto: SchedaParticella | null;
 }
 
 /** Una verifica del catalogo, unita allo stato che ha su questo immobile. */
@@ -42,8 +48,6 @@ export interface VerificaInScheda {
   chi: string;
   stato: StatoVerifica;
   note: string;
-  /** Vero se lo stato e' quello iniziale del catalogo e nessuno l'ha ancora toccato. */
-  intatta: boolean;
 }
 
 /** I numeri che l'area immobile puo' calcolare da sola, senza assumere nulla di altre aree. */

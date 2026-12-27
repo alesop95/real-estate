@@ -20,8 +20,8 @@
 // un'organizzazione toccano i dati e chiedono un ruolo; quelle di piattaforma toccano il registro
 // delle organizzazioni e chiedono un livello. Le due non si sommano e non si implicano, ed e' la
 // scelta di sostanza: un superamministratore puo' creare l'organizzazione di un cliente e
-// nominarne l'amministratore, e non puo' leggerne gli immobili. Se vuole vederli deve aggiungersi
-// fra i membri, e quell'aggiunta lascia una riga. Non e' impossibilita', e' tracciabilita': la
+// nominarne l'amministratore, e non puo' leggerne gli immobili. Se vuole vederli deve farsi
+// aggiungere fra i membri da un amministratore, e quell'aggiunta lascia una riga. Non e' impossibilita', e' tracciabilita': la
 // differenza va detta, perche' chi compra il prodotto ha diritto di sapere quale delle due gli si
 // sta promettendo.
 
@@ -88,6 +88,16 @@ export type GestorePiattaforma = (
   contesto: ContestoPiattaforma,
   c: Context,
 ) => Promise<Response> | Response;
+
+/**
+ * Il valore di un segmento del percorso, vuoto se la rotta non lo dichiara.
+ *
+ * Un segmento assente diventa la stringa vuota e non un'eccezione: nessuna riga ha quell'
+ * identificativo, quindi il gestore risponde "non trovato", che e' la risposta giusta.
+ */
+export function parametro(c: Context, nome: string): string {
+  return c.req.param(nome) ?? "";
+}
 
 /**
  * Appartenenza di una persona a un'organizzazione, oppure null.
