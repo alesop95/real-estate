@@ -16,13 +16,12 @@
 // che il generatore emette da `parametri.py`. Un'aliquota copiata a mano e' il primo
 // posto in cui le due implementazioni divergono in silenzio.
 
-import { costi, finanza, imposteTrasferimento, imu as imuP, irpef, locazione, mutuo as mutuoP, plusvalenza } from "./parametri.generati";
+import { costi, imposteTrasferimento, imu as imuP, irpef, locazione, mutuo as mutuoP, plusvalenza } from "./parametri.generati";
 import type {
   Acquirente,
   ContoEconomico,
   CostoOperazione,
   EffettoInflazione,
-  EsitoConfronto,
   Finanziamento,
   Gestione,
   Immobile,
@@ -71,14 +70,21 @@ export function baseImponibileRegistro(immobile: Immobile, acquirente: Acquirent
   return valoreCatastale(immobile.rendita_catastale, agevolazioneApplicabile(immobile, acquirente));
 }
 
+/** Aliquota proporzionale dovuta al rogito: IVA se vende un'impresa, registro altrimenti. */
+export function aliquotaTrasferimento(immobile: Immobile, acquirente: Acquirente): number {
+  const t = imposteTrasferimento;
+  const primaCasa = agevolazioneApplicabile(immobile, acquirente);
+  if (!immobile.venditore_impresa) return primaCasa ? t.registroPrimaCasa : t.registroOrdinario;
+  if (primaCasa) return t.ivaPrimaCasa;
+  return CATEGORIE_LUSSO.includes(immobile.categoria) ? t.ivaLusso : t.ivaOrdinaria;
+}
+
 /** Imposte dovute al rogito nei quattro casi rilevanti. */
 export function imposteAcquisto(immobile: Immobile, acquirente: Acquirente): ImposteAcquisto {
   const t = imposteTrasferimento;
-  const diLusso = t.categorieEsclusePrimaCasa.includes(immobile.categoria);
-  const primaCasa = agevolazioneApplicabile(immobile, acquirente);
+  const aliquota = aliquotaTrasferimento(immobile, acquirente);
 
   if (immobile.venditore_impresa) {
-    const aliquota = primaCasa ? t.ivaPrimaCasa : diLusso ? t.ivaLusso : t.ivaOrdinaria;
     // In regime IVA la base e' sempre il prezzo pattuito: il prezzo-valore non si
     // applica, perche' e' una regola dell'imposta di registro.
     const iva = immobile.prezzo * aliquota;
@@ -94,7 +100,6 @@ export function imposteAcquisto(immobile: Immobile, acquirente: Acquirente): Imp
   }
 
   const imponibile = baseImponibileRegistro(immobile, acquirente);
-  const aliquota = primaCasa ? t.registroPrimaCasa : t.registroOrdinario;
   const registro = Math.max(imponibile * aliquota, t.registroMinimo);
   return {
     imponibile,
@@ -315,6 +320,14 @@ export function impostaSulCanone(canoneAnnuo: number, regime: Regime, redditoAlt
   return marginale + addizionali + registro / 2;
 }
 
+/** Il moltiplicatore della rendita per l'IMU, che dipende dalla categoria catastale. */
+function moltiplicatoreImu(categoria: string): number {
+  if (categoria === "A/10") return imuP.moltiplicatoreA10D5;
+  if (categoria === "C/1") return imuP.moltiplicatoreC1;
+  if (categoria.startsWith("B/") || ["C/3", "C/4", "C/5"].includes(categoria)) return imuP.moltiplicatoreGruppoB;
+  return imuP.moltiplicatoreGruppoA;
+}
+
 /** IMU dovuta sull'immobile. */
 export function imuAnnua(
   rendita: number,
@@ -324,9 +337,9 @@ export function imuAnnua(
   canoneConcordato = false,
   comodato = false,
 ): number {
-  const diLusso = categoria === "A/1" || categoria === "A/8" || categoria === "A/9";
+  const diLusso = CATEGORIE_LUSSO.includes(categoria);
   if (abitazionePrincipale && !diLusso) return 0;
-  let base = rendita * imuP.rivalutazioneRendita * imuP.moltiplicatoreGruppoA;
+  let base = rendita * imuP.rivalutazioneRendita * moltiplicatoreImu(categoria);
   if (comodato) base *= imuP.riduzioneComodato;
   let imposta = base * aliquota;
   if (abitazionePrincipale && diLusso) {
@@ -358,7 +371,9 @@ export function contoEconomico(immobile: Immobile, gestione: Gestione, redditoAl
 
   const effettivo = potenziale - sfitto - morosita;
   const concordato = gestione.regime.includes("concordato");
-  const condominio = gestione.condominio_annuo * gestione.quota_condominio_a_carico_proprietario;
+  // Sulla breve non c'e' un inquilino su cui ripartire gli oneri accessori, come nel foglio.
+  const quotaCondominio = breve ? 1 : gestione.quota_condominio_a_carico_proprietario;
+  const condominio = gestione.condominio_annuo * quotaCondominio;
   const manutenzione = immobile.prezzo * gestione.manutenzione_su_valore;
   const assicurazione = gestione.assicurazione_annua;
   const imu = imuAnnua(immobile.rendita_catastale, gestione.aliquota_imu, immobile.categoria, false, concordato);
@@ -572,58 +587,4 @@ export function plusvalenzaSuRivendita(
   const soglia = superbonus ? plusvalenza.anniImponibilitaSuperbonus : plusvalenza.anniImponibilitaOrdinaria;
   if (anniPossesso >= soglia || abitazionePrincipale) return { lorda: plus, imposta: 0 };
   return { lorda: plus, imposta: plus * plusvalenza.impostaSostitutiva };
-}
-
-// ---------------------------------------------------------------------------
-// Confronto fra comprare e restare in affitto investendo la differenza
-// ---------------------------------------------------------------------------
-
-/**
- * Confronta il patrimonio finale nei due scenari, a parita' di esborso.
- *
- * Chi compra immobilizza l'anticipo e paga rata e costi ricorrenti; chi affitta investe
- * l'anticipo e ogni anno investe o disinveste la differenza fra quanto avrebbe speso
- * comprando e quanto spende in affitto. Alla fine si confrontano il valore dell'immobile al
- * netto del debito residuo e il valore del portafoglio al netto dell'imposta sul capital gain.
- */
-export function confrontoCompraOAffitta(
-  costo: CostoOperazione,
-  finanziamento: Finanziamento,
-  canoneAlternativoMensile: number,
-  anni: number,
-  rivalutazioneImmobile: number = finanza.inflazioneAttesa,
-  rendimentoPortafoglio: number = finanza.rendimentoPortafoglioLordo,
-  tassazionePortafoglio: number = finanza.tassazioneRenditeFinanziarie,
-  costiRicorrentiProprietario = 0,
-  inflazioneCanone: number = finanza.inflazioneAttesa,
-): EsitoConfronto {
-  const rataMensile = rataFrancese(finanziamento.importo, finanziamento.tasso_annuo, finanziamento.durata_anni);
-  const piano = pianoAmmortamento(finanziamento.importo, finanziamento.tasso_annuo, finanziamento.durata_anni);
-
-  const valoreImmobile = costo.prezzo * Math.pow(1 + rivalutazioneImmobile, anni);
-  const ratePagate = Math.min(anni * 12, piano.length);
-  const debitoResiduo = ratePagate ? piano[ratePagate - 1].debitoResiduo : finanziamento.importo;
-  const patrimonioComprando = valoreImmobile - debitoResiduo;
-
-  // Chi affitta parte investendo l'anticipo che l'altro ha immobilizzato.
-  let portafoglio = costo.esborsoIniziale;
-  let versato = costo.esborsoIniziale;
-  let canone = canoneAlternativoMensile * 12;
-  for (let anno = 1; anno <= anni; anno += 1) {
-    const uscitaProprietario = (anno * 12 <= piano.length ? rataMensile * 12 : 0) + costiRicorrentiProprietario;
-    const differenza = uscitaProprietario - canone;
-    portafoglio = portafoglio * (1 + rendimentoPortafoglio) + differenza;
-    versato += differenza;
-    canone *= 1 + inflazioneCanone;
-  }
-
-  const guadagno = Math.max(portafoglio - versato, 0);
-  const patrimonioAffittando = portafoglio - guadagno * tassazionePortafoglio;
-  const differenza = patrimonioComprando - patrimonioAffittando;
-  return {
-    patrimonioComprando,
-    patrimonioAffittando,
-    differenza,
-    convieneComprare: differenza > 0,
-  };
 }

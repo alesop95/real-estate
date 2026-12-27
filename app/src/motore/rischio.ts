@@ -19,6 +19,13 @@
 // quello di Wichura, cioe' AS 241, che e' anche quello che usa `statistics.NormalDist` di
 // Python: le due implementazioni coincidono percio' per costruzione, e non per fortuna.
 
+import { valutaOperazione } from "./analisi";
+import { aliquotaRegime, rataFrancese } from "./motore";
+import { costi as costiP } from "./parametri.generati";
+import type { Incertezze, IpotesiAnalisi, Operazione } from "./tipi";
+
+export type { Incertezze } from "./tipi";
+
 /** Un'estrazione grezza: il fattore comune, le quattro componenti proprie, l'evento. */
 export interface Estrazione {
   comune: number;
@@ -28,18 +35,6 @@ export interface Estrazione {
   rivalutazione: number;
   /** Uniforme in zero-uno, estremi esclusi. */
   evento: number;
-}
-
-/** Quanto ci si sbaglia nel prevedere. Gli stessi campi di `Incertezze` in Python. */
-export interface Incertezze {
-  vol_canone: number;
-  vol_sfitto: number;
-  vol_tasso: number;
-  vol_rivalutazione: number;
-  prob_morosita_grave: number;
-  mesi_persi_morosita: number;
-  /** Intensita' del fattore comune, letta come correlazione. Vedi ADR-023. */
-  correlazione: number;
 }
 
 /** Le grandezze deterministiche su cui la simulazione applica i propri scarti. */
@@ -67,6 +62,8 @@ export interface BaseSimulazione {
   manutenzione_su_valore: number;
   ristrutturazione_su_valore: number;
   ristrutturazione_anni: number;
+  /** La parte dei costi che e' una percentuale del ricavo e ne segue le variazioni. */
+  quota_costi_su_ricavo: number;
 }
 
 /** Un singolo scenario, dalle estrazioni efficaci fino al montante. */
@@ -218,15 +215,6 @@ function fra(valore: number, minimo: number, massimo: number): number {
   return Math.min(Math.max(valore, minimo), massimo);
 }
 
-/** Rata costante dell'ammortamento alla francese, con il caso a tasso nullo isolato. */
-function rataFrancese(importo: number, tassoAnnuo: number, durataAnni: number): number {
-  const n = durataAnni * 12;
-  if (n <= 0) return 0;
-  const i = tassoAnnuo / 12;
-  if (i === 0) return importo / n;
-  return (importo * i) / (1 - Math.pow(1 + i, -n));
-}
-
 /** Debito residuo dopo un certo numero di anni, con il limite a tasso nullo. */
 export function debitoResiduo(
   importo: number,
@@ -235,7 +223,8 @@ export function debitoResiduo(
   anniPagati: number,
 ): number {
   const n = durataAnni * 12;
-  if (importo <= 0 || n <= 0) return 0;
+  if (importo <= 0) return 0;
+  if (n <= 0) return importo;
   const pagate = Math.min(anniPagati, durataAnni) * 12;
   const i = tassoAnnuo / 12;
   if (i === 0) return importo * (1 - pagate / n);
@@ -246,6 +235,13 @@ export function debitoResiduo(
 // ---------------------------------------------------------------------------
 // Il singolo scenario
 // ---------------------------------------------------------------------------
+
+/** I costi operativi a un ricavo diverso da quello della base. */
+function costiOperativiA(base: BaseSimulazione, ricavo: number): number {
+  return (
+    base.ricavo_effettivo - base.noi_annuo + base.quota_costi_su_ricavo * (ricavo - base.ricavo_effettivo)
+  );
+}
 
 /**
  * Un solo scenario, dalle estrazioni grezze all'esito patrimoniale.
@@ -292,7 +288,7 @@ export function scenario(
     (canoneAnnuo - (canoneAnnuo / 12) * mesiSfitto) * (1 - base.morosita) - canonePerso,
   );
 
-  const costiOperativi = base.ricavo_effettivo - base.noi_annuo;
+  const costiOperativi = costiOperativiA(base, ricavoEffettivo);
   const noi = ricavoEffettivo - costiOperativi;
   const utileNetto = noi - ricavoEffettivo * base.aliquota_canone;
   const rataAnnua =
@@ -420,7 +416,7 @@ function cashFlowConLeve(base: BaseSimulazione, leve: Leve = {}): number {
   } = leve;
 
   const ricavo = base.ricavo_effettivo * canone;
-  let costi = (base.ricavo_effettivo - base.noi_annuo) * fattoreCosti;
+  let costi = costiOperativiA(base, ricavo) * fattoreCosti;
   // Il prezzo entra nei costi operativi attraverso manutenzione e accantonamento per la
   // ristrutturazione, che sono quote del valore: lo scostamento agisce su quelle due voci e
   // non sul prezzo, che a questo punto della catena e' gia' stato pagato.
@@ -476,6 +472,57 @@ export function tornado(
     const piu = cashFlowConLeve(base, { [leva]: su });
     return { variabile, meno, piu, ampiezza: Math.abs(piu - meno) };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Costruzione della base dall'operazione
+// ---------------------------------------------------------------------------
+
+/**
+ * La base della simulazione per il regime scelto davvero.
+ *
+ * Il foglio tassa ogni scenario con la cedolare sul canone libero; qui vale il regime
+ * dichiarato, cosi' che il riferimento del tornado sia lo stesso cash flow che le altre aree
+ * mostrano. In IRPEF un'aliquota sola non esiste e si usa quella media sul canone. Sulla
+ * locazione breve il ricavo dichiarato e' gia' effettivo: entra come canone un dodicesimo dei
+ * ricavi annui, e sfitto e morosita' ordinaria valgono zero.
+ */
+export function baseDaOperazione(operazione: Operazione, analisi: IpotesiAnalisi): BaseSimulazione {
+  const v = valutaOperazione(operazione, analisi);
+  const { immobile, finanziamento, gestione } = operazione;
+  const breve = gestione.regime.startsWith("breve");
+  const effettivo = v.conto.canoneEffettivo;
+  let aliquota: number;
+  if (gestione.regime.startsWith("irpef")) {
+    aliquota = effettivo > 0 ? v.conto.imposta / effettivo : 0;
+  } else {
+    aliquota = aliquotaRegime(gestione.regime);
+  }
+  return {
+    canone_mensile: breve ? gestione.ricavi_lordi_brevi_annui / 12 : gestione.canone_mensile,
+    ricavo_effettivo: effettivo,
+    noi_annuo: v.conto.noi,
+    costo_totale: v.costo.costoTotale,
+    esborso: v.costo.esborsoIniziale,
+    prezzo: immobile.prezzo,
+    mesi_sfitto: breve ? 0 : gestione.mesi_sfitto_annui,
+    morosita: breve ? 0 : gestione.morosita,
+    aliquota_canone: aliquota,
+    tasso: finanziamento.tasso_annuo,
+    durata_anni: finanziamento.durata_anni,
+    mutuo_importo: finanziamento.importo,
+    rivalutazione: analisi.rivalutazione_immobile,
+    orizzonte_anni: analisi.orizzonte_anni,
+    costi_vendita: analisi.costi_vendita,
+    rendimento_portafoglio: analisi.rendimento_portafoglio,
+    rendimento_obiettivo: analisi.rendimento_obiettivo,
+    condominio_annuo: gestione.condominio_annuo,
+    quota_condominio: breve ? 1 : gestione.quota_condominio_a_carico_proprietario,
+    manutenzione_su_valore: gestione.manutenzione_su_valore,
+    ristrutturazione_su_valore: costiP.ristrutturazioneSuValore,
+    ristrutturazione_anni: costiP.anniFraRistrutturazioni,
+    quota_costi_su_ricavo: gestione.gestione_su_canone + (breve ? gestione.costi_variabili_brevi : 0),
+  };
 }
 
 // ---------------------------------------------------------------------------

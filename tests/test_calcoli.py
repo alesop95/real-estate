@@ -13,6 +13,7 @@ Si eseguono con `python -m pytest tests` dalla radice del progetto, oppure con
 from __future__ import annotations
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -172,6 +173,16 @@ def test_irpef_ordinaria_include_registro_e_addizionali():
     assert round(imposta, 2) == round(atteso, 2)
 
 
+def test_irpef_concordata_tassa_il_66_e_mezzo_per_cento():
+    """Il 95 per cento ridotto di un altro 30, art. 8 legge 431/1998: non il 75 di Venezia."""
+    assert abs(1 - P.LOCAZIONE.abbattimento_forfettario_concordato - 0.95 * 0.70) < 1e-12
+    imposta = C.imposta_sul_canone(6_000, "irpef_concordato", reddito_altro=10_000)
+    imponibile = 3_990
+    addizionali = P.IRPEF.addizionale_regionale_tipica + P.IRPEF.addizionale_comunale_tipica
+    # Il registro sul 70 per cento del canone darebbe 84 euro, per metà a carico del locatore.
+    assert abs(imposta - (imponibile * (0.23 + addizionali) + 84 / 2)) < 1e-9
+
+
 def test_imu_esente_su_abitazione_principale_non_di_lusso():
     assert C.imu_annua(450, categoria="A/3", abitazione_principale=True) == 0.0
 
@@ -179,6 +190,15 @@ def test_imu_esente_su_abitazione_principale_non_di_lusso():
 def test_imu_dovuta_su_immobile_locato():
     atteso = 450 * 1.05 * 160 * P.IMU.aliquota_base
     assert round(C.imu_annua(450, categoria="A/3"), 2) == round(atteso, 2)
+
+
+def test_imu_usa_il_moltiplicatore_della_categoria():
+    # Art. 1 comma 745 legge 160/2019, scritto qui come numeri e non letto dai parametri.
+    attesi = {"A/2": 160, "A/10": 80, "A/11": 160, "B/1": 140, "C/1": 55, "C/2": 160, "C/3": 140,
+              "C/4": 140, "C/5": 140, "C/6": 160, "C/7": 160, "": 160}
+    for categoria, moltiplicatore in attesi.items():
+        atteso = 1_000 * 1.05 * moltiplicatore * 0.0086
+        assert round(C.imu_annua(1_000, categoria=categoria, aliquota=0.0086), 6) == round(atteso, 6), categoria
 
 
 def test_imu_ridotta_con_canone_concordato():
@@ -270,9 +290,10 @@ def test_confronto_reagisce_al_rendimento_del_portafoglio():
     """Alzando il rendimento atteso del portafoglio l'alternativa migliora: se non
     lo facesse, il confronto non starebbe misurando quello che dichiara."""
     immobile, acquirente, finanziamento = caso_di_riferimento()
-    costo = C.costo_operazione(immobile, acquirente, finanziamento)
-    basso = C.confronto_compra_o_affitta(costo, finanziamento, 550, 20, rendimento_portafoglio=0.02)
-    alto = C.confronto_compra_o_affitta(costo, finanziamento, 550, 20, rendimento_portafoglio=0.08)
+    operazione = C.Operazione(immobile, acquirente, finanziamento, C.Gestione())
+    ipotesi = C.IpotesiAnalisi(orizzonte_anni=20, canone_alternativo_mensile=550)
+    basso = C.confronto_compra_o_affitta(operazione, replace(ipotesi, rendimento_portafoglio=0.02))
+    alto = C.confronto_compra_o_affitta(operazione, replace(ipotesi, rendimento_portafoglio=0.08))
     assert alto.patrimonio_affittando > basso.patrimonio_affittando
     assert alto.differenza < basso.differenza
 

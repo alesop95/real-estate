@@ -518,7 +518,7 @@
    0.134196
   ]
  ],
- "casi": 52,
+ "casi": 54,
  "vettori": [
   {
    "n": 1,
@@ -545,7 +545,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -736,7 +737,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -927,7 +929,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -1118,7 +1121,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -1309,7 +1313,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -1500,7 +1505,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -1691,7 +1697,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -1882,7 +1889,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -2073,7 +2081,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -2264,7 +2273,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -2455,7 +2465,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -2646,7 +2657,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -2837,7 +2849,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -3028,7 +3041,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -3219,7 +3233,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -3410,7 +3425,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -3601,7 +3617,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -3792,7 +3809,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -3983,7 +4001,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -4174,7 +4193,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -4365,7 +4385,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -4556,7 +4577,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -4747,7 +4769,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -4938,7 +4961,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -5129,7 +5153,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -5320,7 +5345,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -5511,7 +5537,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -5702,7 +5729,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -5893,7 +5921,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -6084,7 +6113,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -6275,7 +6305,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -6466,7 +6497,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -6657,7 +6689,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -6848,7 +6881,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -7039,7 +7073,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -7230,7 +7265,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -7421,7 +7457,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -7612,7 +7649,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -7803,7 +7841,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -7834,19 +7873,19 @@
       "migliore5": 0.014195058537824882
      },
      "patrimonioFinale": {
-      "peggiore5": 143684.2473415612,
-      "mediana": 185467.0948161025,
-      "migliore5": 253802.7599463013
+      "peggiore5": 53684.2473415612,
+      "mediana": 95467.0948161025,
+      "migliore5": 163802.7599463013
      },
      "montante": {
-      "peggiore5": 119385.93549975537,
-      "mediana": 214335.29866447544,
-      "migliore5": 332978.6156940304
+      "peggiore5": 29385.93549975537,
+      "mediana": 124335.29866447544,
+      "migliore5": 242978.6156940304
      },
      "probCashNegativo": 0.203125,
      "probSottoObiettivo": 1.0,
-     "probPerditaCapitale": 0.0,
-     "probBatteAlternativa": 0.78125
+     "probPerditaCapitale": 0.015625,
+     "probBatteAlternativa": 0.265625
     },
     "scenari": [
      {
@@ -7866,9 +7905,9 @@
       "rataAnnua": 0.0,
       "cashFlow": 1354.7315879044745,
       "valoreFinale": 242094.3698911639,
-      "debitoResiduo": 0.0,
-      "patrimonioFinale": 234831.53879442898,
-      "montante": 309158.22625000135,
+      "debitoResiduo": 90000.0,
+      "patrimonioFinale": 144831.53879442898,
+      "montante": 219158.22625000135,
       "rendimentoNetto": 0.010297716858570078
      },
      {
@@ -7888,9 +7927,9 @@
       "rataAnnua": 0.0,
       "cashFlow": 1013.561869844403,
       "valoreFinale": 244008.0729231766,
-      "debitoResiduo": 0.0,
-      "patrimonioFinale": 236687.8307354813,
-      "montante": 292296.4081019688,
+      "debitoResiduo": 90000.0,
+      "patrimonioFinale": 146687.8307354813,
+      "montante": 202296.4081019688,
       "rendimentoNetto": 0.007704384578826611
      },
      {
@@ -7910,9 +7949,9 @@
       "rataAnnua": 0.0,
       "cashFlow": 457.3035540285923,
       "valoreFinale": 200289.04440308502,
-      "debitoResiduo": 0.0,
-      "patrimonioFinale": 194280.37307099247,
-      "montante": 219370.10939668177,
+      "debitoResiduo": 90000.0,
+      "patrimonioFinale": 104280.37307099247,
+      "montante": 129370.10939668176,
       "rendimentoNetto": 0.00347610003328298
      }
     ],
@@ -7994,7 +8033,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -8185,7 +8225,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -8376,7 +8417,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -8567,7 +8609,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -8758,7 +8801,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -8949,7 +8993,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -9140,7 +9185,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 0
+     "ristrutturazione_anni": 0,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -9331,7 +9377,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -9522,7 +9569,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -9713,7 +9761,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 1.0,
@@ -9904,7 +9953,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -10095,7 +10145,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -10286,7 +10337,8 @@
      "quota_condominio": 0.4,
      "manutenzione_su_valore": 0.01,
      "ristrutturazione_su_valore": 0.3333333333333333,
-     "ristrutturazione_anni": 40
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.0
     },
     "incertezze": {
      "vol_canone": 0.1,
@@ -10450,6 +10502,390 @@
      }
     ],
     "cashFlowRiferimento": -4550.043003943665
+   }
+  },
+  {
+   "n": 53,
+   "ingresso": {
+    "base": {
+     "canone_mensile": 500.0,
+     "ricavo_effettivo": 5335.0,
+     "noi_annuo": 1804.84,
+     "costo_totale": 131556.5,
+     "esborso": 41556.5,
+     "prezzo": 120000.0,
+     "mesi_sfitto": 1.0,
+     "morosita": 0.03,
+     "aliquota_canone": 0.21,
+     "tasso": 0.032,
+     "durata_anni": 25,
+     "mutuo_importo": 90000.0,
+     "rivalutazione": 0.02,
+     "orizzonte_anni": 25,
+     "costi_vendita": 0.03,
+     "rendimento_portafoglio": 0.06,
+     "rendimento_obiettivo": 0.04,
+     "condominio_annuo": 1200.0,
+     "quota_condominio": 0.4,
+     "manutenzione_su_valore": 0.01,
+     "ristrutturazione_su_valore": 0.3333333333333333,
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.1
+    },
+    "incertezze": {
+     "vol_canone": 0.1,
+     "vol_sfitto": 1.5,
+     "vol_tasso": 0.0,
+     "vol_rivalutazione": 0.04,
+     "prob_morosita_grave": 0.05,
+     "mesi_persi_morosita": 12.0,
+     "correlazione": 0.3
+    }
+   },
+   "atteso": {
+    "sintesi": {
+     "estrazioni": 64,
+     "cashFlow": {
+      "peggiore5": -5801.366484986285,
+      "mediana": -4734.212783021021,
+      "migliore5": -3516.8228383909586
+     },
+     "utileNetto": {
+      "peggiore5": -566.833481042621,
+      "mediana": 500.3202209226438,
+      "migliore5": 1717.710165552706
+     },
+     "rendimentoNetto": {
+      "peggiore5": -0.004308669514943169,
+      "mediana": 0.003803082484884014,
+      "migliore5": 0.013056824752503342
+     },
+     "patrimonioFinale": {
+      "peggiore5": 143684.2473415612,
+      "mediana": 185467.0948161025,
+      "migliore5": 253802.7599463013
+     },
+     "montante": {
+      "peggiore5": -160856.68820038225,
+      "mediana": -72883.45919813789,
+      "migliore5": 35302.391700184
+     },
+     "probCashNegativo": 1.0,
+     "probSottoObiettivo": 1.0,
+     "probPerditaCapitale": 0.0,
+     "probBatteAlternativa": 0.0
+    },
+    "scenari": [
+     {
+      "zCanone": 0.6244107788604855,
+      "zSfitto": -1.0290404841930276,
+      "zTasso": -0.18727181153693517,
+      "zRivalutazione": 1.0589008805400288,
+      "zEvento": 0.7788438398177943,
+      "morositaGrave": false,
+      "canoneAnnuo": 6374.646467316292,
+      "mesiSfitto": 0.0,
+      "tasso": 0.032,
+      "rivalutazione": 0.028471207044320233,
+      "ricavoEffettivo": 6183.407073296803,
+      "noi": 2568.406365967123,
+      "utileNetto": 1269.8908805747942,
+      "rataAnnua": 5234.533003943665,
+      "cashFlow": -3964.6421233688707,
+      "valoreFinale": 242094.3698911639,
+      "debitoResiduo": 0.0,
+      "patrimonioFinale": 234831.53879442898,
+      "montante": 17313.383458101714,
+      "rendimentoNetto": 0.009652817463027628
+     },
+     {
+      "zCanone": -0.11761740431423162,
+      "zSfitto": -1.3146257553883378,
+      "zTasso": -1.5052328059733042,
+      "zRivalutazione": 1.0993966368825,
+      "zEvento": -0.8153751767428987,
+      "morositaGrave": false,
+      "canoneAnnuo": 5929.429557411461,
+      "mesiSfitto": 0.0,
+      "tasso": 0.032,
+      "rivalutazione": 0.028795173095060002,
+      "ricavoEffettivo": 5751.5466706891175,
+      "noi": 2179.732003620206,
+      "utileNetto": 971.9072027754912,
+      "rataAnnua": 5234.533003943665,
+      "cashFlow": -4262.625801168174,
+      "valoreFinale": 244008.0729231766,
+      "debitoResiduo": 0.0,
+      "patrimonioFinale": 236687.8307354813,
+      "montante": 2820.9463340039365,
+      "rendimentoNetto": 0.007387755092112447
+     },
+     {
+      "zCanone": -1.1522953255948938,
+      "zSfitto": -0.5082907618694088,
+      "zTasso": -1.5951154829772791,
+      "zRivalutazione": 0.08777120931293131,
+      "zEvento": 2.1225762972723556,
+      "morositaGrave": false,
+      "canoneAnnuo": 5308.622804643064,
+      "mesiSfitto": 0.2375638571958868,
+      "tasso": 0.032,
+      "rivalutazione": 0.020702169674503453,
+      "ricavoEffettivo": 5047.422220289357,
+      "noi": 1546.0199982604213,
+      "utileNetto": 486.06133199965643,
+      "rataAnnua": 5234.533003943665,
+      "cashFlow": -4748.471671944008,
+      "valoreFinale": 200289.04440308502,
+      "debitoResiduo": 0.0,
+      "patrimonioFinale": 194280.37307099247,
+      "montante": -66242.20793573899,
+      "rendimentoNetto": 0.0036946964384097815
+     }
+    ],
+    "tornado": [
+     {
+      "variabile": "Canone",
+      "meno": -4918.158003943665,
+      "piu": -4181.9280039436635,
+      "ampiezza": 736.2300000000014
+     },
+     {
+      "variabile": "Costi operativi",
+      "meno": -4197.027003943665,
+      "piu": -4903.059003943665,
+      "ampiezza": 706.0320000000002
+     },
+     {
+      "variabile": "Tasso del mutuo",
+      "meno": -4369.839354613872,
+      "piu": -4733.8358663825675,
+      "ampiezza": 363.9965117686952
+     },
+     {
+      "variabile": "Importo del mutuo",
+      "meno": -4026.5897035492985,
+      "piu": -5073.496304338032,
+      "ampiezza": 1046.9066007887336
+     },
+     {
+      "variabile": "Durata del mutuo",
+      "meno": -4848.605217480426,
+      "piu": -4186.021057502969,
+      "ampiezza": 662.5841599774576
+     },
+     {
+      "variabile": "Prezzo",
+      "meno": -4330.043003943665,
+      "piu": -4770.043003943665,
+      "ampiezza": 440.0
+     },
+     {
+      "variabile": "Aliquota sul canone",
+      "meno": -4438.008003943664,
+      "piu": -4662.078003943665,
+      "ampiezza": 224.07000000000062
+     },
+     {
+      "variabile": "Spese condominiali",
+      "meno": -4502.043003943665,
+      "piu": -4598.043003943665,
+      "ampiezza": 96.0
+     }
+    ],
+    "cashFlowRiferimento": -4550.043003943665
+   }
+  },
+  {
+   "n": 54,
+   "ingresso": {
+    "base": {
+     "canone_mensile": 500.0,
+     "ricavo_effettivo": 5335.0,
+     "noi_annuo": 1804.84,
+     "costo_totale": 131556.5,
+     "esborso": 41556.5,
+     "prezzo": 120000.0,
+     "mesi_sfitto": 1.0,
+     "morosita": 0.03,
+     "aliquota_canone": 0.21,
+     "tasso": 0.032,
+     "durata_anni": 25,
+     "mutuo_importo": 0.0,
+     "rivalutazione": 0.02,
+     "orizzonte_anni": 25,
+     "costi_vendita": 0.03,
+     "rendimento_portafoglio": 0.06,
+     "rendimento_obiettivo": 0.04,
+     "condominio_annuo": 1200.0,
+     "quota_condominio": 0.4,
+     "manutenzione_su_valore": 0.01,
+     "ristrutturazione_su_valore": 0.3333333333333333,
+     "ristrutturazione_anni": 40,
+     "quota_costi_su_ricavo": 0.35
+    },
+    "incertezze": {
+     "vol_canone": 1.0,
+     "vol_sfitto": 1.5,
+     "vol_tasso": 0.0,
+     "vol_rivalutazione": 0.04,
+     "prob_morosita_grave": 0.05,
+     "mesi_persi_morosita": 12.0,
+     "correlazione": 0.3
+    }
+   },
+   "atteso": {
+    "sintesi": {
+     "estrazioni": 64,
+     "cashFlow": {
+      "peggiore5": -1662.91,
+      "mediana": 459.66235598758766,
+      "migliore5": 5449.078125129275
+     },
+     "utileNetto": {
+      "peggiore5": -1662.91,
+      "mediana": 459.66235598758766,
+      "migliore5": 5449.078125129275
+     },
+     "rendimentoNetto": {
+      "peggiore5": -0.01264027243047664,
+      "mediana": 0.003494029987021452,
+      "migliore5": 0.04142006001322074
+     },
+     "patrimonioFinale": {
+      "peggiore5": 143684.2473415612,
+      "mediana": 185467.0948161025,
+      "migliore5": 253802.7599463013
+     },
+     "montante": {
+      "peggiore5": 77258.61359447389,
+      "mediana": 205902.11200981596,
+      "migliore5": 537903.6748896113
+     },
+     "probCashNegativo": 0.421875,
+     "probSottoObiettivo": 0.921875,
+     "probPerditaCapitale": 0.0,
+     "probBatteAlternativa": 0.59375
+    },
+    "scenari": [
+     {
+      "zCanone": 0.6244107788604855,
+      "zSfitto": -1.0290404841930276,
+      "zTasso": -0.18727181153693517,
+      "zRivalutazione": 1.0589008805400288,
+      "zEvento": 0.7788438398177943,
+      "morositaGrave": false,
+      "canoneAnnuo": 9746.464673162915,
+      "mesiSfitto": 0.0,
+      "tasso": 0.032,
+      "rivalutazione": 0.028471207044320233,
+      "ricavoEffettivo": 9454.070732968026,
+      "noi": 4482.235976429218,
+      "utileNetto": 2496.8811225059326,
+      "rataAnnua": 0.0,
+      "cashFlow": 2496.8811225059326,
+      "valoreFinale": 242094.3698911639,
+      "debitoResiduo": 0.0,
+      "patrimonioFinale": 234831.53879442898,
+      "montante": 371821.7030920545,
+      "rendimentoNetto": 0.018979534439620485
+     },
+     {
+      "zCanone": -0.11761740431423162,
+      "zSfitto": -1.3146257553883378,
+      "zTasso": -1.5052328059733042,
+      "zRivalutazione": 1.0993966368825,
+      "zEvento": -0.8153751767428987,
+      "morositaGrave": false,
+      "canoneAnnuo": 5294.295574114611,
+      "mesiSfitto": 0.0,
+      "tasso": 0.032,
+      "rivalutazione": 0.028795173095060002,
+      "ricavoEffettivo": 5135.466706891172,
+      "noi": 1675.143359479262,
+      "utileNetto": 596.6953510321159,
+      "rataAnnua": 0.0,
+      "cashFlow": 596.6953510321159,
+      "valoreFinale": 244008.0729231766,
+      "debitoResiduo": 0.0,
+      "patrimonioFinale": 236687.8307354813,
+      "montante": 269425.229979976,
+      "rendimentoNetto": 0.004535658451175852
+     },
+     {
+      "zCanone": -1.1522953255948938,
+      "zSfitto": -0.5082907618694088,
+      "zTasso": -1.5951154829772791,
+      "zRivalutazione": 0.08777120931293131,
+      "zEvento": 2.1225762972723556,
+      "morositaGrave": false,
+      "canoneAnnuo": 0.0,
+      "mesiSfitto": 0.2375638571958868,
+      "tasso": 0.032,
+      "rivalutazione": 0.020702169674503453,
+      "ricavoEffettivo": 0.0,
+      "noi": -1662.91,
+      "utileNetto": -1662.91,
+      "rataAnnua": 0.0,
+      "cashFlow": -1662.91,
+      "valoreFinale": 200289.04440308502,
+      "debitoResiduo": 0.0,
+      "patrimonioFinale": 194280.37307099247,
+      "montante": 103045.62742818173,
+      "rendimentoNetto": -0.01264027243047664
+     }
+    ],
+    "tornado": [
+     {
+      "variabile": "Canone",
+      "meno": 449.7500000000001,
+      "piu": 919.2300000000005,
+      "ampiezza": 469.48000000000036
+     },
+     {
+      "variabile": "Costi operativi",
+      "meno": 1037.5060000000003,
+      "piu": 331.47400000000016,
+      "ampiezza": 706.0320000000002
+     },
+     {
+      "variabile": "Tasso del mutuo",
+      "meno": 684.4900000000002,
+      "piu": 684.4900000000002,
+      "ampiezza": 0.0
+     },
+     {
+      "variabile": "Importo del mutuo",
+      "meno": 684.4900000000002,
+      "piu": 684.4900000000002,
+      "ampiezza": 0.0
+     },
+     {
+      "variabile": "Durata del mutuo",
+      "meno": 684.4900000000002,
+      "piu": 684.4900000000002,
+      "ampiezza": 0.0
+     },
+     {
+      "variabile": "Prezzo",
+      "meno": 904.4900000000002,
+      "piu": 464.49000000000024,
+      "ampiezza": 440.0
+     },
+     {
+      "variabile": "Aliquota sul canone",
+      "meno": 796.5250000000002,
+      "piu": 572.4550000000002,
+      "ampiezza": 224.07000000000005
+     },
+     {
+      "variabile": "Spese condominiali",
+      "meno": 732.4900000000002,
+      "piu": 636.4900000000002,
+      "ampiezza": 96.0
+     }
+    ],
+    "cashFlowRiferimento": 684.4900000000002
    }
   }
  ]

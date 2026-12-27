@@ -31,6 +31,11 @@ tutti i casi, e la suite TypeScript lo usa come ingresso invece di estrarre per 
 la stessa disciplina dei vettori del motore applicata a una funzione che ha una fonte di casualità:
 la si rende deterministica passandogliela, invece di sperare che due generatori coincidano.
 
+Il quarto pezzo, aggiunto il 25 dicembre 2026, sono i vettori del simulatore del mutuo, della surroga
+e delle funzioni di analisi, cioè regimi, proiezione, prezzo massimo, sensibilità e scenari. Stanno in
+un file proprio, una riga per caso, e delle tabelle lunghe registrano alcune righe scelte: un piano di
+trecento mesi sbagliato in un punto è sbagliato anche nell'ultima riga e nei totali.
+
 La tolleranza è dichiarata qui e non dopo aver visto gli scarti, che è la sola sequenza onesta:
 1e-9 in termini relativi sui valori di modulo maggiore di uno, 1e-9 in termini assoluti sotto. Non è
 una tolleranza di comodo: le due implementazioni eseguono le stesse operazioni nello stesso ordine su
@@ -67,6 +72,7 @@ from immobiliare import verifiche as V  # noqa: E402
 DESTINAZIONE_PARAMETRI = Path("app/src/motore/parametri.generati.ts")
 DESTINAZIONE_VETTORI = Path("app/test/vettori.generati.json")
 DESTINAZIONE_VETTORI_RISCHIO = Path("app/test/vettori.rischio.json")
+DESTINAZIONE_VETTORI_ANALISI = Path("app/test/vettori.analisi.json")
 DESTINAZIONE_VERIFICHE = Path("app/src/condiviso/verifiche.generate.ts")
 DESTINAZIONE_PREDEFINITI = Path("app/src/condiviso/predefiniti.generate.ts")
 
@@ -77,6 +83,8 @@ ESTRAZIONI_DI_RISCONTRO = 64
 # Di ogni caso si registrano per esteso i primi scenari, oltre alla sintesi: quando un vettore
 # fallisce, sapere quale colonna del singolo scenario ha divergato vale piu' di un percentile.
 SCENARI_REGISTRATI = 3
+# Le righe che si registrano di un piano o di una proiezione, oltre all'ultima.
+RIGHE_REGISTRATE = (0, 1, 12, 39)
 
 TOLLERANZA_RELATIVA = 1e-9
 TOLLERANZA_ASSOLUTA = 1e-9
@@ -103,6 +111,12 @@ def _cammello(nome: str) -> str:
 
 
 def _valore_ts(v) -> str:
+    if v is None:
+        return "null"
+    if dataclasses.is_dataclass(v):
+        return "{ " + ", ".join(
+            f"{c.name}: {_valore_ts(getattr(v, c.name))}" for c in dataclasses.fields(v)
+        ) + " }"
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, float) and math.isinf(v):
@@ -160,6 +174,17 @@ def genera_parametri() -> str:
             righe.append(f"  {_cammello(campo.name)}: {_valore_ts(valore)} as {_tipo_ts(valore)},")
         righe.append("} as const;")
         righe.append("")
+    righe += [
+        "// Da qui in poi le costanti e gli elenchi chiusi di src/immobiliare/calcoli.py.",
+        f"export const REGIMI = {_valore_ts(C.REGIMI)} as const;",
+        f"export const CONVERSIONI_TASSO = {_valore_ts(C.CONVERSIONI_TASSO)} as const;",
+        f"export const EFFETTI_RIMBORSO = {_valore_ts(C.EFFETTI_RIMBORSO)} as const;",
+        f"export const MESI_MASSIMI_SIMULAZIONE = {C.MESI_MASSIMI_SIMULAZIONE};",
+        f"export const GRADINI_MASSIMI = {C.GRADINI_MASSIMI};",
+        f"export const DEBITO_ESTINTO = {C.DEBITO_ESTINTO};",
+        f"export const ORIZZONTE_MASSIMO_ANNI = {C.ORIZZONTE_MASSIMO_ANNI};",
+        "",
+    ]
     return "\n".join(righe)
 
 
@@ -176,9 +201,12 @@ def genera_parametri() -> str:
 # in app/src/condiviso/immobile.ts, dove descrivono un record da compilare e non un ingresso
 # di calcolo, e sono gli stessi che il Worker assegna a chi non li manda.
 INGRESSI = {
-    "ACQUIRENTE_PREDEFINITO": ("Acquirente", "Acquirente"),
-    "FINANZIAMENTO_PREDEFINITO": ("Finanziamento", "Finanziamento"),
-    "GESTIONE_PREDEFINITA": ("Gestione", "Gestione"),
+    "ACQUIRENTE_PREDEFINITO": (C.Acquirente, "Acquirente"),
+    "FINANZIAMENTO_PREDEFINITO": (C.Finanziamento, "Finanziamento"),
+    "GESTIONE_PREDEFINITA": (C.Gestione, "Gestione"),
+    "COSTI_TRATTATIVA_PREDEFINITI": (C.CostiTrattativa, "CostiTrattativa"),
+    "SIMULATORE_PREDEFINITO": (C.IpotesiSimulatore, "IpotesiSimulatore"),
+    "ANALISI_PREDEFINITA": (R.IpotesiDecisione, "IpotesiDecisione"),
 }
 
 
@@ -199,22 +227,37 @@ def genera_predefiniti() -> str:
     righe = [
         "// Generato da tools/genera-motore.py: non modificare a mano.",
         "//",
-        "// I valori vengono dalle dataclass di ingresso di src/immobiliare/calcoli.py, che resta la",
+        "// I valori vengono dalle dataclass di ingresso di src/immobiliare, che resta la",
         "// sola fonte di verita'. Sono i predefiniti con cui l'interfaccia apre una scheda vuota, e",
         "// devono coincidere con quelli del motore di riferimento: se divergono, lo stesso caso",
         "// lasciato intatto da una parte e dall'altra produce due numeri diversi, e nulla fallisce.",
         "",
-        "import type { Acquirente, Finanziamento, Gestione } from \"../motore/tipi\";",
+        "import type {",
+        "  Acquirente,",
+        "  CostiTrattativa,",
+        "  Finanziamento,",
+        "  Gestione,",
+        "  IpotesiDecisione,",
+        "  IpotesiScenario,",
+        "  IpotesiSimulatore,",
+        "} from \"../motore/tipi\";",
         "",
     ]
-    for nome_ts, (nome_py, tipo_ts) in INGRESSI.items():
-        classe = getattr(C, nome_py)
+    for nome_ts, (classe, tipo_ts) in INGRESSI.items():
         istanza = classe()
         righe.append(f"export const {nome_ts}: {tipo_ts} = {{")
         for campo in dataclasses.fields(istanza):
             righe.append(f"  {campo.name}: {_valore_ts(getattr(istanza, campo.name))},")
         righe.append("};")
         righe.append("")
+    righe.append("export const SCENARI_PREDEFINITI: readonly IpotesiScenario[] = [")
+    righe += [f"  {_valore_ts(s)}," for s in C.SCENARI_PREDEFINITI]
+    righe += [
+        "];",
+        "",
+        f"export const VARIAZIONI_PREZZO_PREDEFINITE: readonly number[] = {_valore_ts(C.VARIAZIONI_PREZZO)};",
+        "",
+    ]
     return "\n".join(righe)
 
 
@@ -449,8 +492,15 @@ def calcola(caso) -> dict:
     )
     plus, imposta_plus = C.plusvalenza_su_rivendita(valore_finale, costo.costo_totale, orizzonte)
     confronto = C.confronto_compra_o_affitta(
-        costo, finanziamento, caso["canone_alternativo_mensile"], orizzonte,
-        rivalutazione_immobile=rivalutazione,
+        C.Operazione(immobile, acquirente, finanziamento, gestione),
+        C.IpotesiAnalisi(
+            orizzonte_anni=orizzonte,
+            rivalutazione_immobile=rivalutazione,
+            inflazione=inflazione,
+            canone_alternativo_mensile=caso["canone_alternativo_mensile"],
+            reddito_altro=reddito_altro,
+            abitazione_principale=acquirente.prima_casa,
+        ),
     )
 
     return {
@@ -532,12 +582,7 @@ def calcola(caso) -> dict:
             "canonePersoPerMancataIndicizzazione": eff.canone_perso_per_mancata_indicizzazione,
         },
         "plusvalenza": {"lorda": plus, "imposta": imposta_plus},
-        "confronto": {
-            "patrimonioComprando": confronto.patrimonio_comprando,
-            "patrimonioAffittando": confronto.patrimonio_affittando,
-            "differenza": confronto.differenza,
-            "convieneComprare": confronto.conviene_comprare,
-        },
+        "confronto": _esteso(confronto),
         "fattoreRenditaCrescente": C.fattore_rendita_crescente(0.02, 0.04, orizzonte),
         "fattoreRenditaCrescenteDegenere": C.fattore_rendita_crescente(0.04, 0.04, orizzonte),
         "irpefLorda": C.irpef_lorda(reddito_altro),
@@ -634,6 +679,8 @@ def _casi_rischio():
         (_base_rischio(), R.Incertezze(mesi_persi_morosita=0.0, prob_morosita_grave=1.0)),
         (_base_rischio(), R.Incertezze(correlazione=-0.5)),
         (_base_rischio(), R.Incertezze(correlazione=1.5)),
+        (_base_rischio(quota_costi_su_ricavo=0.10), R.Incertezze()),
+        (_base_rischio(quota_costi_su_ricavo=0.35, mutuo_importo=0.0), R.Incertezze(vol_canone=1.0)),
     ]
     for caso in limiti:
         yield caso
@@ -687,12 +734,224 @@ def genera_vettori_rischio() -> str:
     return json.dumps(documento, ensure_ascii=False, indent=1) + "\n"
 
 
+# ---------------------------------------------------------------------------
+# I vettori del simulatore, della surroga e dell'analisi
+# ---------------------------------------------------------------------------
+
+def _esteso(oggetto):
+    """Da dataclass a dizionario TypeScript, con le proprietà calcolate accanto ai campi.
+
+    `dataclasses.asdict` le ignorerebbe, e il lato TypeScript non ha proprietà: il costo
+    totale e il reddito operativo netto là sono campi come gli altri.
+    """
+    if dataclasses.is_dataclass(oggetto):
+        nomi = [c.name for c in dataclasses.fields(oggetto)]
+        nomi += [n for n, v in vars(type(oggetto)).items() if isinstance(v, property)]
+        return {_cammello(n): _esteso(getattr(oggetto, n)) for n in nomi}
+    if isinstance(oggetto, (list, tuple)):
+        return [_esteso(v) for v in oggetto]
+    return _numero(oggetto)
+
+
+def _righe_scelte(righe) -> list:
+    indici = [i for i in RIGHE_REGISTRATE if i < len(righe) - 1]
+    return [righe[i] for i in indici] + list(righe[-1:])
+
+
+def _con_righe_scelte(esito, campo) -> dict:
+    ridotto = dataclasses.replace(esito, **{campo: _righe_scelte(getattr(esito, campo))})
+    return _esteso(ridotto) | {"righe": len(getattr(esito, campo))}
+
+
+def _casi_simulatore():
+    gradini = (C.Gradino(25, 0.0126), C.Gradino(29, 0.0252), C.Gradino(33, 0.0378))
+    for conversione, effetto, percorso, (mensile, unico) in product(
+        C.CONVERSIONI_TASSO, C.EFFETTI_RIMBORSO,
+        ((), gradini, (C.Gradino(40, 0.02), C.Gradino(13, -0.01))),
+        ((0.0, 0.0), (100.0, 10_000.0)),
+    ):
+        yield 90_000.0, 0.032, 300, C.IpotesiSimulatore(
+            conversione=conversione, effetto=effetto, gradini=percorso,
+            versamento_mensile=mensile, versamento_unico=unico,
+        )
+    rata = C.IpotesiSimulatore(effetto="riduci_rata")
+    yield 90_000.0, 0.0, 300, C.IpotesiSimulatore()
+    yield 90_000.0, 0.0, 300, dataclasses.replace(rata, conversione="composta", versamento_mensile=50.0)
+    yield 90_000.0, 0.032, 0, C.IpotesiSimulatore()
+    yield 0.0, 0.032, 300, C.IpotesiSimulatore()
+    yield 90_000.0, 0.032, 300, C.IpotesiSimulatore(versamento_unico=1e6, mese_versamento_unico=3)
+    yield 90_000.0, 0.032, 300, C.IpotesiSimulatore(gradini=(C.Gradino(301, 0.05),), versamento_unico=9.0, mese_versamento_unico=400)
+    yield 90_000.0, 0.01, 120, dataclasses.replace(rata, gradini=(C.Gradino(13, -0.05),))
+    yield 90_000.0, 0.032, 300, C.IpotesiSimulatore(gradini=(C.Gradino(1, 0.02),))
+    yield 90_000.0, 0.032, 1, C.IpotesiSimulatore()
+
+
+def _casi_surroga():
+    yield 90_000.0, 0.045, 300, 61, 0.03, 0, 1_000.0
+    yield 90_000.0, 0.045, 300, 61, 0.03, 0, 0.0
+    yield 90_000.0, 0.045, 300, 61, 0.03, 180, 500.0
+    yield 90_000.0, 0.035, 300, 181, 0.033, 360, 0.0
+    yield 90_000.0, 0.035, 300, 61, 0.02, 360, 500.0
+    yield 90_000.0, 0.032, 300, 61, 0.032, 0, 0.0
+    yield 90_000.0, 0.032, 300, 61, 0.05, 0, 0.0
+    yield 90_000.0, 0.032, 300, 1, 0.0, 0, 0.0
+    yield 90_000.0, 0.032, 300, 300, 0.02, 0, 0.0
+    yield 90_000.0, 0.032, 300, 301, 0.02, 0, 0.0
+    yield 90_000.0, 0.032, 300, 0, 0.02, 0, 0.0
+    yield 0.0, 0.032, 300, 10, 0.02, 0, 0.0
+    yield 90_000.0, 0.032, 0, 1, 0.02, 0, 0.0
+
+
+def _operazione(**modifiche) -> C.Operazione:
+    """Il caso precaricato del workbook, con le variazioni indicate come gruppo.campo."""
+    op = C.Operazione(
+        immobile=C.Immobile(prezzo=120_000.0, rendita_catastale=450.0, categoria="A/3", superficie_mq=55.0),
+        acquirente=C.Acquirente(),
+        finanziamento=C.Finanziamento(importo=90_000.0),
+        gestione=C.Gestione(canone_mensile=500.0, ricavi_lordi_brevi_annui=9_000.0),
+        costi=C.CostiTrattativa(altri_costi=2_000.0),
+    )
+    for percorso, valore in modifiche.items():
+        gruppo, campo = percorso.split(".")
+        setattr(getattr(op, gruppo), campo, valore)
+    return op
+
+
+def _casi_analisi():
+    concordato = R.IpotesiDecisione(canone_concordato_mensile=420.0, reddito_altro=35_000.0)
+    for acquisto, regime, mutuo in product(
+        ({}, {"acquirente.prezzo_valore": False}, {"acquirente.prima_casa": False}, {"immobile.venditore_impresa": True}),
+        C.REGIMI,
+        (0.0, 90_000.0),
+    ):
+        yield _operazione(**acquisto, **{"gestione.regime": regime, "finanziamento.importo": mutuo}), concordato
+
+    base = R.IpotesiDecisione()
+    varia = dataclasses.replace
+    yield _operazione(), base
+    yield _operazione(**{"immobile.rendita_catastale": 0.0}), base
+    yield _operazione(**{"immobile.rendita_catastale": 50.0}), base
+    yield _operazione(**{"immobile.categoria": "A/1", "immobile.venditore_impresa": True}), base
+    yield _operazione(**{"finanziamento.tasso_annuo": 0.0}), base
+    yield _operazione(**{"finanziamento.tasso_annuo": 0.002}), base
+    yield _operazione(**{"finanziamento.durata_anni": 0}), base
+    yield _operazione(**{"finanziamento.durata_anni": 10}), varia(base, orizzonte_anni=12)
+    yield _operazione(**{"gestione.ricavi_lordi_brevi_annui": 0.0}), base
+    yield _operazione(**{"gestione.canone_mensile": 0.0, "gestione.ricavi_lordi_brevi_annui": 0.0}), base
+    yield _operazione(**{"gestione.canone_mensile": 0.0, "gestione.regime": "irpef_ordinario"}), base
+    yield _operazione(**{"gestione.canone_mensile": 4_000.0}), base
+    yield _operazione(**{"gestione.gestione_su_canone": 0.10}), base
+    yield _operazione(**{"gestione.gestione_su_canone": 0.10, "gestione.regime": "breve_altre_unita"}), base
+    # I moltiplicatori IMU, uno per ramo: uffici, gruppo B, negozi, laboratori, autorimesse.
+    for categoria in ("A/10", "B/1", "C/1", "C/3", "C/6"):
+        yield _operazione(**{"immobile.categoria": categoria, "gestione.regime": "irpef_ordinario"}), base
+    yield _operazione(**{"acquirente.quota": 0.5}), varia(
+        base, orizzonte_anni=4, indicizzazione_canone=0.01, rivalutazione_immobile=0.05, abitazione_principale=True)
+    yield _operazione(), varia(base, orizzonte_anni=4, rivalutazione_immobile=0.08)
+    yield _operazione(), varia(base, orizzonte_anni=40, inflazione=0.10)
+    yield _operazione(), varia(base, orizzonte_anni=1)
+    yield _operazione(), varia(base, orizzonte_anni=3, rivalutazione_immobile=-0.20)
+    yield _operazione(), varia(base, rendimento_obiettivo=0.5)
+    yield _operazione(), varia(base, rendimento_obiettivo=0.0)
+    yield _operazione(), varia(base, rendimento_obiettivo=-0.9)
+    yield _operazione(**{"immobile.prezzo": 1.0}), base
+
+
+def _casi_confronto():
+    """Il confronto con l'affitto, che ha bisogno anche dell'orizzonte zero."""
+    casa = R.IpotesiDecisione(canone_alternativo_mensile=550.0, abitazione_principale=True)
+    varia = dataclasses.replace
+    # Interessi sotto il massimale, sopra per tutto il primo tratto del piano, e massimale dimezzato.
+    oltre = {"finanziamento.importo": 110_000.0, "finanziamento.tasso_annuo": 0.045}
+    for modifiche in ({}, oltre, {"acquirente.quota": 0.5}):
+        yield _operazione(**modifiche), casa
+        yield _operazione(**modifiche), varia(casa, abitazione_principale=False)
+    # Senza anni, un anno, uguale alla durata e oltre.
+    for durata, orizzonte in ((25, 0), (25, 1), (25, 24), (25, 30), (10, 10), (10, 12), (1, 40)):
+        yield _operazione(**{"finanziamento.durata_anni": durata}), varia(casa, orizzonte_anni=orizzonte)
+    yield _operazione(), varia(casa, inflazione=0.0)
+    yield _operazione(), varia(casa, inflazione=-0.01)
+    yield _operazione(), varia(casa, costi_vendita=0.0)
+    # Un portafoglio che perde: nessun guadagno, e nessuna imposta da togliere.
+    yield _operazione(), varia(casa, rendimento_portafoglio=-0.03)
+    yield _operazione(), varia(casa, canone_alternativo_mensile=1_500.0)
+    yield _operazione(), varia(casa, canone_alternativo_mensile=0.0)
+    for orizzonte in (0, 25):
+        yield _operazione(**{"finanziamento.importo": 0.0}), varia(casa, orizzonte_anni=orizzonte)
+    yield _operazione(**{"finanziamento.tasso_annuo": 0.0}), casa
+    # Le categorie di lusso pagano l'IMU anche da chi ci abita, meno la detrazione.
+    for rendita in (200.0, 1_500.0):
+        yield _operazione(**{"immobile.categoria": "A/1", "immobile.rendita_catastale": rendita}), casa
+    # Regime e gestione della locazione non spostano i costi di chi ci abita.
+    yield _operazione(**{"gestione.regime": "breve_prima_unita", "gestione.gestione_su_canone": 0.1}), casa
+    yield _operazione(**{"gestione.regime": "cedolare_concordato"}), varia(casa, abitazione_principale=False)
+
+
+def genera_vettori_analisi() -> str:
+    simulatore = [
+        {
+            "n": n,
+            "ingresso": {"importo": i, "tasso_annuo": t, "mesi": m, "ipotesi": dataclasses.asdict(ip)},
+            "atteso": _con_righe_scelte(C.simula_mutuo(i, t, m, ip), "rate"),
+        }
+        for n, (i, t, m, ip) in enumerate(_casi_simulatore(), start=1)
+    ]
+    surroga = []
+    for n, caso in enumerate(_casi_surroga(), start=1):
+        esito = C.surroga(*caso)
+        surroga.append({
+            "n": n,
+            "ingresso": list(caso),
+            "atteso": None if esito is None else _con_righe_scelte(esito, "rate"),
+        })
+    analisi = []
+    for n, (op, ip) in enumerate(_casi_analisi(), start=1):
+        base = R.base_da_operazione(op, ip)
+        analisi.append({
+            "n": n,
+            "ingresso": {"operazione": dataclasses.asdict(op), "analisi": dataclasses.asdict(ip)},
+            "atteso": {
+                "valutazione": _esteso(C.valuta_operazione(op, ip)),
+                "regimi": _esteso(C.confronto_regimi(op, ip)),
+                "proiezione": _con_righe_scelte(C.proiezione_cash_flow(op, ip), "anni"),
+                "prezzoMassimo": _esteso(C.prezzo_massimo(op, ip)),
+                "sensibilita": _esteso(C.sensibilita_prezzo(op, ip)),
+                "scenari": _esteso(C.scenari(op, ip)),
+                "baseRischio": dataclasses.asdict(base),
+                "cashFlowRiferimento": _numero(R.cash_flow_riferimento(base)),
+            },
+        })
+
+    confronto = [
+        {
+            "n": n,
+            "ingresso": {"operazione": dataclasses.asdict(op), "analisi": dataclasses.asdict(ip)},
+            "atteso": _esteso(C.confronto_compra_o_affitta(op, ip)),
+        }
+        for n, (op, ip) in enumerate(_casi_confronto(), start=1)
+    ]
+
+    testa = {
+        "generatoDa": "tools/genera-motore.py",
+        "revisioneParametri": str(P.REVISIONE),
+        "tolleranzaRelativa": TOLLERANZA_RELATIVA,
+        "tolleranzaAssoluta": TOLLERANZA_ASSOLUTA,
+        "righeRegistrate": list(RIGHE_REGISTRATE),
+    }
+    parti = [f" {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in testa.items()]
+    for nome, casi in (("simulatore", simulatore), ("surroga", surroga), ("analisi", analisi), ("confronto", confronto)):
+        righe = ",\n".join("  " + json.dumps(c, ensure_ascii=False, allow_nan=False) for c in casi)
+        parti.append(f' "{nome}": [\n{righe}\n ]')
+    return "{\n" + ",\n".join(parti) + "\n}\n"
+
+
 def main(argv) -> int:
     solo_controllo = "--check" in argv
     uscite = {
         RADICE / DESTINAZIONE_PARAMETRI: genera_parametri(),
         RADICE / DESTINAZIONE_VETTORI: genera_vettori(),
         RADICE / DESTINAZIONE_VETTORI_RISCHIO: genera_vettori_rischio(),
+        RADICE / DESTINAZIONE_VETTORI_ANALISI: genera_vettori_analisi(),
         RADICE / DESTINAZIONE_VERIFICHE: genera_verifiche(),
         RADICE / DESTINAZIONE_PREDEFINITI: genera_predefiniti(),
     }
@@ -717,6 +976,8 @@ def main(argv) -> int:
     vettori = json.loads(uscite[RADICE / DESTINAZIONE_VETTORI])
     rischio = json.loads(uscite[RADICE / DESTINAZIONE_VETTORI_RISCHIO])
     print(f"{vettori['casi']} casi di riscontro, parametri alla revisione {vettori['revisioneParametri']}")
+    analisi = json.loads(uscite[RADICE / DESTINAZIONE_VETTORI_ANALISI])
+    print(f"{len(analisi['simulatore'])} casi di simulatore, {len(analisi['surroga'])} di surroga, {len(analisi['analisi'])} di analisi, {len(analisi['confronto'])} di confronto con l'affitto")
     print(f"{rischio['casi']} casi di rischio su {len(rischio['estrazioni'])} estrazioni, seme {rischio['semeEstrazioni']}")
     return 0
 

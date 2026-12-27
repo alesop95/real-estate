@@ -38,7 +38,7 @@ non tutti hanno con la stessa accuratezza.
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from statistics import NormalDist
 from typing import Sequence
 
@@ -92,6 +92,15 @@ class Incertezze:
 
 
 @dataclass(frozen=True)
+class IpotesiDecisione(C.IpotesiAnalisi, Incertezze):
+    """Le ipotesi sul futuro e quanto sono incerte, cioè la sezione analisi dell'applicazione.
+
+    Eredita da entrambe perché chi la riceve ne legga la parte che gli serve: la proiezione la
+    usa come `IpotesiAnalisi`, la simulazione come `Incertezze`.
+    """
+
+
+@dataclass(frozen=True)
 class BaseSimulazione:
     """Le grandezze deterministiche su cui la simulazione applica i propri scarti.
 
@@ -130,6 +139,9 @@ class BaseSimulazione:
     manutenzione_su_valore: float = 0.01
     ristrutturazione_su_valore: float = P.COSTI.ristrutturazione_su_valore
     ristrutturazione_anni: int = P.COSTI.anni_fra_ristrutturazioni
+    quota_costi_su_ricavo: float = 0.0
+    """La parte dei costi operativi che è una percentuale del ricavo e ne segue le variazioni:
+    la gestione affidata a terzi e, sulla locazione breve, i costi variabili."""
 
 
 # ---------------------------------------------------------------------------
@@ -308,17 +320,25 @@ def debito_residuo(importo: float, tasso_annuo: float, durata_anni: int, anni_pa
     La formula chiusa del foglio divide per la differenza fra due montanti, che a tasso
     nullo è zero: il foglio in quel caso restituirebbe un errore di divisione, e siccome un
     tasso fisso a zero è raro ma non impossibile il caso è trattato qui per quello che è,
-    cioè il limite in cui il capitale si rimborsa in parti uguali.
+    cioè il limite in cui il capitale si rimborsa in parti uguali. Senza una durata nessuna
+    rata lo ha rimborsato e resta tutto, come in `calcoli.debito_dopo_anni`.
     """
     n = durata_anni * 12
-    if importo <= 0 or n <= 0:
+    if importo <= 0:
         return 0.0
+    if n <= 0:
+        return importo
     pagate = min(anni_pagati, durata_anni) * 12
     i = tasso_annuo / 12
     if i == 0:
         return importo * (1 - pagate / n)
     montante_finale = (1 + i) ** n
     return importo * (montante_finale - (1 + i) ** pagate) / (montante_finale - 1)
+
+
+def _costi_operativi(base: BaseSimulazione, ricavo: float) -> float:
+    """I costi operativi a un ricavo diverso da quello della base."""
+    return base.ricavo_effettivo - base.noi_annuo + base.quota_costi_su_ricavo * (ricavo - base.ricavo_effettivo)
 
 
 def scenario(base: BaseSimulazione, incertezze: Incertezze, estrazione: Estrazione) -> EsitoScenario:
@@ -361,7 +381,7 @@ def scenario(base: BaseSimulazione, incertezze: Incertezze, estrazione: Estrazio
         (canone_annuo - canone_annuo / 12 * mesi_sfitto) * (1 - base.morosita) - canone_perso,
     )
 
-    costi_operativi = base.ricavo_effettivo - base.noi_annuo
+    costi_operativi = _costi_operativi(base, ricavo_effettivo)
     noi = ricavo_effettivo - costi_operativi
     utile_netto = noi - ricavo_effettivo * base.aliquota_canone
     rata_annua = (
@@ -473,7 +493,7 @@ def _cash_flow(
     quasi identiche sono otto occasioni di scrivere il fattore nel posto sbagliato.
     """
     ricavo = base.ricavo_effettivo * fattore_canone
-    costi = (base.ricavo_effettivo - base.noi_annuo) * fattore_costi
+    costi = _costi_operativi(base, ricavo) * fattore_costi
     # Il prezzo entra nei costi operativi attraverso manutenzione e accantonamento per la
     # ristrutturazione, che sono quote del valore: lo scostamento agisce su quelle due voci
     # e non sul prezzo, che a questo punto della catena è già stato pagato.
@@ -547,6 +567,7 @@ def base_da_modello(
     rendimento_obiettivo: float = 0.04,
     costi_vendita: float = 0.03,
     aliquota_canone: float | None = None,
+    rendimento_portafoglio: float = P.FINANZA.rendimento_portafoglio_lordo,
 ) -> BaseSimulazione:
     """Assembla la base dagli oggetti che il resto del motore produce già.
 
@@ -572,8 +593,54 @@ def base_da_modello(
         rivalutazione=rivalutazione,
         orizzonte_anni=orizzonte_anni,
         costi_vendita=costi_vendita,
+        rendimento_portafoglio=rendimento_portafoglio,
         rendimento_obiettivo=rendimento_obiettivo,
         condominio_annuo=gestione.condominio_annuo,
         quota_condominio=gestione.quota_condominio_a_carico_proprietario,
         manutenzione_su_valore=gestione.manutenzione_su_valore,
+        quota_costi_su_ricavo=gestione.gestione_su_canone
+        + (gestione.costi_variabili_brevi if gestione.regime.startswith("breve") else 0.0),
+    )
+
+
+def base_da_operazione(operazione: C.Operazione, analisi: C.IpotesiAnalisi | None = None) -> BaseSimulazione:
+    """La base della simulazione per il regime scelto davvero, e non per quello del foglio.
+
+    Il foglio tassa ogni scenario con la cedolare sul canone libero. Qui l'aliquota è quella
+    del regime dichiarato, così che il valore di riferimento del tornado sia lo stesso cash
+    flow che il resto dell'applicazione mostra per lo stesso immobile. In IRPEF ordinaria
+    un'aliquota sola non esiste e si usa quella media sul canone, esatta nel caso centrale e
+    approssimata negli scenari che cambierebbero scaglione.
+
+    Sulla locazione breve il ricavo dichiarato è già quello effettivo: entra come canone un
+    dodicesimo dei ricavi annui, e sfitto e morosità ordinaria valgono zero.
+    """
+    analisi = analisi or C.IpotesiAnalisi()
+    v = C.valuta_operazione(operazione, analisi)
+    gestione = operazione.gestione
+    if gestione.regime.startswith("breve"):
+        gestione = replace(
+            gestione,
+            canone_mensile=gestione.ricavi_lordi_brevi_annui / 12,
+            mesi_sfitto_annui=0.0,
+            morosita=0.0,
+            quota_condominio_a_carico_proprietario=1.0,
+        )
+    if gestione.regime.startswith("irpef"):
+        effettivo = v.conto.canone_effettivo
+        aliquota = v.conto.imposta / effettivo if effettivo > 0 else 0.0
+    else:
+        aliquota = C.aliquota_regime(gestione.regime)
+    return base_da_modello(
+        operazione.immobile,
+        gestione,
+        operazione.finanziamento,
+        v.costo,
+        v.conto,
+        orizzonte_anni=analisi.orizzonte_anni,
+        rivalutazione=analisi.rivalutazione_immobile,
+        rendimento_obiettivo=analisi.rendimento_obiettivo,
+        costi_vendita=analisi.costi_vendita,
+        aliquota_canone=aliquota,
+        rendimento_portafoglio=analisi.rendimento_portafoglio,
     )

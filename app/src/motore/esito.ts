@@ -1,19 +1,18 @@
 // L'esito completo di una valutazione: da una descrizione dell'operazione a tutti i numeri.
 //
-// Esiste per due ragioni che coincidono. La prima e' che l'interfaccia ha bisogno di una
-// funzione sola da chiamare quando un input cambia, invece di orchestrare quindici chiamate
-// nell'ordine giusto: il calcolo non vive nelle sezioni, vive qui. La seconda e' che i
-// vettori di riscontro generati dal motore Python hanno esattamente questa forma, quindi la
-// suite di verifica confronta la funzione che l'applicazione usa davvero, e non una scritta
-// per il test. Se le due cose fossero separate, la verifica sarebbe su codice morto.
+// Oggi la chiamano soltanto le prove. Le aree dell'applicazione passano da `valutaOperazione`
+// in analisi.ts, che i vettori di vettori.analisi.json coprono per intero; questa funzione ha
+// la forma di vettori.generati.json, e serve a confrontare con Python una per una le funzioni
+// di motore.ts che anche l'applicazione usa. Fanno eccezione l'effetto dell'inflazione e
+// il fattore di rendita crescente: calcolati e verificati, ma nessuna schermata li mostra.
 //
 // L'ordine delle chiamate e la scelta di che cosa passare a chi rispecchiano `calcola` in
 // tools/genera-motore.py: quello e' il contratto.
 
+import { confrontoCompraOAffitta } from "./analisi";
 import {
   agevolazioneApplicabile,
   baseImponibileRegistro,
-  confrontoCompraOAffitta,
   contoEconomico,
   costoOperazione,
   detrazioneInteressi,
@@ -31,7 +30,7 @@ import {
   valoreCatastale,
   van,
 } from "./motore";
-import { finanza } from "./parametri.generati";
+import { costi, finanza } from "./parametri.generati";
 import type { Acquirente, Finanziamento, Gestione, Immobile } from "./tipi";
 
 /** Tutto ciò che descrive un'operazione da valutare. */
@@ -87,12 +86,30 @@ export function esitoCompleto(ingresso: Ingresso) {
     tassoSconto: finanza.rendimentoPortafoglioLordo,
   });
   const plus = plusvalenzaSuRivendita(valoreFinale, costo.costoTotale, orizzonte);
+  // Le voci che l'ingresso non porta sono i predefiniti di Python: `calcola` li prende dalle
+  // dataclass, quindi se la' uno cambia i vettori non tornano piu'.
   const confronto = confrontoCompraOAffitta(
-    costo,
-    finanziamento,
-    ingresso.canone_alternativo_mensile,
-    orizzonte,
-    rivalutazione,
+    {
+      immobile,
+      acquirente,
+      finanziamento,
+      gestione,
+      costi: {
+        provvigione_aliquota: costi.provvigioneAgenziaTipica,
+        notaio_compravendita: 2_000,
+        altri_costi: 0,
+      },
+    },
+    {
+      orizzonte_anni: orizzonte,
+      rivalutazione_immobile: rivalutazione,
+      inflazione: ingresso.inflazione,
+      canone_alternativo_mensile: ingresso.canone_alternativo_mensile,
+      reddito_altro: redditoAltro,
+      costi_vendita: 0.03,
+      rendimento_portafoglio: finanza.rendimentoPortafoglioLordo,
+      abitazione_principale: acquirente.prima_casa,
+    },
   );
 
   return {
@@ -177,12 +194,7 @@ export function esitoCompleto(ingresso: Ingresso) {
       canonePersoPerMancataIndicizzazione: inflazione.canonePersoPerMancataIndicizzazione,
     },
     plusvalenza: { lorda: plus.lorda, imposta: plus.imposta },
-    confronto: {
-      patrimonioComprando: confronto.patrimonioComprando,
-      patrimonioAffittando: confronto.patrimonioAffittando,
-      differenza: confronto.differenza,
-      convieneComprare: confronto.convieneComprare,
-    },
+    confronto,
     fattoreRenditaCrescente: fattoreRenditaCrescente(0.02, 0.04, orizzonte),
     fattoreRenditaCrescenteDegenere: fattoreRenditaCrescente(0.04, 0.04, orizzonte),
     irpefLorda: irpefLorda(redditoAltro),

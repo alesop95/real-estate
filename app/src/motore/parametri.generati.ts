@@ -72,7 +72,7 @@ export const locazione = {
   cedolareBrevePrimaUnita: 0.21 as number,
   cedolareBreveAltreUnita: 0.26 as number,
   abbattimentoForfettarioOrdinario: 0.05 as number,
-  abbattimentoForfettarioConcordato: 0.25 as number,
+  abbattimentoForfettarioConcordato: 0.335 as number,
   registroAnnuo: 0.02 as number,
   registroMinimo: 67.0 as number,
   riduzioneBaseRegistroConcordato: 0.3 as number,
@@ -99,9 +99,9 @@ export const irpef = {
 export const imu = {
   rivalutazioneRendita: 1.05 as number,
   moltiplicatoreGruppoA: 160 as number,
-  moltiplicatoreC2C6C7: 160 as number,
+  moltiplicatoreGruppoB: 140 as number,
   moltiplicatoreA10D5: 80 as number,
-  moltiplicatoreC1: 55.0 as number,
+  moltiplicatoreC1: 55 as number,
   aliquotaBase: 0.0086 as number,
   aliquotaMassima: 0.0106 as number,
   aliquotaAbitazionePrincipaleLusso: 0.005 as number,
@@ -130,3 +130,12 @@ export const finanza = {
   tassoScontoReale: 0.03 as number,
   orizzonteAnalisiAnni: 30 as number,
 } as const;
+
+// Da qui in poi le costanti e gli elenchi chiusi di src/immobiliare/calcoli.py.
+export const REGIMI = ["cedolare_libero", "cedolare_concordato", "irpef_ordinario", "irpef_concordato", "breve_prima_unita", "breve_altre_unita"] as const;
+export const CONVERSIONI_TASSO = ["banca", "composta"] as const;
+export const EFFETTI_RIMBORSO = ["riduci_durata", "riduci_rata"] as const;
+export const MESI_MASSIMI_SIMULAZIONE = 480;
+export const GRADINI_MASSIMI = 6;
+export const DEBITO_ESTINTO = 0.005;
+export const ORIZZONTE_MASSIMO_ANNI = 40;
