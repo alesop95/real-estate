@@ -1,0 +1,71 @@
+# Le sole stringhe a forma di identità ammesse nei file che il template propaga.
+# Tutto ciò che ha la forma di un indirizzo email o di un nome di file di chiave
+# SSH e non sta qui dentro ferma il commit del template, anche se non compare in
+# nessun elenco di identità note: il template è il moltiplicatore, e il 2026-10-21
+# ha mostrato che un valore concreto scritto qui arriva in ogni progetto allineato.
+#
+# Una riga per voce, confronto esatto senza distinzione di maiuscole, # per i commenti.
+# Si aggiunge una voce solo se è un esempio inventato: dominio .example, .invalid,
+# esempio.it, example.com e simili. Mai un indirizzo che esiste davvero.
+
+prova@esempio.invalid
+prova@example.invalid
+qualcuno@esempio.it
+autore@example.com
+info@example.com
+supporto@example.com
+persona.privata@posta.example
+npersona.privata@posta.example
+io@privato.example
+lavoro@lavoro.example
+privacy@example.com
+git@servizio.example
+
+# Aggiunte il 2026-11-03: fixture dei test di gh-progetto e della parità di ripresa. Tutte e tre
+# usano domini riservati agli esempi dalla RFC 2606, cioè .test e .invalid, che per costruzione non
+# possono esistere. Le ha fermate la guardia della passata di gruppo, che si è rifiutata di
+# allineare otto progetti finché non fossero dichiarate: è il comportamento voluto, perché il
+# template è il moltiplicatore e un indirizzo vero scritto qui arriverebbe in ogni progetto.
+alpha@example.test
+other@example.test
+fixture@example.invalid
+
+# Aggiunte il 2026-11-10: i segnaposto dei percorsi fuori perimetro. Da oggi un percorso
+# fuori perimetro si ferma per la sua forma, come un indirizzo, anche quando il nome della
+# cartella non sta in nessun elenco: è così che una cartella creata
+# domani resta coperta senza che nessuno aggiorni niente. Questi sono i segnaposto generici
+# già usati negli esempi del template, che non nominano niente di reale.
+e:/x
+e:\x
+e:/p
+e:\p
+e:/n
+e:\n
+e:/r
+e:\r
+e:/uno
+e:\uno
+e:/due
+e:\due
+e:/tre
+e:\tre
+e:/opt
+e:\opt
+e:/progetto
+e:\progetto
+e:/progetti
+e:\progetti
+e:/prova
+e:\prova
+e:/percorso
+e:\percorso
+e:/repo
+e:\repo
+e:/un-progetto
+e:\un-progetto
+e:/mio-progetto
+e:\mio-progetto
+e:/altro-progetto
+e:\altro-progetto
+e:/nome-progetto
+e:\nome-progetto

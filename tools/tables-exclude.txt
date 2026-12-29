@@ -1,0 +1,1 @@
+.claude/templates/grc-skills/skills/ # skill di terzi copiate alla lettera dal template: la tabella si corregge là, non in questa copia

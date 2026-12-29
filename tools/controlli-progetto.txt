@@ -1,0 +1,5 @@
+# Controlli propri del progetto, eseguiti da chiudi (uno per riga: strumento in tools/ e argomenti)
+guardia-pubblicazione.py --autotest
+guardia-pubblicazione.py
+genera-motore.py --check
+collega-riferimenti.py --check

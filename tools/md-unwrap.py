@@ -41,8 +41,15 @@ DEFAULT_EXCLUDES = (
 # --------------------------------------------------------------------------- #
 
 RE_EOL = re.compile(r'(\r\n|\n|\r)\Z')
-RE_FENCE = re.compile(r'^(`{3,}|~{3,})(.*)$')
+# Dal 2026-12-23 (L-007 di un progetto istanziato) anche i blocchi ::: , come quelli delle schede
+# di documento-genera, che vogliono un campo per riga: unite, l'ultima scheda prima della chiusura
+# non si riconosceva piu'. Si trattano come recintati: aperti da tre o piu' due punti, chiusi da una
+# riga di soli due punti almeno altrettanto lunga.
+RE_FENCE = re.compile(r'^(`{3,}|~{3,}|:{3,})(.*)$')
 RE_ATX = re.compile(r'^#{1,6}(?:[ \t].*)?$')
+# Riquadro di MkDocs (admonition e details): `!!! tipo`, `??? tipo`, `???+ tipo`.
+# Non è CommonMark, quindi l'oracolo di rendering non lo vede: va riconosciuto qui.
+RE_ADMONITION = re.compile(r'^(?:!!!|\?\?\?\+?)[ \t]+\S')
 RE_TBREAK = re.compile(r'^(?:\*[ \t]*){3,}$|^(?:-[ \t]*){3,}$|^(?:_[ \t]*){3,}$')
 RE_SETEXT = re.compile(r'^(?:=+|-+)[ \t]*$')
 RE_BQ_CHAIN = re.compile(r'^(?: {0,3}>[ \t]?)+')
@@ -86,7 +93,7 @@ HTML_KINDS = ('html-raw', 'html-comment', 'html-pi', 'html-decl', 'html-cdata', 
 # continuazione. `html-standalone` (tipo 7) e `code-indent` non interrompono un
 # paragrafo secondo CommonMark, quindi non sono qui.
 BLOCK_STARTERS = frozenset(
-    ('fence', 'atx', 'tbreak', 'list', 'bq', 'linkdef', 'label-text', 'table-delim') + HTML_KINDS
+    ('fence', 'atx', 'tbreak', 'list', 'bq', 'linkdef', 'label-text', 'table-delim', 'admonition') + HTML_KINDS
 )
 
 
@@ -151,6 +158,8 @@ def block_kind(s: str) -> str:
         return 'html-block'
     if RE_ATX.match(s):
         return 'atx'
+    if RE_ADMONITION.match(s):
+        return 'admonition'
     if RE_TBREAK.match(s):
         return 'tbreak'
     if s.lstrip().startswith('>'):
@@ -307,6 +316,8 @@ class Scanner:
                 # separa due blocchi e non si attraversa.
                 self.emit(i, i + 1)
                 i += 1
+            elif kind == 'admonition':
+                i = self.consume_admonition(i, bq, base)
             elif kind == 'linkdef':
                 i = self.consume_linkdef(i, bq, s)
             elif kind == 'label-text':
@@ -357,15 +368,20 @@ class Scanner:
 
     def consume_html(self, i: int, bq: bool, kind: str, s: str) -> int:
         if kind == 'html-raw':
-            end = lambda t: bool(RE_HTML_RAW_END.search(t))
+            def end(t):
+                return bool(RE_HTML_RAW_END.search(t))
         elif kind == 'html-comment':
-            end = lambda t: '-->' in t
+            def end(t):
+                return '-->' in t
         elif kind == 'html-pi':
-            end = lambda t: '?>' in t
+            def end(t):
+                return '?>' in t
         elif kind == 'html-cdata':
-            end = lambda t: ']]>' in t
+            def end(t):
+                return ']]>' in t
         elif kind == 'html-decl':
-            end = lambda t: '>' in t
+            def end(t):
+                return '>' in t
         else:
             end = None  # tipo 6: si chiude sulla prima riga vuota
         if end is not None and end(s):
@@ -399,6 +415,32 @@ class Scanner:
             j += 1
         self.emit(i, last_code + 1)
         return last_code + 1
+
+    def consume_admonition(self, i: int, bq: bool, base: int) -> int:
+        """Riquadro MkDocs: il titolo e il corpo rientrato restano verbatim.
+
+        MkDocs riconosce il corpo solo se resta rientrato sotto il titolo; unirlo
+        al titolo, o il titolo al paragrafo precedente, fa sparire il riquadro
+        senza che il rendering CommonMark se ne accorga.
+        """
+        j = i + 1
+        last = i
+        while j < self.n:
+            body = self.lines[j][0]
+            if bq:
+                m = RE_BQ_CHAIN.match(body)
+                if not m:
+                    break
+                body = body[m.end():]
+            if is_blank(body):
+                j += 1
+                continue
+            if measure_indent(body) - base < 4:
+                break
+            last = j
+            j += 1
+        self.emit(i, last + 1)
+        return last + 1
 
     def consume_linkdef(self, i: int, bq: bool, s: str) -> int:
         """Definizione di link di riferimento: riga a sé, più l'eventuale
@@ -555,7 +597,9 @@ def check_invariant(before: str, after: str):
     citazione a inizio riga, che l'unione di una citazione assorbe per definizione,
     il flusso dei caratteri deve restare identico. Che i marcatori di citazione
     restino al posto giusto lo verifica poi l'oracolo di rendering."""
-    strip = lambda t: re.sub(r'\s+', '', RE_LINE_BQ_PREFIX.sub('', t))
+    def strip(t):
+        return re.sub(r'\s+', '', RE_LINE_BQ_PREFIX.sub('', t))
+
     if strip(before) != strip(after):
         return 'il flusso dei caratteri non-spazio e cambiato'
     return None
@@ -587,7 +631,9 @@ def render_equal(before: str, after: str):
     md = get_oracle()
     if md is None:
         return None
-    norm = lambda t: re.sub(r'\s+', ' ', md.render(t)).strip()
+    def norm(t):
+        return re.sub(r'\s+', ' ', md.render(t)).strip()
+
     if norm(before) != norm(after):
         return 'il rendering HTML normalizzato differisce'
     return None
@@ -649,7 +695,7 @@ _MARKER_CACHE = {}
 def dir_is_marked(dirpath: str) -> bool:
     """Vero se la cartella, o una qualsiasi delle sue antenate, contiene il file
     marcatore `.md-unwrap-ignore`: quel sottoalbero non si tocca. Serve a proteggere
-    materiale che deve restare byte per byte com'è', per esempio le fixture di test."""
+    materiale che deve restare byte per byte com'è, per esempio le fixture di test."""
     dirpath = os.path.abspath(dirpath)
     chain = []
     current = dirpath
@@ -671,7 +717,7 @@ def dir_is_marked(dirpath: str) -> bool:
     return marked
 
 
-def collect_files(paths, exts, excludes, only_tracked=False):
+def collect_files(paths, exts, excludes, only_tracked=False, with_others=False):
     found, marked = [], 0
     for target in paths:
         target = os.path.abspath(target)
@@ -681,8 +727,8 @@ def collect_files(paths, exts, excludes, only_tracked=False):
             # camminare l'albero costa minuti e serve a nulla, perché i file da
             # processare sono solo quelli che git conosce.
             prefix = os.path.normcase(target + os.sep)
-            entries = tracked_files(target)
-            if not entries:
+            entries = tracked_files(target, with_others)
+            if entries is None:
                 found.append(('__nogit__',
                               '--only-tracked: %s non e un repository git, o git non e '
                               'disponibile; nessun file processato' % target))
@@ -691,6 +737,11 @@ def collect_files(paths, exts, excludes, only_tracked=False):
                 if not key.startswith(prefix) or not key.endswith(tuple(exts)):
                     continue
                 path = entries[key]
+                if not os.path.isfile(path):
+                    # Tracciato ma cancellato nell'albero di lavoro: e' il normale
+                    # stato prima di un commit che lo rimuove, e non c'e' niente da
+                    # controllare. Contarlo come saltato fermerebbe quel commit.
+                    continue
                 if dir_is_marked(os.path.dirname(path)):
                     marked += 1
                     continue
@@ -712,9 +763,13 @@ def collect_files(paths, exts, excludes, only_tracked=False):
                         marked += sum(1 for f in sub_files if f.lower().endswith(tuple(exts)))
                     dirnames[:] = []
                     continue
+                # Dal 2026-12-23 (L-005 di un progetto istanziato): una cartella con un proprio .git,
+                # file nel sottomodulo o cartella in un clone, e' un altro repository con storia e
+                # convenzioni proprie, come gia' in check-eol.
                 dirnames[:] = [
                     d for d in sorted(dirnames)
                     if not is_excluded(os.path.join(dirpath, d), target, excludes)
+                    and not os.path.exists(os.path.join(dirpath, d, '.git'))
                 ]
                 for name in sorted(filenames):
                     full = os.path.join(dirpath, name)
@@ -746,26 +801,36 @@ def collect_files(paths, exts, excludes, only_tracked=False):
 _TRACKED_CACHE = {}
 
 
-def tracked_files(dirpath: str):
+def tracked_files(dirpath: str, with_others: bool = False):
     """File tracciati da git nel repository che contiene `dirpath`, come dizionario
     dal percorso assoluto normalizzato (per il confronto, che su Windows va fatto
     senza distinzione di maiuscole) al percorso reale (per aprire il file e per
-    scriverlo nei messaggi con il nome giusto). Dizionario vuoto se non è un
-    repository o se git non è disponibile. Memoizzato per radice."""
+    scriverlo nei messaggi con il nome giusto). None se non è un repository o se git
+    non è disponibile; dizionario vuoto se è un repository senza file tracciati, che
+    è lo stato normale prima del primo commit e non un errore.
+
+    Con `with_others` comprende anche i file non tracciati e non ignorati, cioè i
+    candidati al prossimo commit. Serve al controllo: un controllo che gira prima di
+    `git add` e guarda i soli file tracciati non vede mai un file nuovo, proprio
+    quello che il commit sta per pubblicare (osservato il 2026-10-16, insieme al primo
+    commit di un repository che il controllo rifiutava come "non un repository").
+    Memoizzato per radice."""
     try:
         top = subprocess.run(
             ['git', '-C', dirpath, 'rev-parse', '--show-toplevel'],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         )
     except OSError:
-        return {}
+        return None
     if top.returncode != 0:
-        return {}
+        return None
     root = os.path.abspath(top.stdout.decode('utf-8', 'replace').strip())
-    if root in _TRACKED_CACHE:
-        return _TRACKED_CACHE[root]
+    key = (root, with_others)
+    if key in _TRACKED_CACHE:
+        return _TRACKED_CACHE[key]
+    extra = ['--cached', '--others', '--exclude-standard'] if with_others else []
     listing = subprocess.run(
-        ['git', '-C', root, 'ls-files', '-z'],
+        ['git', '-C', root, 'ls-files', '-z'] + extra,
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
     )
     entries = listing.stdout.decode('utf-8', 'replace').split('\0') if listing.returncode == 0 else []
@@ -775,12 +840,13 @@ def tracked_files(dirpath: str):
             continue
         real = os.path.join(root, entry.replace('/', os.sep))
         result[os.path.normcase(real)] = real
-    _TRACKED_CACHE[root] = result
+    _TRACKED_CACHE[key] = result
     return result
 
 
-def is_tracked(path: str) -> bool:
-    return os.path.normcase(os.path.abspath(path)) in tracked_files(os.path.dirname(os.path.abspath(path)))
+def is_tracked(path: str, with_others: bool = False) -> bool:
+    entries = tracked_files(os.path.dirname(os.path.abspath(path)), with_others) or {}
+    return os.path.normcase(os.path.abspath(path)) in entries
 
 
 def build_parser():
@@ -802,7 +868,9 @@ def build_parser():
                    help='estensione da processare, ripetibile (default: .md, .markdown)')
     p.add_argument('--only-tracked', action='store_true',
                    help='processa solo i file tracciati da git, cosi ogni scrittura '
-                        'ha una rete di recupero; salta gli altri dichiarandoli')
+                        'ha una rete di recupero; salta gli altri dichiarandoli. Con '
+                        '--check comprende anche i non tracciati e non ignorati, cioe '
+                        'i candidati al prossimo commit, perche controllare non scrive')
     p.add_argument('--oracle', choices=('auto', 'require', 'off'), default='auto',
                    help='oracolo di rendering: auto (se disponibile), require, off')
     p.add_argument('-v', '--verbose', action='store_true', help='una riga per file')
@@ -823,7 +891,10 @@ def main(argv=None) -> int:
               '(pip install markdown-it-py)')
         return 2
 
-    files, marked = collect_files(args.paths or ['.'], exts, excludes, args.only_tracked)
+    # In controllo il perimetro sono i candidati al commit; in scrittura i soli tracciati.
+    with_others = bool(args.only_tracked and args.check)
+    files, marked = collect_files(args.paths or ['.'], exts, excludes, args.only_tracked,
+                                  with_others)
     examined = changed = errors = total_joins = untracked = 0
 
     def say(line):
@@ -837,7 +908,7 @@ def main(argv=None) -> int:
             continue
         path = entry
         rel = display_path(path)
-        if args.only_tracked and not is_tracked(path):
+        if args.only_tracked and not is_tracked(path, with_others):
             untracked += 1
             if args.verbose:
                 say('salta   %s: non tracciato da git' % rel)
@@ -868,7 +939,7 @@ def main(argv=None) -> int:
             after, joins = unwrap(before, guard_spans=True)
             if after == before:
                 # Non è un errore: il file è già nella forma migliore ottenibile
-                # senza cambiare il reso, e non c'è' altro da unire in sicurezza.
+                # senza cambiare il reso, e non c'è altro da unire in sicurezza.
                 if not args.quiet:
                     say('intatto %s: nulla da unire senza cambiare il rendering' % rel)
                 continue

@@ -13,6 +13,7 @@ Si eseguono con `python -m pytest tests` dalla radice del progetto, oppure con
 from __future__ import annotations
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -172,6 +173,16 @@ def test_irpef_ordinaria_include_registro_e_addizionali():
     assert round(imposta, 2) == round(atteso, 2)
 
 
+def test_irpef_concordata_tassa_il_66_e_mezzo_per_cento():
+    """Il 95 per cento ridotto di un altro 30, art. 8 legge 431/1998: non il 75 di Venezia."""
+    assert abs(1 - P.LOCAZIONE.abbattimento_forfettario_concordato - 0.95 * 0.70) < 1e-12
+    imposta = C.imposta_sul_canone(6_000, "irpef_concordato", reddito_altro=10_000)
+    imponibile = 3_990
+    addizionali = P.IRPEF.addizionale_regionale_tipica + P.IRPEF.addizionale_comunale_tipica
+    # Il registro sul 70 per cento del canone darebbe 84 euro, per metà a carico del locatore.
+    assert abs(imposta - (imponibile * (0.23 + addizionali) + 84 / 2)) < 1e-9
+
+
 def test_imu_esente_su_abitazione_principale_non_di_lusso():
     assert C.imu_annua(450, categoria="A/3", abitazione_principale=True) == 0.0
 
@@ -179,6 +190,15 @@ def test_imu_esente_su_abitazione_principale_non_di_lusso():
 def test_imu_dovuta_su_immobile_locato():
     atteso = 450 * 1.05 * 160 * P.IMU.aliquota_base
     assert round(C.imu_annua(450, categoria="A/3"), 2) == round(atteso, 2)
+
+
+def test_imu_usa_il_moltiplicatore_della_categoria():
+    # Art. 1 comma 745 legge 160/2019, scritto qui come numeri e non letto dai parametri.
+    attesi = {"A/2": 160, "A/10": 80, "A/11": 160, "B/1": 140, "C/1": 55, "C/2": 160, "C/3": 140,
+              "C/4": 140, "C/5": 140, "C/6": 160, "C/7": 160, "": 160}
+    for categoria, moltiplicatore in attesi.items():
+        atteso = 1_000 * 1.05 * moltiplicatore * 0.0086
+        assert round(C.imu_annua(1_000, categoria=categoria, aliquota=0.0086), 6) == round(atteso, 6), categoria
 
 
 def test_imu_ridotta_con_canone_concordato():
@@ -270,9 +290,10 @@ def test_confronto_reagisce_al_rendimento_del_portafoglio():
     """Alzando il rendimento atteso del portafoglio l'alternativa migliora: se non
     lo facesse, il confronto non starebbe misurando quello che dichiara."""
     immobile, acquirente, finanziamento = caso_di_riferimento()
-    costo = C.costo_operazione(immobile, acquirente, finanziamento)
-    basso = C.confronto_compra_o_affitta(costo, finanziamento, 550, 20, rendimento_portafoglio=0.02)
-    alto = C.confronto_compra_o_affitta(costo, finanziamento, 550, 20, rendimento_portafoglio=0.08)
+    operazione = C.Operazione(immobile, acquirente, finanziamento, C.Gestione())
+    ipotesi = C.IpotesiAnalisi(orizzonte_anni=20, canone_alternativo_mensile=550)
+    basso = C.confronto_compra_o_affitta(operazione, replace(ipotesi, rendimento_portafoglio=0.02))
+    alto = C.confronto_compra_o_affitta(operazione, replace(ipotesi, rendimento_portafoglio=0.08))
     assert alto.patrimonio_affittando > basso.patrimonio_affittando
     assert alto.differenza < basso.differenza
 
@@ -1116,6 +1137,36 @@ def test_fattore_comune_non_altera_le_incertezze_dichiarate():
     assert abs(statistics.fmean(uniformi) - 0.5) < 0.01
     sotto_cinque = sum(1 for u in uniformi if u < 0.05) / len(uniformi)
     assert abs(sotto_cinque - 0.05) < 0.005
+
+
+def test_tir_regge_i_flussi_mensili_di_un_mutuo_lungo():
+    """La bisezione del TIR non deve rompersi sui piani mensili, e si rompeva.
+
+    Il difetto e' stato trovato dal generatore dei vettori di riscontro per il motore
+    TypeScript, cioe' dal primo strumento che ha chiamato `taeg_approssimato` su un caso
+    realistico: nessun altro lo chiamava, perche' il workbook calcola il TAEG con una
+    formula di Excel e nessun test lo copriva. Su un mutuo venticinquennale i flussi sono
+    trecentouno, e ai due capi dell'intervallo di bisezione il fattore di sconto esce dai
+    numeri rappresentabili: a meno 0,9999 scende sotto il minimo e diventa zero esatto,
+    quindi la divisione solleva un errore; a dieci supera il massimo e l'elevamento a
+    potenza solleva l'altro. Entrambi i capi servono solo per il segno, quindi il valore
+    corretto e' l'infinito da una parte e zero dall'altra, non un'eccezione.
+
+    Il test copre le tre durate che attraversano le due soglie e verifica che il risultato
+    resti finito e plausibile, cioe' maggiore del tasso nominale, perche' il TAEG include
+    costi che il TAN non ha.
+    """
+    for durata in (6, 25, 40):
+        taeg = C.taeg_approssimato(96_000, 0.032, durata, 1_300, 180)
+        assert taeg > 0.032, durata
+        assert taeg < 0.10, durata
+
+    # Il valore attuale resta quello di prima sui tassi ordinari: la correzione tocca
+    # solo i due capi fuori scala, non l'aritmetica normale.
+    assert abs(C.van([-1000, 300, 300, 300, 300], 0.05) - 63.785151248708075) < 1e-9
+    assert abs(C.tir([-1000, 300, 300, 300, 300]) - 0.07713847296504965) < 1e-12
+    # Senza cambio di segno il TIR non esiste e la funzione lo dichiara con uno zero.
+    assert C.tir([100, 100]) == 0.0
 
 
 if __name__ == "__main__":

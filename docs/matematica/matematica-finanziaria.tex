@@ -589,7 +589,7 @@ L'ordine conta: applicare la morosità dopo lo sfitto è prudenziale, perché si
 Le due correzioni sono moltiplicative e non additive, cioè la morosità si applica a ciò che resta dopo lo sfitto: è la scelta prudenziale, e la differenza rispetto alla forma additiva è di secondo ordine ma sempre dello stesso segno.
 
 \begin{osservazione}
-$\sigma$ e $\beta$ sono i due parametri che chi valuta tende a mettere a zero, ed è l'errore più comune nelle valutazioni ottimistiche. Un mese l'anno di sfitto è l'assunzione prudenziale standard, non pessimistica, perché fra un contratto e l'altro il vuoto reale è di norma più lungo; e uno sfratto per morosità richiede circa un anno e mezzo, durante il quale il canone non entra e le imposte si pagano comunque.
+$\sigma$ e $\beta$ sono i due parametri che chi valuta tende a mettere a zero, ed è l'errore più comune nelle valutazioni ottimistiche. Un mese l'anno di sfitto è l'assunzione prudenziale standard, non pessimistica, perché fra un contratto e l'altro il vuoto reale è di norma più lungo; e uno sfratto per morosità richiede circa un anno e mezzo, durante il quale il canone non entra. L'imposta su quel canone non è dovuta soltanto se, per una locazione abitativa, l'intimazione di sfratto o l'ingiunzione di pagamento parte entro il termine della dichiarazione, in IRPEF come in cedolare secca: applicare $\theta$ a $L_e$ e non a $L$ presuppone che quell'atto ci sia.
 \end{osservazione}
 
 \subsection{Reddito operativo netto e utile netto}
@@ -632,13 +632,20 @@ I quattro regimi si distinguono per la forma di $\Theta$, e le differenze non so
 
 \paragraph{In parole.} Le quattro righe sono i quattro modi di tassare lo stesso affitto, e le prime due sono semplici: si applica un'aliquota fissa al canone effettivo.
 
-La terza, il regime ordinario, è composta di due pezzi. Il primo dice che il canone entra nel reddito complessivo dopo un abbattimento forfettario, e viene tassato con l'aliquota marginale del contribuente più le addizionali locali: qui il conto dipende da chi sei, non dall'immobile. Il secondo pezzo è l'imposta di registro annuale sul contratto, dovuta nel solo regime ordinario e divisa a metà fra proprietario e inquilino, con un minimo di legge da cui viene il $\max$.
+La terza, il regime ordinario, è composta di due pezzi. Il primo dice che il canone entra nel reddito complessivo dopo un abbattimento forfettario, e viene tassato con l'aliquota degli scaglioni in cui cade, sopra gli altri redditi del contribuente, più le addizionali locali: qui il conto dipende da chi sei, non dall'immobile. Il secondo pezzo è l'imposta di registro annuale sul contratto, dovuta nel solo regime ordinario e divisa a metà fra proprietario e inquilino, con un minimo di legge da cui viene il $\max$.
 
 La quarta, la locazione breve, applica un'aliquota fissa come le prime due, ma il canone a cui si applica è un ricavo di natura diversa, perché viene da tariffe per notte e non da un contratto annuale.
 
 Il confronto fra le quattro non è quindi un confronto fra aliquote: cambia anche la base, cambia il fatto che l'imposta di registro annuale sparisca in tre casi su quattro, e in un caso su quattro il risultato dipende dalla posizione fiscale personale di chi compra.
 
-Nella \eqref{eq:ord}, $\alpha_b$ è l'abbattimento forfettario, $\theta_m$ l'aliquota marginale IRPEF del contribuente, $\theta_a$ le addizionali locali, e l'ultimo addendo è l'imposta di registro annuale sul contratto, ripartita a metà fra locatore e conduttore. La cedolare secca la sostituisce, ed è una parte del suo vantaggio che l'aliquota nuda non mostra.
+Nella \eqref{eq:ord}, $\alpha_b$ è l'abbattimento forfettario, $\theta_m$ l'aliquota IRPEF che grava sul canone, $\theta_a$ le addizionali locali, e l'ultimo addendo è l'imposta di registro annuale sul contratto, ripartita a metà fra locatore e conduttore. La cedolare secca la sostituisce, ed è una parte del suo vantaggio che l'aliquota nuda non mostra.
+
+L'aliquota $\theta_m$ non si dichiara ma si calcola dal reddito. Se $R_p$ è il reddito imponibile del proprietario senza il canone, $X = L_e\,(1-\alpha_b)$ l'imponibile del canone e $I(\cdot)$ l'IRPEF lorda per scaglioni, allora
+\begin{equation}
+\theta_m \;=\; \frac{I(R_p + X) - I(R_p)}{X}, \qquad X > 0,
+\label{eq:irpef-canone}
+\end{equation}
+che coincide con l'aliquota dello scaglione quando il canone vi cade per intero, ed è una media fra due scaglioni quando ne attraversa il confine.
 
 Due proprietà strutturali distinguono i regimi al di là dell'aliquota. La prima è che $\Theta_{\text{ord}}$ dipende da $\theta_m$, cioè dalla posizione fiscale personale: lo stesso immobile ha regimi ottimali diversi per due contribuenti diversi, e il confronto fra regimi non è una proprietà dell'immobile. La seconda è che la cedolare comporta la rinuncia all'aggiornamento ISTAT del canone, cioè $g=0$ nella notazione del capitolo sull'inflazione, e questa è una conseguenza sull'\emph{intera successione} dei canoni futuri e non sull'imposta di un anno. Il capitolo \ref{sec:inflazione} la quantifica.
 
@@ -891,6 +898,13 @@ i^{(s)} &= \max\big(0,\; i + Z_3^{(s)}\,\varsigma_i\big),\\
 \label{eq:estrazioni}
 \end{align}
 
+\paragraph{I costi che seguono il ricavo.} In ogni scenario il ricavo effettivo diventa $L_e^{(s)}$. La gestione affidata a terzi e, sulla locazione breve, i costi variabili sono una quota $q$ del ricavo, quindi si muovono con lui, mentre gli altri costi restano fermi. Detti $K = L_e - \mathrm{NOI}$ i costi del caso base,
+\begin{equation}
+\mathrm{NOI}^{(s)} \;=\; L_e^{(s)} - K - q\,\big(L_e^{(s)} - L_e\big),
+\label{eq:noi-scenario}
+\end{equation}
+e la stessa regola vale nel tornado quando si muove il canone. Con $q = 0$, cioè gestendo da soli una locazione lunga, i costi sono gli stessi in ogni scenario.
+
 \paragraph{La correzione che vale più della tecnica.} L'ultima riga della \eqref{eq:estrazioni} contiene una divisione per $\sqrt{N}$ che non è cosmetica. La prima versione del modello trattava l'estrazione sulla rivalutazione come un regime permanente per tutto l'orizzonte, cioè applicava $\rho + Z\varsigma_\rho$ per $N$ anni consecutivi. È sbagliato: la rivalutazione si compone, quindi la grandezza incerta rilevante non è la variazione di un anno ma la \emph{media} del periodo, e la deviazione standard della media di $N$ variabili indipendenti con deviazione $\varsigma$ vale $\varsigma/\sqrt{N}$. Senza la correzione la coda alta produceva patrimoni finali fuori scala: una simulazione matematicamente coerente e finanziariamente assurda.
 
 \paragraph{Riproducibilità.} Le estrazioni sono generate una volta sola alla costruzione del file, con un seme dichiarato, e scritte come numeri fissi in un foglio nascosto; il calcolo che sta sopra è invece formula viva. La ragione è una proprietà della funzione casuale nativa dei fogli di calcolo: è volatile, quindi ogni ricalcolo rigenera tutti i numeri, due letture consecutive dello stesso file danno risultati diversi e nulla è verificabile. Separando estrazione e calcolo si ottiene una simulazione insieme stabile e interattiva, che nessuna delle due forme pure dava.
@@ -1021,14 +1035,23 @@ Ciò che il saldo dice con certezza è che la scelta ha due lati e che il second
 
 Il confronto corretto non è fra la rata e il canone, che è il confronto che si fa spontaneamente e che ignora la componente di capitale della rata. Il confronto è fra due strategie che partono dallo stesso esborso iniziale.
 
-Chi compra versa $E$ al tempo zero e poi, ogni anno, la rata più i costi del proprietario meno l'eventuale detrazione. Chi affitta investe $E$ in un portafoglio che rende $r_p$, paga il canone di mercato $L_a$ indicizzato all'inflazione, e investe ogni anno la differenza fra le uscite dell'altro e le proprie. Le due posizioni finali sono
+Chi compra versa $E$ al tempo zero e poi, ogni anno, la rata più i costi del proprietario meno l'eventuale detrazione. Chi affitta investe $E$ in un portafoglio che rende $r_p$, paga il canone di mercato $L_a$, e investe ogni anno la differenza fra le uscite dell'altro e le proprie. Le due posizioni finali sono
 \begin{align}
 W_{\text{compra}} &= P(1+\rho)^N(1-\xi) - D_{\min(N,n/12)},
 \label{eq:w-compra}\\
 W_{\text{affitta}} &= \Big[E(1+r_p)^N + \sum_{t=1}^{N}\Delta_t (1+r_p)^{N-t}\Big] - \theta_p\,\max\big(0,\,\cdot\, - \text{versato}\big),
 \label{eq:w-affitta}
 \end{align}
-con $\Delta_t$ la differenza fra le uscite annuali dei due e $\theta_p$ l'imposta sulle rendite finanziarie applicata alla sola plusvalenza.
+con $\theta_p$ l'imposta sulle rendite finanziarie applicata alla sola plusvalenza e $\Delta_t$ la differenza fra le uscite annuali dei due,
+\begin{equation}
+\Delta_t \;=\; 12\,\Gamma\,[\,t \le n/12\,] \;-\; d_t \;+\; (K_a - L_a)\,(1+\pi)^{t-1},
+\label{eq:delta-uscite}
+\end{equation}
+dove $K_a$ sono i costi annui del proprietario che abita la casa, $L_a$ è su base annua, $d_t$ è la detrazione degli interessi dell'anno $t$, nulla se la casa non è abitazione principale, e la parentesi quadra vale uno finché il mutuo dura e zero dopo.
+
+\paragraph{In parole.} Ogni anno si sommano la rata, finché c'è, e i costi della casa, si tolgono la detrazione e il canone che non si paga più, e ciò che resta è quanto chi affitta può investire. Costi e canone crescono con l'inflazione, la rata no: è fissata in euro nominali il giorno della firma.
+
+\paragraph{Che cosa sta in $K_a$.} Non sono i costi della locazione. Ci sono la manutenzione, l'assicurazione, l'accantonamento per la ristrutturazione e il condominio intero: la quota $\chi$ del conto economico vale quando un inquilino rimborsa il resto, e chi abita casa propria non ha nessuno che lo rimborsi. L'IMU è nulla sull'abitazione principale, salvo le categorie A/1, A/8 e A/9. Per simmetria $L_a$ si scrive comprese le spese condominiali che l'inquilino rimborserebbe: lasciarle fuori farebbe pagare il condominio al solo compratore.
 
 \subsection{Le tre assunzioni che ribaltano l'esito}
 
@@ -1124,6 +1147,7 @@ $r^*$ & \eqref{eq:fisher} & --- & \texttt{tasso\_reale} \\
 $Y^*$ & \eqref{eq:deflaziona} & --- & \texttt{deflaziona} \\
 $\Delta_\pi$ & \eqref{eq:regalo} & --- & \texttt{effetto\_inflazione} \\
 $\Lambda$ & \eqref{eq:rinuncia} & --- & \texttt{effetto\_inflazione} \\
+$K_a$ & \eqref{eq:delta-uscite} & \texttt{costi\_proprietario} & \texttt{costi\_di\_chi\_abita} \\
 $\delta$ & \eqref{eq:scarto} & --- & \texttt{Annuncio.scarto\_su\_omi} \\
 $u$ & \eqref{eq:prezzo-mq} & --- & \texttt{Annuncio.prezzo\_mq} \\
 $i_k$ & \eqref{eq:gradini} & \texttt{sim\_shock}, \texttt{sim\_shock\_mese} & --- \\

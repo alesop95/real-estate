@@ -1,0 +1,143 @@
+# Prove e distribuzione dell'applicazione web.
+#
+# Il flusso ha due lavori e un vincolo fra loro: non si distribuisce cio' che non ha
+# superato le prove. Il vincolo e' scritto qui e non affidato alla disciplina di chi
+# spinge, perche' distribuire a mano dalla propria macchina funziona finche' lo fa la
+# stessa persona, e smette di funzionare esattamente quando serve. Il passo 9 di
+# docs/messa-in-rete.md e' la procedura che accende questo flusso.
+#
+# Il segreto atteso e' CLOUDFLARE_API_TOKEN, e vive fra i segreti del repository su
+# GitHub. E' il solo valore segreto di tutta la catena: l'identificativo dell'account e
+# quello del database stanno in app/wrangler.toml, versionati, perche' sono
+# configurazione e non credenziali.
+
+name: Prove e distribuzione
+
+on:
+  push:
+    branches: [main, web]
+  pull_request:
+    branches: [main]
+  # Permette di distribuire a comando da un branch qualsiasi, che serve la prima volta,
+  # quando il codice e' ancora sul branch di lavoro e l'account e' appena stato aperto.
+  workflow_dispatch:
+
+# Una corsa per volta fra quelle che distribuiscono, e per intero: con il gruppo sul solo lavoro di
+# distribuzione, un commit vecchio dalle prove piu' lente arriverebbe comunque per ultimo e
+# resterebbe in esercizio. Una corsa in attesa cede il posto alla piu' recente; quella partita non
+# si interrompe, perche' potrebbe essere a meta' delle migrazioni.
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main') && 'distribuzione' || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prove:
+    name: Prove del motore, delle rotte e dei limiti
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Installazione delle dipendenze
+        working-directory: app
+        run: npm ci
+
+      - name: Controllo dei tipi
+        working-directory: app
+        run: npm run tipi
+
+      # Due ambienti: motore, regole condivise, modello e sezioni
+      # dell'interfaccia in Node, rotte e identita' dentro il runtime di Cloudflare con un
+      # D1 vero. Non servono account ne' rete, ed e' la ragione per cui girano qui senza
+      # alcun segreto. Lo script "pretest" crea la cartella delle risorse statiche, che
+      # wrangler.toml dichiara e senza la quale la suite delle rotte non parte.
+      - name: Prove
+        working-directory: app
+        run: npm test
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      # Il presidio della doppia implementazione. I vettori di riscontro sono generati dal
+      # motore Python, e scadono appena si tocca parametri.py o calcoli.py: se questo passo
+      # fallisce, le prove qui sopra hanno confrontato il motore TypeScript con un modello
+      # che non esiste piu'. Sta prima dell'installazione delle dipendenze perche' il
+      # generatore legge solo la libreria standard.
+      - name: Vettori di riscontro non scaduti
+        run: python tools/genera-motore.py --check
+
+      # Le prove dello strumento locale. Alcune sorvegliano app/: i limiti ricopiati nel ponte e
+      # il divieto di nominare li' visura-api. Nessuna apre Excel ne' legge file ignorati da git.
+      # Girano anche se un passo prima e' caduto, cosi' una corsa mostra tutti i difetti insieme.
+      - name: Prove Python
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install -r requirements.txt "pytest>=8.0"
+          python -m pytest tests
+
+  distribuzione:
+    name: Distribuzione su Cloudflare
+    needs: prove
+    runs-on: ubuntu-latest
+    # Non si distribuisce da una richiesta di modifica, perche' distribuirebbe codice non
+    # ancora accettato, e su un repository pubblico una richiesta da un fork non vede
+    # comunque i segreti. Il branch main e' la versione in esercizio; il comando manuale
+    # resta per la prima volta.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Installazione delle dipendenze
+        working-directory: app
+        run: npm ci
+
+      # Il controllo che il segnaposto non arrivi in esercizio sta qui e non fra le prove, ed e'
+      # una correzione del 14 settembre 2026. Era un'asserzione dentro test/limiti.test.ts, in
+      # forma di "se la variabile CI vale true allora l'identificativo non deve essere il
+      # segnaposto": su CI ci si arriva a ogni spinta, quindi il flusso risultava rosso a ogni
+      # corsa mentre il lavoro di distribuzione veniva correttamente saltato, e un presidio che
+      # suona sempre e' un presidio che si impara a ignorare. Qui suona una volta sola, nel
+      # momento in cui conta, e rifiuta cio' che va rifiutato invece di colorare di rosso una
+      # corsa che non distribuiva niente.
+      - name: L'identificativo del database non e' un segnaposto
+        working-directory: app
+        run: |
+          if grep -q 'database_id = "da-compilare-alla-creazione"' wrangler.toml; then
+            echo "::error::wrangler.toml porta ancora il segnaposto dell'identificativo D1. Eseguire il passo 3 di docs/messa-in-rete.md e riportare l'identificativo vero prima di distribuire."
+            exit 1
+          fi
+
+      # L'interfaccia si costruisce qui e non si versiona: wrangler distribuisce il
+      # contenuto di app/statico/, che senza questo passo sarebbe vuoto. Distribuire un
+      # Worker senza la sua pagina non fallisce, risponde una pagina che non c'e': e' il
+      # genere di guasto che si scopre aprendo l'indirizzo, non guardando il flusso.
+      - name: Costruzione dell'interfaccia
+        working-directory: app
+        run: npm run costruisci
+
+      # Le migrazioni si applicano prima di distribuire, e non dopo: uno schema vecchio
+      # sotto codice nuovo rompe alla prima richiesta, mentre uno schema nuovo sotto codice
+      # vecchio di norma non rompe niente. L'ordine e' quindi quello che sbaglia meno.
+      - name: Migrazioni sul database di esercizio
+        working-directory: app
+        run: npx wrangler d1 migrations apply valutazione-immobili --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Distribuzione
+        working-directory: app
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

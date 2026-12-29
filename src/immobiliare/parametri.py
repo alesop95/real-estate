@@ -165,20 +165,23 @@ class Imu:
     """Imposta municipale propria.
 
     Base imponibile: rendita catastale rivalutata del 5% moltiplicata per il
-    coefficiente di categoria, 160 per i fabbricati del gruppo A esclusa A/10.
+    coefficiente di categoria, art. 1 comma 745 legge 160/2019, letto il 27 dicembre
+    2026: 160 per il gruppo A esclusa A/10 e per C/2, C/6 e C/7, 140 per il gruppo B
+    e per C/3, C/4 e C/5, 80 per A/10 e D/5, 55 per C/1. Il gruppo D, a 65, resta
+    fuori perché l'applicazione non lo ammette.
     L'abitazione principale è esente, salvo A/1, A/8 e A/9 che restano imponibili
     con detrazione di 200 euro. L'aliquota base è lo 0,86%, che i Comuni possono
-    azzerare o portare fino all'1,06%: il valore reale va letto nella delibera
-    comunale dell'anno.
+    azzerare o portare fino all'1,06%, e all'1,14% dove è rimasta la maggiorazione ex
+    TASI, comma 755: il valore reale va letto nella delibera comunale dell'anno.
     """
 
     rivalutazione_rendita: float = 1.05
     moltiplicatore_gruppo_a: int = 160
-    moltiplicatore_c2_c6_c7: int = 160
+    moltiplicatore_gruppo_b: int = 140
     moltiplicatore_a10_d5: int = 80
-    moltiplicatore_c1: float = 55.0
+    moltiplicatore_c1: int = 55
     aliquota_base: float = 0.0086
-    aliquota_massima: float = 0.0106
+    aliquota_massima: float = 0.0106  # comma 754, senza la maggiorazione del comma 755
     aliquota_abitazione_principale_lusso: float = 0.005
     detrazione_abitazione_principale: float = 200.0
     # Riduzioni: 50% per immobile concesso in comodato a parenti in linea retta entro
@@ -219,7 +222,8 @@ class Locazione:
 
     # Regime ordinario IRPEF: base imponibile ridotta forfettariamente.
     abbattimento_forfettario_ordinario: float = 0.05   # imponibile 95%
-    abbattimento_forfettario_concordato: float = 0.25  # imponibile 75%
+    # Concordato: il 95% scende di un altro 30%, art. 8 legge 431/1998 e art. 37 TUIR.
+    abbattimento_forfettario_concordato: float = 0.335  # imponibile 66,5%
 
     # Imposta di registro annuale in regime ordinario, a carico per metà di ciascuna
     # parte salvo diverso accordo; la cedolare secca la sostituisce.

@@ -1,0 +1,8 @@
+{
+  "worklog": ".claude/memory/progress.md",
+  "racconto": ".claude/context/studio-didattico-master.md",
+  "schede": ".claude/context",
+  "prefisso": "refactor-",
+  "pendenti": ".claude/context/roadmap.md",
+  "da-quando": "2026-12-26"
+}

@@ -32,7 +32,9 @@ def workbook() -> Path:
     """Genera il workbook una volta sola per l'intera sessione di test."""
     global _workbook_generato
     if _workbook_generato is None or not _workbook_generato.exists():
-        destinazione = Path(tempfile.gettempdir()) / "valutazione-test.xlsx"
+        # Cartella propria di ogni processo: con un nome fisso due corse insieme
+        # si sovrascrivevano il file a meta' lettura.
+        destinazione = Path(tempfile.mkdtemp(prefix="valutazione-test-")) / "valutazione-test.xlsx"
         E.genera(str(destinazione))
         _workbook_generato = destinazione
     return _workbook_generato
@@ -507,6 +509,79 @@ def test_tabella_scenari_non_usa_offset_numerici():
             )
 
 
+def test_il_foglio_applica_le_regole_fiscali_del_motore():
+    """Aliquota breve, IRPEF sul reddito dichiarato, IMU per categoria e costi in quota.
+
+    Qui si fissa che le formule citino le celle giuste; i valori li confronta Excel.
+    """
+    wb = load_workbook(workbook())
+
+    def formula(nome):
+        foglio, dove = next(iter(wb.defined_names[nome].destinations))
+        return str(wb[foglio][dove].value)
+
+    def testi(foglio):
+        return [c.value for riga in wb[foglio].iter_rows() for c in riga if isinstance(c.value, str)]
+
+    assert "ced_breve2" in formula("ced_breve") and formula("unita_breve") == "prima"
+    # La riga dell'imposta, colonna per colonna: cercare i nomi nel foglio intero troverebbe
+    # anche le celle che li definiscono, e resterebbe verde con la colonna sbagliata.
+    imposta = next(r for r in wb["Locazione"].iter_rows(values_only=True) if r[0] == "Imposta sul reddito da locazione")
+    assert "(irpef_marginale+addizionali)" in imposta[3] and imposta[4].endswith("*ced_breve")
+    assert any("ced_breve," in t for t in testi("Comproprieta"))
+    assert "reddito_altro" in formula("irpef_marginale") and "imponibile_irpef" in formula("irpef_marginale")
+    for nome in ("imu_molt_a10", "imu_molt_c1", "imu_molt_b"):
+        assert nome in formula("imu_molt_cat")
+    for foglio in ("Locazione", "Confronto affitto", "Scenari"):
+        usi = [t for t in testi(foglio) if "riv_rendita" in t]
+        assert usi and all("imu_molt_cat" in t for t in usi), foglio
+    assert any("imu_molt_c1" in t and "Annunci!$X" in t for t in testi("Confronto immobili"))
+    assert "gestione_pct" in formula("quota_costi_ricavo") and "costi_brevi_pct" in formula("quota_costi_ricavo")
+    for foglio in ("_Estrazioni", "Rischio"):
+        assert any("quota_costi_ricavo" in t for t in testi(foglio)), foglio
+
+
+def test_scenari_e_confronto_contano_la_gestione_affidata_a_terzi():
+    """I tre punti del foglio Scenari e la riga dei costi del confronto leggono gestione_pct.
+
+    La gestione è una quota del ricavo: chi la dimenticava dava un canone minimo troppo basso.
+    """
+    wb = load_workbook(workbook())
+    ws = wb["Scenari"]
+    riga = {}
+    for r in range(1, ws.max_row + 1):
+        riga.setdefault(ws.cell(row=r, column=1).value, r)
+
+    def formula(etichetta, colonna=2):
+        return ws.cell(row=riga[etichetta], column=colonna).value
+
+    griglia = riga["Tasso \\ canone"]
+    for r in range(griglia + 1, griglia + 7):
+        for c in range(2, 7):
+            assert "*(1-gestione_pct-ced_libero)" in ws.cell(row=r, column=c).value, (r, c)
+    for c, lettera in ((2, "B"), (3, "C"), (4, "D")):
+        assert formula("Costi operativi", c).endswith(f"+{lettera}{riga['Ricavo effettivo']}*gestione_pct")
+    minimo = formula("Canone minimo per un cash flow non negativo")
+    assert "(1-gestione_pct-ced_libero)" in minimo
+    # Se del canone non resta niente nessun canone basta: senza la guardia uscirebbe un numero negativo.
+    assert minimo.startswith("=IF(") and "(1-gestione_pct-ced_libero)>0," in minimo and minimo.endswith(',"non calcolabile")')
+    # Le voci che non seguono il canone sono le stesse nei tre punti, tempo proprio compreso.
+    for f in (ws.cell(row=griglia + 1, column=2).value, formula("Costi operativi"),
+              formula("Canone minimo per un cash flow non negativo")):
+        for voce in ("condominio*quota_condominio", "manut_pct", "assicurazione", "costo_tempo", "imu_aliquota",
+                     "accantonamento_ristrutturazione"):
+            assert voce in f, (voce, f)
+
+    confronto = wb["Confronto immobili"]
+    testata = next(r for r in range(1, 40) if confronto.cell(row=r, column=1).value == "ID")
+    colonne = {confronto.cell(row=testata, column=c).value: c for c in range(1, 40)}
+    ricavo = confronto.cell(row=testata + 1, column=colonne["Ricavo effettivo"]).coordinate
+    costi = confronto.cell(row=testata + 1, column=colonne["Costi operativi"]).value
+    assert costi.endswith(f"+${ricavo}*gestione_pct)"), costi
+    # Senza il tempo proprio lo stesso immobile renderebbe qui piu' che nel foglio Metriche.
+    assert "+costo_tempo+" in costi, costi
+
+
 def test_conto_economico_locazione_somma_le_righe_giuste():
     """Il reddito operativo netto deve sommare tutte le righe di costo e nessun'altra.
 
@@ -664,6 +739,20 @@ def test_cruscotto_legge_il_confronto_affitto_per_nome():
     assert "$B$52" not in trovata and "$B$21" not in trovata, (
         f"il verdetto cita ancora una coordinata fissa: {trovata!r}"
     )
+
+
+def test_costi_di_chi_abita_col_condominio_intero():
+    """Chi abita la casa che ha comprato non ha un inquilino a cui girare parte del condominio.
+
+    I numeri sono coperti da `test_simulatore.py`, che confronta il motore con quanto Excel ha
+    calcolato: questa prova impedisce che la formula torni indietro senza che nessuno rilegga Excel.
+    """
+    wb = load_workbook(workbook())
+    ((foglio, coordinata),) = wb.defined_names["costi_proprietario"].destinations
+    assert foglio == "Confronto affitto"
+    formula = wb[foglio][coordinata.replace("$", "")].value
+    assert "=condominio+" in formula and "quota_condominio" not in formula, formula
+    assert "imu_lusso" in formula and "imu_detr" in formula, formula
 
 
 def test_confronto_immobili_porta_il_blocco_omi():

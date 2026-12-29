@@ -1,6 +1,6 @@
 # Token economy
 
-> Regola modulare. Consolida le pratiche di risparmio di contesto del sistema e indica quando valutare uno strumento esterno di ottimizzazione dei token. Si applica sempre, a ogni sessione.
+> Regola modulare. Consolida le pratiche di risparmio di contesto del sistema e indica quando valutare uno strumento esterno di ottimizzazione dei token. Si applica sempre, a ogni sessione. I casi osservati che hanno prodotto queste prescrizioni, con le misure e le date, stanno in `.claude/norme/token-economy.md`: quel file non si carica all'avvio di una sessione e non serve per applicare la regola, serve a chi deve estenderla o rimetterla in discussione.
 
 ## Principi nativi
 
@@ -10,25 +10,25 @@ Densità sopra completezza: una sintesi densa vale più di un estratto lungo. Si
 
 On-demand: le skill, i capitoli di una skill-libro, le schede di `context/` e le pagine della wiki si caricano solo quando servono al task, mai tutte insieme. Il [`CLAUDE.md`](../../CLAUDE.md) indicizza i satelliti, non li incorpora.
 
+Vale anche per le regole. Quattro di esse portano un front matter `paths` e non pesano sull'avvio: il client le carica quando l'agente tocca un file che corrisponde, e si leggono a mano quando la loro situazione si presenta senza un file. Sono `markdown-format.md` per chi scrive un `.md`, `disclosure-progressiva.md` per chi ragiona su molti documenti, `manual-screenshots.md` quando serve un riscontro visivo che l'agente non può vedere da sé, e `security-permissions.md` quando si sceglie una modalità di permesso, si attiva il sandbox o si avvia una sessione autonoma. Una regola nuova nasce condizionale ogni volta che la sua situazione si riconosce da un tipo di file.
+
 Niente riletture integrali: il motore di riconciliazione confronta i commit e legge solo le schede pertinenti; i documenti voluminosi come i `.docx` si estraggono a fette, mai letti per intero, e si tiene un mirror `.md` per i diff invece di rileggere il binario.
 
 Si legge un file quando serve davvero, e solo la porzione necessaria, non l'intero file se non occorre.
 
+## Il costo si sceglie: parallelismo, modello, delega, server
+
+Quattro leve decidono quanto costa un lavoro, e tre si scelgono prima di cominciare. Il parallelismo non riduce i token: consuma gli stessi token in metà tempo, quindi avvicina il limite invece di allontanarlo, e si usa quando serve il risultato prima, mai quando si teme di esaurire la finestra. Il modello e il livello di ragionamento valgono un fattore nove su un lavoro meccanico, a parità di mandato, e il costo per elemento cresce con la dimensione del lotto, da cui segue che molte sessioni brevi costano meno di una lunga e che un lotto unico su tutto il corpus è il modo più caro di farlo. L'ordine in cui conviene intervenire è sempre lo stesso: togliere elementi, perché la parte deterministica di una mappatura non deve vedere un modello; rendere il lavoro riprendibile, perché un lavoro che riparte da capo non si conclude mai; instradare su serbatoi indipendenti; e solo alla fine parallelizzare.
+
+Un compito che consuma molti token ma non richiede giudizio fine va al modello più economico che lo sa fare, e il modello più capace si riserva alla parte che ne ha bisogno: la scelta si fa per compito e non per sessione, e si misura su un lotto piccolo prima di estenderla. La conversazione principale non è il posto dove risparmiare, perché ogni suo passo si appoggia al precedente e un errore intermedio costa tutto ciò che vi si appoggia dopo. È meccanico il lavoro che si giudica su una regola e non su un contesto, cioè cercare dove sta qualcosa in un repository, leggere molti file per estrarne lo stesso dato, mappare o classificare molti elementi su etichette chiuse, convertire, inventariare, contare; non si delegano mai la revisione del codice, l'audit di sicurezza, la progettazione, la scelta fra due architetture e ogni passo su cui si appoggia il passo successivo. Un instradamento senza delega non instrada niente, quindi l'autorizzazione a delegare si scrive dove l'agente la legge da sé a ogni sessione, cioè in un file di istruzioni; e a fine giro l'agente dichiara quanti subagent sono partiti, perché un conto implicito non si corregge.
+
+Un server MCP dichiara i propri strumenti all'apertura della sessione, e quella dichiarazione entra in contesto prima del primo messaggio sia che gli strumenti vengano usati sia che restino fermi; un comando di shell non dichiara niente e costa la riga che lo lancia più il riepilogo che risponde. Il server conviene al lavoro che torna indietro, cioè guardare, provare e correggere tenendo lo stato aperto; il comando conviene al lavoro che va avanti. Ne segue che un lavoro a passo unico non passa mai da un server, che dove il server offre un modo ridotto lo si usa, e che un server si collega per il lavoro che lo richiede e si toglie quando quel lavoro è finito, tenendo le voci spente in `disabledMcpjsonServers` invece di cancellarle. Non più di sei server restano connessi in tutto, contati sul totale e non per settore.
+
+Vale infine una cautela sui flussi di verifica adversariale a più voti, come `deep-research`, che con qualche decina di affermazioni esauriscono il limite di sessione in pochi secondi: quando succede non si rilancia lo stesso flusso identico, si restringe la domanda a un angolo di ricerca più stretto, si riprende dalla cache del flusso, oppure si scende a una verifica mirata delle sole fonti primarie già trovate.
+
 ## Disclosure progressiva su documenti voluminosi
 
-Un corpus documentale è troppo grande per entrare in contesto: cento documenti possono valere oltre un milione di token, e l'ottanta per cento serve come riferimento ricercabile, non come materiale di ragionamento attivo. Invece di caricare tutto, si accede ai documenti per livelli crescenti di dettaglio, scendendo solo dove serve.
-
-Livello 1, scheletro: solo titolo, gerarchia delle intestazioni e conteggi per sezione, una manciata di token per documento. Permette di vedere un'intera cartella in poche decine di migliaia di token e decidere dove guardare.
-
-Livello 2, preview di sezione: per i soli documenti su cui si vuole ragionare, si aggiungono l'incipit e la chiusura di ogni sezione più le entità rilevate, qualche centinaio di token per documento.
-
-Livello 3, sezione completa: lettura puntuale di una sola sezione di un solo documento, attivata solo per rispondere a una domanda precisa.
-
-Operativamente si parte sempre dal Livello 1 sull'intera cartella, si sale al Livello 2 solo sui documenti pertinenti al task, e al Livello 3 solo su richiesta esplicita. Vale per qualsiasi corpus, non solo per i `.docx`.
-
-Il pacchetto opzionale `doc-ingest` (vedi `templates/doc-ingest/`) e l'implementazione di riferimento di questo principio su un corpus di più documenti: converte `.pdf`, `.docx`, `.pptx`, `.xlsx` e `.html` in una cache Markdown locale con manifest a content-hash (non riconverte l'invariato) e rigenera a ogni corsa lo scheletro di Livello 1 in un `_INDEX.md`. Resta uno strumento, non un sostituto del principio: i Livelli 2 e 3 restano disciplina di lettura sull'output che produce.
-
-Una variante dello stesso principio sposta il corpus non su una cache locale ma su un motore di recupero esterno ancorato alle fonti. Il pacchetto opzionale `notebooklm-bridge` (vedi `templates/notebooklm-bridge/`) tiene il corpus dentro NotebookLM, nel piano gratuito accessibile solo da browser, e in conversazione fa entrare solo una sintesi densa e citata invece del testo grezzo: è un Livello 1 prodotto da un motore che risponde anche a domande mirate senza mai versare le fonti in contesto. Il risparmio è lo stesso della disclosure progressiva, con in più l'ancoraggio alle fonti che riduce le allucinazioni; il costo è che l'accesso resta manuale nel browser, o assistito via un MCP di automazione opt-in, mai un'API a pagamento.
+Un corpus di documenti non si carica in contesto: vi si accede per livelli, cioè prima lo scheletro di tutti, poi l'anteprima di sezione dei soli pertinenti, e la sezione completa solo per una domanda precisa. Oltre una ventina di documenti dell'utente, o quando servono risposte citate, si chiede all'utente se convenga passare da NotebookLM. I tre livelli, i pacchetti `doc-ingest` e `notebooklm-bridge` e le loro condizioni stanno in `.claude/rules/disclosure-progressiva.md`, che dal 2026-11-12 si carica da sé quando l'agente tocca un documento di quel genere.
 
 ## Deterministico prima del linguistico
 
@@ -42,25 +42,17 @@ Operativamente, quando un passo si può fare con codice lo si fa con codice e se
 
 Alcune abitudini operative tagliano il consumo senza installare nulla.
 
-Il comando `/compact` va lanciato proattivamente quando il contesto raggiunge il 40-60%, non aspettando il limite automatico. Può essere guidato con istruzioni esplicite: `/compact focus on the database schema decisions and API endpoints we agreed on`. La soglia di compattazione automatica si anticipa con la variabile `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` (valori da 1 a 100), utile per evitare che la compattazione scatti a freddo sul contesto già degradato.
+`/compact` si lancia presto, fra il 40 e il 60% del contesto, con istruzioni su che cosa tenere; la soglia automatica si anticipa con `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`, così che non scatti su un contesto già degradato.
 
-Prima di ogni `/clear` o di chiudere una sessione su un task non ancora concluso, si fa scrivere a Claude un file `HANDOFF.md` con le decisioni prese, i pattern stabiliti e i file toccati. La sessione successiva parte da quel file invece che da zero, recuperando il contesto senza rileggere l'intera conversazione.
+Prima di un `/clear` o della chiusura su un task aperto si scrive un `HANDOFF.md` con decisioni, pattern e file toccati, da cui la sessione successiva riparte.
 
-La finestra da un milione di token, disponibile su Sonnet 4.6 e Opus 4.7, e utile come assicurazione per i task lunghi ma non come obiettivo: oltre i 120-150K token utili la qualità delle risposte tende comunque a degradare per accumulo di rumore nel contesto. Chunk piccoli con handoff espliciti producono risultati migliori che riempire la finestra grande.
+La finestra da un milione di token è un'assicurazione per i task lunghi, non un obiettivo: oltre i 120-150 mila token utili la qualità tende a degradare, e chunk piccoli con handoff espliciti rendono di più.
 
 Il principio "un task, una chat" mantiene il contesto sempre fresco: invece di una sessione fiume che accumula task diversi, si chiude e riapre per ogni unita di lavoro logica, riducendo le compattazioni multiple e il rischio di deriva del focus.
 
-## Cautela sui workflow multi-agente costosi
-
-Alcuni workflow integrati (per esempio `deep-research`) fanno verificare ogni affermazione estratta da più agenti indipendenti in parallelo: con qualche decina di affermazioni il numero di chiamate di verifica sale rapidamente a svariate decine, con un consumo di token che può esaurire il limite di sessione in pochi secondi, prima ancora che il workflow completi la sintesi finale. Non è un errore del workflow: è il costo intrinseco della verifica adversariale a più voti, esperienza già osservata sul campo. Quando succede, non insistere rilanciando lo stesso workflow identico: o si restringe la domanda a un angolo di ricerca più stretto per lancio, invece di chiedere tutto insieme, o si riprende con il meccanismo di resume del workflow (che rilegge dalla cache gli stadi già completati e paga solo cio che manca), oppure si scende a una verifica manuale mirata delle sole fonti primarie già trovate nella fase di ricerca, con una singola chiamata di recupero pagina per fonte invece del panel a più voti: quest'ultima via è quasi sempre la più economica quando restano poche affermazioni da controllare.
-
 ## Strumenti esterni, a scelta
 
-Quando il risparmio nativo non basta, per esempio in sessioni operative molto lunghe e ricche di output, si possono valutare strumenti esterni open source, sempre offerti come scelta al gate dei pacchetti e mai imposti.
-
-`caveman` riduce i token di output facendo rispondere l'agente in modo telegrafico, senza toccare il ragionamento. È utile nelle sessioni operative pesanti, ma va tenuto spento quando il progetto produce documentazione o prosa leggibile, perché ne degraderebbe lo stile. Vive come tool di sessione, non come stato del progetto. Vedi la voce `caveman` in `templates/PACKAGES.md`.
-
-Per esigenze più spinte esistono alternative come un server MCP di compressione e caching del contesto (per esempio `token-optimizer-mcp`). Si adottano solo se il guadagno giustifica la dipendenza, valutando caso per caso.
+Quando il risparmio nativo non basta, gli strumenti esterni, come `caveman` per l'output o un server MCP di compressione del contesto, si offrono solo al gate dei pacchetti e non si impongono; `caveman` resta spento dove il progetto produce prosa da leggere. Il ragionamento esteso sta nella norma di questa regola.
 
 ## Cosa non si fa
 

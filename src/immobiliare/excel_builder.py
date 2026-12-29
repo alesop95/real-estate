@@ -24,12 +24,31 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from . import annunci as A
 from . import parametri as P
 from . import stile as S
+from . import verifiche as V
 
 MAX_RATE = 480          # 40 anni di rate mensili
 ESTRAZIONI = 1000       # scenari della simulazione probabilistica
 SEME_SIMULAZIONE = 20260831   # dichiarato, così la simulazione è riproducibile
 MAX_ANNI = 40
 ORIZZONTE_MAX = 40
+
+
+def moltiplicatore_imu(categoria: str) -> str:
+    """La scelta di `calcoli.moltiplicatore_imu` in una formula, per la cella che porta la categoria."""
+    c = categoria
+    return (
+        f'IF({c}="A/10",imu_molt_a10,IF({c}="C/1",imu_molt_c1,'
+        f'IF(OR(LEFT({c},2)="B/",{c}="C/3",{c}="C/4",{c}="C/5"),imu_molt_b,imu_molt)))'
+    )
+
+
+def irpef_lorda(imponibile: str) -> str:
+    """`calcoli.irpef_lorda` in una formula, sugli scaglioni del foglio Parametri."""
+    x = imponibile
+    return (
+        f"(MIN({x},irpef_s1)*irpef_a1+MAX(0,MIN({x},irpef_s2)-irpef_s1)*irpef_a2"
+        f"+MAX(0,{x}-irpef_s2)*irpef_a3)"
+    )
 
 
 class Costruttore:
@@ -488,7 +507,7 @@ class Costruttore:
             ("Immobile", "Per il candidato scelto: prezzo, rendita catastale, chi vende, prima casa. Ne escono imposte e costo reale."),
             ("Mutuo e Simulatore mutuo", "Importo, tasso, durata. Il simulatore prova rimborsi volontari e rialzi di tasso."),
             ("Locazione", "Canone, spese condominiali dal consuntivo, aliquota IMU dalla delibera. Quattro regimi a confronto."),
-            ("Metriche, Scenari, Rischio", "Si leggono. Scenari da' tre ipotesi impostabili, Rischio la distribuzione su mille."),
+            ("Metriche, Scenari, Rischio", "Si leggono. Scenari dà tre ipotesi impostabili, Rischio la distribuzione su mille."),
             ("Comproprietà", "Solo se comprate in più di uno: ripartisce per quote e calcola l'imposta di ciascuno."),
             ("Checklist", "Quando si passa dalla valutazione alla proposta. Filtra per fase e non firmare con righe rosse."),
             ("Asta", "Solo se l'immobile viene da una vendita giudiziaria: le regole sono altre e il foglio le mette in conto."),
@@ -581,25 +600,30 @@ class Costruttore:
         riga("ced_breve1", "Cedolare secca, locazione breve prima unità", l.cedolare_breve_prima_unita, S.PERC, "Una sola unità per periodo d'imposta, a scelta in dichiarazione.")
         riga("ced_breve2", "Cedolare secca, locazione breve dalla seconda", l.cedolare_breve_altre_unita, S.PERC, "Dal 2026 il regime copre al massimo due unità: dalla terza scatta la presunzione di impresa.")
         riga("abbatt_ord", "Abbattimento forfettario, IRPEF ordinaria", l.abbattimento_forfettario_ordinario, S.PERC, "Imponibile pari al novantacinque per cento del canone.")
-        riga("abbatt_conc", "Abbattimento forfettario, canone concordato", l.abbattimento_forfettario_concordato, S.PERC, "Imponibile pari al settantacinque per cento del canone.")
+        riga("abbatt_conc", "Abbattimento forfettario, canone concordato", l.abbattimento_forfettario_concordato, S.PERC, "Imponibile pari al 66,5 per cento del canone: il 95 per cento ridotto di un ulteriore 30, articolo 8 della legge 431/1998.")
         riga("reg_loc", "Imposta di registro annuale sul canone", l.registro_annuo, S.PERC, "Solo in regime ordinario: la cedolare secca la sostituisce. Metà per parte.")
         riga("reg_loc_min", "Imposta di registro, minimo", l.registro_minimo, S.EURO, "Per la prima annualità.")
         r += 1
 
         r = S.sezione(ws, r, "IRPEF e addizionali", 4)
-        riga("irpef_s1", "Primo scaglione, soglia", 28000, S.EURO, "Aliquota del ventitrè per cento fino a questa soglia.", P.FONTI["irpef_2026"])
-        riga("irpef_a1", "Primo scaglione, aliquota", 0.23, S.PERC, "")
-        riga("irpef_s2", "Secondo scaglione, soglia", 50000, S.EURO, "Ridotta dal trentacinque al trentatrè per cento dalla legge di bilancio 2026.")
-        riga("irpef_a2", "Secondo scaglione, aliquota", 0.33, S.PERC, "")
-        riga("irpef_a3", "Terzo scaglione, aliquota", 0.43, S.PERC, "Oltre i cinquantamila euro.")
+        riga("irpef_s1", "Primo scaglione, soglia", P.IRPEF.scaglioni[0][0], S.EURO, "Aliquota del ventitrè per cento fino a questa soglia.", P.FONTI["irpef_2026"])
+        riga("irpef_a1", "Primo scaglione, aliquota", P.IRPEF.scaglioni[0][1], S.PERC, "")
+        riga("irpef_s2", "Secondo scaglione, soglia", P.IRPEF.scaglioni[1][0], S.EURO, "Ridotta dal trentacinque al trentatrè per cento dalla legge di bilancio 2026.")
+        riga("irpef_a2", "Secondo scaglione, aliquota", P.IRPEF.scaglioni[1][1], S.PERC, "")
+        riga("irpef_a3", "Terzo scaglione, aliquota", P.IRPEF.scaglioni[2][1], S.PERC, "Oltre i cinquantamila euro.")
         riga("addizionali", "Addizionali regionale e comunale, stima", P.IRPEF.addizionale_regionale_tipica + P.IRPEF.addizionale_comunale_tipica, S.PERC, "Variano per Regione e Comune: qui una stima prudenziale complessiva.")
         r += 1
 
         i = P.IMU
         r = S.sezione(ws, r, "IMU", 4)
-        riga("imu_molt", "Moltiplicatore catastale, gruppo A", i.moltiplicatore_gruppo_a, S.NUMERO, "Base imponibile uguale a rendita per 1,05 per 160.")
-        riga("imu_base", "Aliquota base", i.aliquota_base, S.PERC, "I Comuni possono azzerarla o portarla all'1,06 per cento: leggere la delibera.", P.FONTI["imu_2026"])
+        riga("imu_molt", "Moltiplicatore catastale, gruppo A, C/2, C/6 e C/7", i.moltiplicatore_gruppo_a, S.NUMERO, "Base imponibile uguale a rendita per 1,05 per 160. Escluso A/10. Articolo 1, comma 745, della legge 160/2019, come le tre righe seguenti.")
+        riga("imu_molt_b", "Moltiplicatore catastale, gruppo B, C/3, C/4 e C/5", i.moltiplicatore_gruppo_b, S.NUMERO, "")
+        riga("imu_molt_a10", "Moltiplicatore catastale, uffici A/10", i.moltiplicatore_a10_d5, S.NUMERO, "")
+        riga("imu_molt_c1", "Moltiplicatore catastale, negozi C/1", i.moltiplicatore_c1, S.NUMERO, "")
+        riga("imu_base", "Aliquota base", i.aliquota_base, S.PERC, "I Comuni possono azzerarla o portarla all'1,06 per cento, e all'1,14 dove è rimasta la maggiorazione ex TASI: leggere la delibera.", P.FONTI["imu_2026"])
         riga("imu_conc", "Quota dovuta con canone concordato", i.riduzione_canone_concordato, S.PERC, "Sconto del venticinque per cento sull'imposta.")
+        riga("imu_lusso", "Aliquota sull'abitazione principale di lusso", i.aliquota_abitazione_principale_lusso, S.PERC, "Solo per A/1, A/8 e A/9: le altre abitazioni principali sono esenti. Articolo 1, comma 748, della legge 160/2019. Il Comune può cambiarla.")
+        riga("imu_detr", "Detrazione sull'abitazione principale di lusso", i.detrazione_abitazione_principale, S.EURO, "Si toglie dall'imposta, che non scende sotto zero. Articolo 1, comma 749, della legge 160/2019.")
         r += 1
 
         c = P.COSTI
@@ -637,7 +661,7 @@ class Costruttore:
 
         si_no = DataValidation(type="list", formula1='"SI,NO"', allow_blank=False)
         ws.add_data_validation(si_no)
-        categorie = DataValidation(type="list", formula1='"A/1,A/2,A/3,A/4,A/5,A/6,A/7,A/8,A/9,A/11"', allow_blank=True)
+        categorie = DataValidation(type="list", formula1='"A/1,A/2,A/3,A/4,A/5,A/6,A/7,A/8,A/9,A/10,A/11,B/1,B/2,B/3,B/4,B/5,B/6,B/7,B/8,C/1,C/2,C/3,C/4,C/5,C/6,C/7"', allow_blank=True)
         ws.add_data_validation(categorie)
 
         r = S.sezione(ws, r, "Identificazione")
@@ -658,7 +682,7 @@ class Costruttore:
         r = S.campo(ws, r, "Superficie commerciale", 55, S.NUMERO, input_utente=True, nota="Metri quadri commerciali, non calpestabili: è la base del prezzo al metro quadro di mercato.")
         self.nome("mq", ws, f"B{riga_mq}")
         riga_cat = r
-        r = S.campo(ws, r, "Categoria catastale", "A/3", input_utente=True, nota="A/1, A/8 e A/9 sono escluse dall'agevolazione prima casa e scontano IVA al ventidue per cento.")
+        r = S.campo(ws, r, "Categoria catastale", "A/3", input_utente=True, nota="A/1, A/8 e A/9 sono escluse dall'agevolazione prima casa e scontano IVA al ventidue per cento. Per uffici, negozi e altre categorie non abitative cambia solo l'IMU: le imposte di acquisto qui restano quelle di un'abitazione, e vanno chieste al notaio.")
         S.scelta(categorie, ws.cell(row=riga_cat, column=2))
         self.nome("categoria", ws, f"B{riga_cat}")
         riga_rendita = r
@@ -674,7 +698,7 @@ class Costruttore:
         r = S.campo(ws, r, "Prezzo trattato, da mettere in proposta", 120000, S.EURO, input_utente=True, nota="È il prezzo su cui si costruisce tutta l'analisi.")
         self.nome("prezzo", ws, f"B{riga_prezzo}")
         riga_impresa = r
-        r = S.campo(ws, r, "Venditore impresa con IVA", "NO", input_utente=True, nota="SI se si compra da impresa costruttrice entro cinque anni dall'ultimazione, o con opzione per l'imponibilita'.")
+        r = S.campo(ws, r, "Venditore impresa con IVA", "NO", input_utente=True, nota="SI se si compra da impresa costruttrice entro cinque anni dall'ultimazione, o con opzione per l'imponibilità.")
         S.scelta(si_no, ws.cell(row=riga_impresa, column=2))
         self.nome("da_impresa", ws, f"B{riga_impresa}")
         riga_nuova = r
@@ -705,7 +729,8 @@ class Costruttore:
         # richiesta darebbe il moltiplicatore 110 anche su una categoria di lusso, che
         # dall'agevolazione è esclusa, e sottostimerebbe l'imposta.
         riga_lusso = r
-        r = S.campo(ws, r, "Categoria di lusso", '=IF(OR(categoria="A/1",categoria="A/8",categoria="A/9"),"SI","NO")', nota="Esclude in ogni caso l'agevolazione prima casa.")
+        di_lusso = ",".join(f'categoria="{c}"' for c in P.IMPOSTE_TRASFERIMENTO.categorie_escluse_prima_casa)
+        r = S.campo(ws, r, "Categoria di lusso", f'=IF(OR({di_lusso}),"SI","NO")', nota="Esclude in ogni caso l'agevolazione prima casa.")
         self.nome("di_lusso", ws, f"B{riga_lusso}")
         riga_agev = r
         r = S.campo(ws, r, "Agevolazione effettivamente applicabile", '=IF(AND(prima_casa="SI",di_lusso="NO"),"SI","NO")', nota="Prima casa richiesta e categoria ammessa.")
@@ -713,6 +738,9 @@ class Costruttore:
         riga_vc = r
         r = S.campo(ws, r, "Valore catastale", '=rendita*riv_rendita*IF(agevolata="SI",molt_prima,molt_ord)', S.EURO, nota="Rendita per 1,05 per il moltiplicatore di categoria: 110 se agevolata, 120 altrimenti.")
         self.nome("valore_catastale", ws, f"B{riga_vc}")
+        riga_imu_cat = r
+        r = S.campo(ws, r, "Moltiplicatore IMU della categoria", "=" + moltiplicatore_imu("categoria"), S.NUMERO, nota="Centosessanta per le abitazioni e le pertinenze, meno per uffici e negozi. I valori stanno nel foglio Parametri.")
+        self.nome("imu_molt_cat", ws, f"B{riga_imu_cat}")
         riga_base = r
         r = S.campo(
             ws, r, "Base imponibile del registro",
@@ -1009,6 +1037,8 @@ class Costruttore:
                 c = ws.cell(row=r, column=colonna)
                 c.border = S.BORDO
                 c.fill = S.FILL_CALCOLO if colonna == 1 else S.FILL_INPUT
+            self.nome(f"sim_gradino_mese_{indice}", ws, f"B{r}")
+            self.nome(f"sim_gradino_variazione_{indice}", ws, f"C{r}")
             if indice == 1:
                 self.nome("sim_shock_mese", ws, f"B{r}")
                 self.nome("sim_shock", ws, f"C{r}")
@@ -1017,9 +1047,9 @@ class Costruttore:
         ws.cell(row=prima_perc, column=5, value="Il primo gradino porta i valori di partenza: mese 25 e variazione zero, cioè nessun effetto.").font = S.NOTA
         ws.cell(row=prima_perc, column=5).alignment = S.SINISTRA
         r += 1
-        r = S.nota_riga(ws, r, f"Quanto puo' salire un tasso variabile non e' una domanda di opinione: la serie mensile dell'{P.RISALITE_EURIBOR.indice} pubblicata dalla Banca centrale europea copre {P.RISALITE_EURIBOR.copertura}, e la peggiore finestra di dodici mesi che contiene e' un rialzo di {P.RISALITE_EURIBOR.risalita_12_mesi:.2f} punti, avvenuto fra {P.RISALITE_EURIBOR.finestra_12_mesi.split(',')[0]}. Su ventiquattro mesi la peggiore vale {P.RISALITE_EURIBOR.risalita_24_mesi:.2f} punti, su trentasei {P.RISALITE_EURIBOR.risalita_36_mesi:.2f}. Chi simula un punto percentuale sta simulando un quinto di cio' che e' appena successo. I valori si rileggono con: python tools/valuta.py tassi --risalita")
-        r = S.nota_riga(ws, r, f"Come si riempie il percorso per riprodurre quel rialzo, che è l'esercizio utile prima di firmare un variabile. Primo gradino a un terzo della risalita dal mese in cui si vuole far partire lo scenario, secondo a due terzi quattro mesi dopo, terzo alla risalita intera altri quattro mesi dopo: sui {P.RISALITE_EURIBOR.risalita_12_mesi:.2f} punti della finestra 2022-2023 significa piu' 1,26, piu' 2,52 e piu' 3,78 per cento. Poi si legge la rata massima raggiunta e si decide se quella cifra si puo' sostenere, che e' la sola domanda che conta.")
-        r = S.nota_riga(ws, r, f"Una verifica di plausibilita' che il solo scarto non da'. La stessa risalita produce tassi molto diversi a seconda del livello di partenza: quella del 2022-2023 partiva da un Euribor negativo e arrivava al {P.RISALITE_EURIBOR.finestra_12_mesi.split('a ')[-1]} per cento, mentre applicata al livello di oggi, {P.RISALITE_EURIBOR.livello_corrente:.2f} per cento, porterebbe a un tasso che nella serie storica dal 1994 compare soltanto negli anni Novanta, con il massimo al {P.RISALITE_EURIBOR.massimo_storico:.2f} per cento del {P.RISALITE_EURIBOR.periodo_massimo}. Non e' una ragione per escluderlo: e' una ragione per sapere che si sta guardando la coda della distribuzione e non il centro.")
+        r = S.nota_riga(ws, r, f"Quanto può salire un tasso variabile non è una domanda di opinione: la serie mensile dell'{P.RISALITE_EURIBOR.indice} pubblicata dalla Banca centrale europea copre {P.RISALITE_EURIBOR.copertura}, e la peggiore finestra di dodici mesi che contiene è un rialzo di {P.RISALITE_EURIBOR.risalita_12_mesi:.2f} punti, avvenuto fra {P.RISALITE_EURIBOR.finestra_12_mesi.split(',')[0]}. Su ventiquattro mesi la peggiore vale {P.RISALITE_EURIBOR.risalita_24_mesi:.2f} punti, su trentasei {P.RISALITE_EURIBOR.risalita_36_mesi:.2f}. Chi simula un punto percentuale sta simulando un quinto di ciò che è appena successo. I valori si rileggono con: python tools/valuta.py tassi --risalita")
+        r = S.nota_riga(ws, r, f"Come si riempie il percorso per riprodurre quel rialzo, che è l'esercizio utile prima di firmare un variabile. Primo gradino a un terzo della risalita dal mese in cui si vuole far partire lo scenario, secondo a due terzi quattro mesi dopo, terzo alla risalita intera altri quattro mesi dopo: sui {P.RISALITE_EURIBOR.risalita_12_mesi:.2f} punti della finestra 2022-2023 significa più 1,26, più 2,52 e più 3,78 per cento. Poi si legge la rata massima raggiunta e si decide se quella cifra si può sostenere, che è la sola domanda che conta.")
+        r = S.nota_riga(ws, r, f"Una verifica di plausibilità che il solo scarto non dà. La stessa risalita produce tassi molto diversi a seconda del livello di partenza: quella del 2022-2023 partiva da un Euribor negativo e arrivava al {P.RISALITE_EURIBOR.finestra_12_mesi.split('a ')[-1]} per cento, mentre applicata al livello di oggi, {P.RISALITE_EURIBOR.livello_corrente:.2f} per cento, porterebbe a un tasso che nella serie storica dal 1994 compare soltanto negli anni Novanta, con il massimo al {P.RISALITE_EURIBOR.massimo_storico:.2f} per cento del {P.RISALITE_EURIBOR.periodo_massimo}. Non è una ragione per escluderlo: è una ragione per sapere che si sta guardando la coda della distribuzione e non il centro.")
         r = S.nota_riga(ws, r, "Per un tasso fisso si lascia il percorso com'è, con la variazione a zero. Per un variabile si compilano i gradini, e la riga della rata massima dice se lo scenario resta sostenibile: è la sola domanda che conta davvero prima di firmare un variabile.")
         r = S.nota_riga(ws, r, "Una precisazione che cambia il risultato. Il mutuo a tasso variabile italiano tiene ferma la scadenza e sposta l'aumento sulla rata, quindi per simulare un rialzo dei tassi va scelto sotto l'effetto \"riduci rata\". Con \"riduci durata\" la rata resta quella di partenza e a crescere è il numero di mesi: è il funzionamento del mutuo a rata costante e durata variabile, che esiste ma è meno diffuso, e in caso di forte rialzo può allungare il piano oltre la scadenza contrattuale.")
         r += 1
@@ -1051,7 +1081,7 @@ class Costruttore:
         r = S.campo(ws, r, "Tasso mensile applicato", '=IF(sim_convenzione="composta",(1+sim_tasso)^(1/12)-1,sim_tasso/12)', "0.0000%")
         self.nome("sim_tasso_mensile", ws, f"B{riga}")
         riga_int = r
-        r = S.campo(ws, r, "Interessi totali pagati", "=SUM(sim_interessi)", S.EURO, risultato=True)
+        r = S.campo(ws, r, "Interessi totali", "=SUM(sim_interessi)", S.EURO, risultato=True, nota="Sono gli interessi maturati. Se la rata non basta a coprirli, la parte che resta fuori si somma al debito.")
         riga_base = r
         r = S.campo(ws, r, "Interessi senza rimborsi volontari", "=sim_rata_iniziale*sim_mesi-sim_capitale", S.EURO, nota="Il piano di partenza, a tasso invariato e senza versamenti aggiuntivi.")
         riga_risp = r
@@ -1075,8 +1105,8 @@ class Costruttore:
         # maggiore di quanto scritto. Le due righe seguenti esistono per dirlo,
         # invece di lasciarlo dedurre da una durata sospettosamente rotonda.
         riga_res = r
-        r = S.campo(ws, r, "Debito residuo alla fine del piano", "=MIN(sim_debito)", S.EURO,
-                    nota=f"Deve essere zero. La tabella modella {MAX_RATE} mesi, cioe' quarant'anni di rate.")
+        r = S.campo(ws, r, "Debito residuo alla fine del piano", "=INDEX(sim_debito,ROWS(sim_debito))", S.EURO,
+                    nota=f"Deve essere zero. La tabella modella {MAX_RATE} mesi, cioè quarant'anni di rate.")
         r = S.campo(
             ws, r, "Il piano si chiude",
             f'=IF(B{riga_res}>0.005,"NO: il debito non si estingue entro i {MAX_RATE} mesi modellati, quindi durata effettiva e interessi totali sono troncati e non risolti","SI")',
@@ -1159,7 +1189,10 @@ class Costruttore:
             r += 1
 
         ultima = r - 1
-        self.nome_intervallo("sim_interessi", ws, f"$J${prima+1}:$J${ultima}")
+        # Gli interessi maturati e non quelli coperti dalla rata: coincidono finche'
+        # la rata basta, e quando non basta la parte scoperta diventa debito e resta
+        # un costo che va contato.
+        self.nome_intervallo("sim_interessi", ws, f"$F${prima+1}:$F${ultima}")
         self.nome_intervallo("sim_pagato", ws, f"$I${prima+1}:$I${ultima}")
         self.nome_intervallo("sim_rate", ws, f"$G${prima+1}:$G${ultima}")
         self.nome_intervallo("sim_flussi", ws, f"$M${prima}:$M${ultima}")
@@ -1191,11 +1224,20 @@ class Costruttore:
         riga_brevi = r
         r = S.campo(ws, r, "Ricavi lordi annui da locazione breve", 9000, S.EURO, input_utente=True, nota="Tariffa media per notte moltiplicata per le notti occupate attese. Va stimata sui dati reali della zona, non sul picco di agosto.")
         self.nome("ricavi_brevi", ws, f"B{riga_brevi}")
+        riga_unita_breve = r
+        r = S.campo(ws, r, "Unità destinata alla locazione breve", "prima", input_utente=True, nota="La cedolare ridotta vale per una sola unità, scelta in dichiarazione. Se questa è la seconda, scrivere successiva.")
+        unita = DataValidation(type="list", formula1='"prima,successiva"', allow_blank=False)
+        ws.add_data_validation(unita)
+        S.scelta(unita, ws.cell(row=riga_unita_breve, column=2))
+        self.nome("unita_breve", ws, f"B{riga_unita_breve}")
+        riga_ced_breve = r
+        r = S.campo(ws, r, "Aliquota della cedolare sulla locazione breve", '=IF(unita_breve="successiva",ced_breve2,ced_breve1)', S.PERC, nota="Dal foglio Parametri. La usano il confronto fra i regimi e il foglio Comproprietà.")
+        self.nome("ced_breve", ws, f"B{riga_ced_breve}")
         riga_sfitto = r
         r = S.campo(ws, r, "Mesi di sfitto attesi all'anno", 1, S.NUMERO_DEC, input_utente=True, nota="Un mese l'anno è l'assunzione prudenziale standard. Fra un contratto e l'altro il vuoto è di norma più lungo.")
         self.nome("mesi_sfitto", ws, f"B{riga_sfitto}")
         riga_moros = r
-        r = S.campo(ws, r, "Accantonamento per morosità", 0.03, S.PERC, input_utente=True, nota="Uno sfratto per morosità richiede un anno e mezzo e nel frattempo il canone non entra ma le imposte si pagano lo stesso.")
+        r = S.campo(ws, r, "Accantonamento per morosità", 0.03, S.PERC, input_utente=True, nota="Uno sfratto per morosità richiede un anno e mezzo e nel frattempo il canone non entra. L'imposta su quel canone non è dovuta solo se l'intimazione di sfratto o l'ingiunzione di pagamento parte entro il termine della dichiarazione, con l'IRPEF come con la cedolare.")
         self.nome("morosita_pct", ws, f"B{riga_moros}")
         r += 1
 
@@ -1221,8 +1263,19 @@ class Costruttore:
         riga_costi_brevi = r
         r = S.campo(ws, r, "Costi variabili della locazione breve", 0.15, S.PERC, input_utente=True, nota="Pulizie, biancheria, utenze, commissioni dei portali, consumabili. Sono sui ricavi, non sull'utile.")
         self.nome("costi_brevi_pct", ws, f"B{riga_costi_brevi}")
+        riga_reddito = r
+        r = S.campo(ws, r, "Altri redditi IRPEF del proprietario", 30000, S.EURO, input_utente=True, nota="Il reddito imponibile annuo senza questo canone: decide in quali scaglioni il canone cade. Serve solo al confronto con il regime ordinario.")
+        self.nome("reddito_altro", ws, f"B{riga_reddito}")
+        riga_imponibile = r
+        r = S.campo(ws, r, "Imponibile IRPEF del canone", "=canone_mese*(12-mesi_sfitto)*(1-morosita_pct)*(1-abbatt_ord)", S.EURO, nota="Il canone libero effettivo, meno l'abbattimento forfettario.")
+        self.nome("imponibile_irpef", ws, f"B{riga_imponibile}")
         riga_marg = r
-        r = S.campo(ws, r, "Aliquota marginale IRPEF del contribuente", 0.33, S.PERC, input_utente=True, nota="Lo scaglione in cui cade l'ultimo euro di reddito: 23 per cento fino a ventottomila euro, 33 fino a cinquantamila, 43 oltre. Serve solo al confronto con il regime ordinario.")
+        r = S.campo(
+            ws, r, "Aliquota IRPEF sul canone",
+            f"=IF(imponibile_irpef>0,({irpef_lorda('(reddito_altro+imponibile_irpef)')}-{irpef_lorda('reddito_altro')})/imponibile_irpef,"
+            "IF(reddito_altro<irpef_s1,irpef_a1,IF(reddito_altro<irpef_s2,irpef_a2,irpef_a3)))",
+            S.PERC, nota="IRPEF con il canone meno IRPEF senza, divisa per l'imponibile del canone: se il canone attraversa uno scaglione è la media delle due aliquote. Addizionali escluse.",
+        )
         self.nome("irpef_marginale", ws, f"B{riga_marg}")
         r += 1
 
@@ -1314,10 +1367,10 @@ class Costruttore:
         )
         riga_conf(
             "IMU",
-            "=-rendita*riv_rendita*imu_molt*imu_aliquota",
-            "=-rendita*riv_rendita*imu_molt*imu_aliquota*imu_conc",
-            "=-rendita*riv_rendita*imu_molt*imu_aliquota",
-            "=-rendita*riv_rendita*imu_molt*imu_aliquota",
+            "=-rendita*riv_rendita*imu_molt_cat*imu_aliquota",
+            "=-rendita*riv_rendita*imu_molt_cat*imu_aliquota*imu_conc",
+            "=-rendita*riv_rendita*imu_molt_cat*imu_aliquota",
+            "=-rendita*riv_rendita*imu_molt_cat*imu_aliquota",
         )
         riga_ultimo_costo = riga_conf(
             "Gestione e costi variabili",
@@ -1339,7 +1392,7 @@ class Costruttore:
             f"=-B{riga_eff}*ced_libero",
             f"=-C{riga_eff}*ced_conc",
             f"=-(D{riga_eff}*(1-abbatt_ord)*(irpef_marginale+addizionali)+MAX(D{riga_eff}*reg_loc,reg_loc_min)/2)",
-            f"=-E{riga_eff}*ced_breve1",
+            f"=-E{riga_eff}*ced_breve",
         )
         riga_utile = riga_conf(
             "Utile netto annuo",
@@ -1400,13 +1453,20 @@ class Costruttore:
             S.EURO,
         )
         self.nome("ricavo_effettivo", ws, f"B{riga_sel_eff}")
+        riga_quota_ricavo = r
+        r = S.campo(
+            ws, r, "Costi che seguono il ricavo, in quota",
+            '=gestione_pct+IF(regime_scelto="breve",costi_brevi_pct,0)',
+            S.PERC, nota="Gestione affidata a terzi e, sulla breve, costi variabili. Il foglio Rischio li riduce quando il ricavo cala.",
+        )
+        self.nome("quota_costi_ricavo", ws, f"B{riga_quota_ricavo}")
         r += 1
 
         r = S.sezione(ws, r, "Vincoli e adempimenti del regime scelto", secondaria=True)
         for testo in [
             "Cedolare secca: si opta in sede di registrazione o per le annualità successive, sostituisce IRPEF, addizionali, registro e bollo, ma comporta la rinuncia all'aggiornamento ISTAT del canone per tutta la durata dell'opzione.",
-            "Canone concordato: il canone è vincolato dall'accordo territoriale del Comune e serve l'attestazione di conformità rilasciata da un'associazione firmataria. In cambio si ha la cedolare al dieci per cento e, nella maggior parte dei Comuni, lo sconto del venticinque per cento sull'IMU.",
-            "IRPEF ordinaria: conviene solo con redditi bassi o con molti oneri da far valere. Il canone concorre al reddito complessivo e può spostare l'intero reddito in uno scaglione superiore.",
+            "Canone concordato: il canone è vincolato dall'accordo territoriale del Comune e serve l'attestazione di conformità rilasciata da un'associazione firmataria. In cambio si ha la cedolare al dieci per cento e l'IMU ridotta al settantacinque per cento, per legge in tutti i Comuni.",
+            "IRPEF ordinaria: conviene solo con un reddito così basso da non pagare IRPEF, o con detrazioni e oneri che altrimenti andrebbero persi. Il canone concorre al reddito complessivo e può spostare l'intero reddito in uno scaglione superiore.",
             "Locazione breve: dal 2026 il regime copre al massimo due unità per periodo d'imposta, dalla terza scatta la presunzione di impresa con obbligo di partita IVA. Servono il codice identificativo nazionale in ogni annuncio, la comunicazione alla questura degli alloggiati, i dispositivi di sicurezza obbligatori dal 2025 e il rispetto dei regolamenti comunali e condominiali.",
         ]:
             r = S.nota_riga(ws, r, testo)
@@ -1675,7 +1735,7 @@ class Costruttore:
         r = S.campo(
             ws, r, "Sintesi automatica",
             '=IF(IFERROR(IRR(flussi_tir),-1)<0,"Operazione in perdita sull\'orizzonte scelto",'
-            'IF(IFERROR(IRR(flussi_tir),0)<tasso_sconto,"Rende meno del costo opportunita\' del capitale",'
+            'IF(IFERROR(IRR(flussi_tir),0)<tasso_sconto,"Rende meno del costo opportunità del capitale",'
             'IF(IFERROR(IRR(flussi_tir),0)<rend_port,"Rende, ma meno del portafoglio alternativo",'
             '"Batte il portafoglio alternativo sulle assunzioni date")))',
             risultato=True,
@@ -1702,10 +1762,19 @@ class Costruttore:
 
         r = S.sezione(ws, r, "Assunzioni del confronto")
         riga_can_alt = r
-        r = S.campo(ws, r, "Canone mensile che si pagherebbe restando in affitto", 550, S.EURO, input_utente=True, nota="Per un immobile equivalente a quello che si comprerebbe, non per quello in cui si vive oggi.")
+        r = S.campo(ws, r, "Canone mensile che si pagherebbe restando in affitto", 550, S.EURO, input_utente=True, nota="Per un immobile equivalente a quello che si comprerebbe, non per quello in cui si vive oggi. Va scritto comprese le spese condominiali che l'inquilino rimborsa, perché qui sotto chi compra paga il condominio intero.")
         self.nome("canone_alternativo", ws, f"B{riga_can_alt}")
         riga_costi_prop = r
-        r = S.campo(ws, r, "Costi annui del proprietario", "=condominio*quota_condominio+prezzo*manut_pct+assicurazione+accantonamento_ristrutturazione+IF(abitazione_principale=\"SI\",0,rendita*riv_rendita*imu_molt*imu_aliquota)", S.EURO, nota="Condominio a carico, manutenzione, assicurazione, accantonamento per la ristrutturazione, IMU se non è abitazione principale.")
+        # Il condominio è intero e non per la quota del foglio Locazione: chi ci abita non ha un
+        # inquilino che ne rimborsi una parte. Stesso calcolo di `calcoli.costi_di_chi_abita`.
+        base_imu = "rendita*riv_rendita*imu_molt_cat"
+        r = S.campo(
+            ws, r, "Costi annui del proprietario",
+            "=condominio+prezzo*manut_pct+assicurazione+accantonamento_ristrutturazione"
+            f'+IF(abitazione_principale="SI",IF(di_lusso="SI",MAX(0,{base_imu}*imu_lusso-imu_detr),0),{base_imu}*imu_aliquota)',
+            S.EURO,
+            nota="Condominio intero, manutenzione, assicurazione, accantonamento per la ristrutturazione, e l'IMU se non è abitazione principale o se è di lusso. Dal secondo anno crescono con l'inflazione.",
+        )
         self.nome("costi_proprietario", ws, f"B{riga_costi_prop}")
         r += 1
 
@@ -1766,7 +1835,7 @@ class Costruttore:
         riga_avv = r
         r = S.campo(
             ws, r, "Avvertenza",
-            '=IF(mutuo_importo>0,"","Acquisto senza mutuo: il confronto sopra non e\' significativo, vedi la nota in fondo")',
+            '=IF(mutuo_importo>0,"","Acquisto senza mutuo: il confronto sopra non è significativo, vedi la nota in fondo")',
             risultato=True,
             nota="Compare da sola quando l'importo del mutuo è zero, e resta bianca altrimenti.",
         )
@@ -1792,6 +1861,14 @@ class Costruttore:
             "Il valore centrale di ogni tabella è lo scenario base. Le variazioni sono quelle che si osservano davvero: mezzo punto di tasso, un decimo di canone, un decimo di prezzo.",
         )
 
+        # I costi che non seguono il canone. Stanno in un punto solo perché la griglia, i tre
+        # scenari e il canone minimo li ricopiavano a mano e avevano finito per contarne di
+        # diversi. La gestione affidata a terzi è una quota del ricavo e si aggiunge a parte.
+        costi_fissi = (
+            "condominio*quota_condominio+prezzo*manut_pct+assicurazione+costo_tempo"
+            "+rendita*riv_rendita*imu_molt_cat*imu_aliquota+accantonamento_ristrutturazione"
+        )
+
         r = S.sezione(ws, r, "Cash flow annuo al variare di tasso e canone")
         r = S.nota_riga(ws, r, "Righe: tasso del mutuo. Colonne: canone mensile. Il cash flow è il reddito operativo netto meno l'imposta e meno la rata, ricalcolati per ciascuna combinazione. Le celle rosse sono quelle in cui l'immobile costa più di quanto rende.")
         variazioni_tasso = [-0.010, -0.005, 0.0, 0.005, 0.010, 0.015]
@@ -1807,10 +1884,8 @@ class Costruttore:
             for j, dc in enumerate(variazioni_canone, start=2):
                 canone = f"canone_mese*12*(1+{dc})"
                 effettivo = f"({canone}-canone_mese*mesi_sfitto*(1+{dc}))*(1-morosita_pct)"
-                costi = "(condominio*quota_condominio+prezzo*manut_pct+assicurazione+rendita*riv_rendita*imu_molt*imu_aliquota+accantonamento_ristrutturazione)"
-                imposta = f"{effettivo}*ced_libero"
                 rata = f"IF(mutuo_importo>0,PMT((tasso{dt:+f})/12,durata*12,-mutuo_importo)*12,0)"
-                cella = ws.cell(row=r, column=j, value=f"={effettivo}-{costi}-{imposta}-{rata}")
+                cella = ws.cell(row=r, column=j, value=f"={effettivo}*(1-gestione_pct-ced_libero)-({costi_fissi})-{rata}")
                 cella.number_format = S.EURO
                 cella.border = S.BORDO
                 cella.fill = S.FILL_CALCOLO
@@ -1827,7 +1902,7 @@ class Costruttore:
         r += 2
 
         r = S.sezione(ws, r, "Rendimento netto al variare del prezzo", secondaria=True)
-        r = S.nota_riga(ws, r, "Il prezzo entra due volte: al numeratore attraverso la manutenzione, al denominatore attraverso il costo totale e attraverso le imposte, che con il prezzo-valore restano però ancorate alla rendita catastale e non scendono con il prezzo.")
+        r = S.nota_riga(ws, r, "Il prezzo entra due volte: al numeratore attraverso la manutenzione e l'accantonamento per la ristrutturazione, al denominatore attraverso il costo totale e attraverso le imposte, che con il prezzo-valore restano però ancorate alla rendita catastale e non scendono con il prezzo.")
         variazioni_prezzo = [-0.20, -0.15, -0.10, -0.05, 0.0, 0.05, 0.10]
         r = S.intestazioni(ws, r, ["Variazione prezzo", "Prezzo", "Imposte", "Costo totale", "Utile netto", "Rendimento netto", "Cash flow"], [20, 16, 16, 18, 16, 18, 16])
         prima2 = r
@@ -1838,7 +1913,9 @@ class Costruttore:
                 f'MAX(IF(AND(usa_prezzo_valore="SI",rendita>0),valore_catastale,{prezzo_v})*IF(agevolata="SI",reg_prima,reg_ord),reg_min)+ipo_priv+cat_priv)'
             )
             costo_v = f"{prezzo_v}+{imposte_v}+{prezzo_v}*provv_pct*(1+iva_provv)+notaio_cv+altri_costi+oneri_mutuo"
-            utile_v = f"utile_locazione-({prezzo_v}-prezzo)*manut_pct"
+            # Anche l'accantonamento di fine ciclo è una quota del prezzo: lasciarlo
+            # fermo sottostimava l'utile ai prezzi più bassi.
+            utile_v = f"utile_locazione-({prezzo_v}-prezzo)*(manut_pct+ristrutt_pct/ristrutt_anni)"
             ws.cell(row=r, column=1, value=f"{dp:+.0%}").font = S.ETICHETTA_BOLD
             ws.cell(row=r, column=2, value=f"={prezzo_v}").number_format = S.EURO
             ws.cell(row=r, column=3, value=f"={imposte_v}").number_format = S.EURO
@@ -1858,7 +1935,7 @@ class Costruttore:
         r += 2
 
         r = S.sezione(ws, r, "Tre scenari a confronto", secondaria=True)
-        r = S.nota_riga(ws, r, "Le celle gialle di questa sezione sono indipendenti dal resto del workbook: si impostano qui le tre ipotesi e si legge come cambia l'esito. Serve a rispondere alla domanda che conta davvero prima di comprare, cioè non quanto rende se tutto va bene, ma quanto si perde se va male.")
+        r = S.nota_riga(ws, r, "Le celle gialle di questa sezione sono indipendenti dal resto del workbook: si impostano qui le tre ipotesi e si legge come cambia l'esito. Serve a rispondere alla domanda che conta davvero prima di comprare, cioè non quanto rende se tutto va bene, ma quanto si perde se va male. Qui, nella tabella di tasso e canone e nel canone minimo in fondo il contratto è sempre a canone libero con la cedolare secca, qualunque regime sia scelto nel foglio Locazione.")
         intest_sc = ["Voce", "Pessimistico", "Base", "Ottimistico"]
         r = S.intestazioni(ws, r, intest_sc, [46, 18, 18, 18])
 
@@ -1908,7 +1985,7 @@ class Costruttore:
         colonne = ("B", "C", "D")
         for etichetta, chiave, formula, formato, risultato in [
             ("Ricavo effettivo", "ric", "({c}{ca}*12-{c}{ca}*{c}{sf})*(1-{c}{mo})", S.EURO, False),
-            ("Costi operativi", "cos", "condominio*quota_condominio+prezzo*manut_pct+assicurazione+costo_tempo+rendita*riv_rendita*imu_molt*imu_aliquota+accantonamento_ristrutturazione", S.EURO, False),
+            ("Costi operativi", "cos", costi_fissi + "+{c}{ric}*gestione_pct", S.EURO, False),
             ("Reddito operativo netto", "noi", "{c}{ric}-{c}{cos}", S.EURO, False),
             ("Imposta sul canone", "imp", "{c}{ric}*ced_libero", S.EURO, False),
             ("Utile netto", "uti", "{c}{noi}-{c}{imp}", S.EURO, True),
@@ -1955,7 +2032,7 @@ class Costruttore:
         # prezzo e c tutto ciò che non scala. L'utile netto annuo, a sua volta,
         # scende quando il prezzo sale, perché manutenzione e accantonamento per la
         # ristrutturazione sono quote del valore: utile(P) = utile_base - (P-prezzo)*m.
-        # Imporre utile(P)/costo(P) = obiettivo da' un'equazione di primo grado in P,
+        # Imporre utile(P)/costo(P) = obiettivo dà un'equazione di primo grado in P,
         # la cui soluzione è (utile_base + prezzo*m - obiettivo*c)/(obiettivo*(1+k)+m).
         riga_k = r
         r = S.campo(
@@ -1993,7 +2070,7 @@ class Costruttore:
 
         # Controllo di chiusura. Ricalcola il rendimento netto al prezzo appena
         # trovato usando le formule esatte delle imposte, floor di legge compreso, e
-        # lo confronta con l'obiettivo. Deve dare zero: se non lo da', un'assunzione
+        # lo confronta con l'obiettivo. Deve dare zero: se non lo dà, un'assunzione
         # della linearizzazione non tiene, tipicamente il minimo di legge
         # dell'imposta di registro che diventa vincolante sui prezzi molto bassi. È
         # scritto qui, e non lasciato a un test, perché chi cambia gli input a video
@@ -2009,7 +2086,10 @@ class Costruttore:
                     nota="Ricalcolato con le formule esatte delle imposte, minimo di legge compreso.")
         r = S.campo(ws, r, "Scarto dalla soglia, deve essere zero", f"=IFERROR(B{riga_ver}-B{riga_obiettivo},\"non calcolabile\")", "0.0000%",
                     nota="Diverso da zero solo se un'assunzione della soluzione chiusa non tiene: il caso noto è il minimo di legge dell'imposta di registro, che su prezzi molto bassi diventa vincolante e rende il costo totale non più lineare nel prezzo.")
-        r = S.campo(ws, r, "Canone minimo per un cash flow non negativo", "=(rata_annua+condominio*quota_condominio+prezzo*manut_pct+assicurazione+rendita*riv_rendita*imu_molt*imu_aliquota+accantonamento_ristrutturazione)/((12-mesi_sfitto)*(1-morosita_pct)*(1-ced_libero))", S.EURO_DEC, risultato=True, nota="Canone mensile sotto il quale l'immobile assorbe cassa invece di generarla.")
+        # Quanto resta di un euro di canone mensile, in un anno. Se non resta niente nessun
+        # canone basta, e la divisione darebbe un errore o un canone negativo.
+        resta = "(12-mesi_sfitto)*(1-morosita_pct)*(1-gestione_pct-ced_libero)"
+        r = S.campo(ws, r, "Canone minimo per un cash flow non negativo", f'=IF({resta}>0,(rata_annua+{costi_fissi})/({resta}),"non calcolabile")', S.EURO_DEC, risultato=True, nota="Canone mensile sotto il quale l'immobile assorbe cassa invece di generarla.")
 
     # ------------------------------------------------------------- estrazioni
     def foglio_estrazioni(self) -> None:
@@ -2097,7 +2177,7 @@ class Costruttore:
                     f"-IF($L{r}<prob_morosita_grave,$M{r}/12*mesi_persi_morosita,0))"
                 ),
             )
-            ws.cell(row=r, column=18, value=f"=$Q{r}-(ricavo_effettivo-noi_annuo)")
+            ws.cell(row=r, column=18, value=f"=$Q{r}-(ricavo_effettivo-noi_annuo+quota_costi_ricavo*($Q{r}-ricavo_effettivo))")
             ws.cell(row=r, column=19, value=f"=$R{r}-$Q{r}*ced_libero")
             ws.cell(row=r, column=20, value=f"=IF(mutuo_importo>0,PMT($O{r}/12,durata*12,-mutuo_importo)*12,0)")
             ws.cell(row=r, column=21, value=f"=$S{r}-$T{r}")
@@ -2163,11 +2243,11 @@ class Costruttore:
             ("vol_tasso", "Incertezza sul tasso", 0.0, S.PERC,
              "Zero per un tasso fisso, che è certo per definizione. Su un variabile un punto percentuale è un'ipotesi ordinaria."),
             ("vol_rivalutazione", "Incertezza sulla rivalutazione annua", 0.04, S.PERC,
-             "Riferita al singolo anno. Poichè la rivalutazione si compone, la simulazione la scala per la radice dell'orizzonte: su venticinque anni l'incertezza sulla media annua è un quinto di quella su un anno solo."),
+             "Riferita al singolo anno. Poiché la rivalutazione si compone, la simulazione la scala per la radice dell'orizzonte: su venticinque anni l'incertezza sulla media annua è un quinto di quella su un anno solo."),
             ("prob_morosita_grave", "Probabilità annua di morosità grave", 0.05, S.PERC,
              "Non il piccolo ritardo, che sta già nell'accantonamento ordinario, ma l'inquilino che smette di pagare e va sfrattato."),
             ("mesi_persi_morosita", "Mesi di canone persi in caso di morosità grave", 12, S.NUMERO_DEC,
-             "Fra convalida di sfratto ed esecuzione passa in genere più di un anno, e nel frattempo le imposte e le spese si pagano lo stesso."),
+             "Fra convalida di sfratto ed esecuzione passa in genere più di un anno, e nel frattempo le spese si pagano lo stesso. Le imposte sul canone non percepito no, se l'intimazione di sfratto o l'ingiunzione di pagamento parte entro il termine della dichiarazione."),
         ]:
             riga = r
             r = S.campo(ws, r, etichetta, valore, formato, input_utente=True, nota=nota)
@@ -2245,13 +2325,13 @@ class Costruttore:
         r += 1
 
         r = S.sezione(ws, r, "Quale ipotesi pesa di più", 5, secondaria=True)
-        r = S.nota_riga(ws, r, "Ogni variabile viene mossa da sola del dieci per cento in meno e in più, tenendo ferme le altre, e si misura di quanto si sposta il cash flow annuo. L'ordine dice dove conviene spendere tempo a raccogliere un dato migliore: sulla variabile in cima si',  su quella in fondo no.", 5)
+        r = S.nota_riga(ws, r, "Ogni variabile viene mossa da sola del dieci per cento in meno e in più, tenendo ferme le altre, e si misura di quanto si sposta il cash flow annuo. L'ordine dice dove conviene spendere tempo a raccogliere un dato migliore: sulla variabile in cima sì,  su quella in fondo no.", 5)
         r = S.intestazioni(ws, r, ["Variabile", "Meno 10%", "Più 10%", "Ampiezza"], [46, 18, 18, 18])
         prima_t = r
         costi_fissi = "(ricavo_effettivo-noi_annuo)"
         base_cf = f"(ricavo_effettivo-{costi_fissi}-ricavo_effettivo*ced_libero-rata_annua)"
         variabili = [
-            ("Canone", "((ricavo_effettivo*{f})-{cf}-(ricavo_effettivo*{f})*ced_libero-rata_annua)"),
+            ("Canone", "((ricavo_effettivo*{f})-({cf}+quota_costi_ricavo*ricavo_effettivo*({f}-1))-(ricavo_effettivo*{f})*ced_libero-rata_annua)"),
             ("Costi operativi", "(ricavo_effettivo-{cf}*{f}-ricavo_effettivo*ced_libero-rata_annua)"),
             ("Tasso del mutuo", "(ricavo_effettivo-{cf}-ricavo_effettivo*ced_libero-IF(mutuo_importo>0,PMT(tasso*{f}/12,durata*12,-mutuo_importo)*12,0))"),
             ("Importo del mutuo", "(ricavo_effettivo-{cf}-ricavo_effettivo*ced_libero-IF(mutuo_importo>0,PMT(tasso/12,durata*12,-mutuo_importo*{f})*12,0))"),
@@ -2376,7 +2456,7 @@ class Costruttore:
                 value=(
                     f'=IF({vuoto},"",IF($D{r}="cedolare_libero",$K{r}*ced_libero,'
                     f'IF($D{r}="cedolare_concordato",$K{r}*ced_conc,'
-                    f'IF($D{r}="breve",$K{r}*ced_breve1,'
+                    f'IF($D{r}="breve",$K{r}*ced_breve,'
                     f'$K{r}*(1-abbatt_ord)*($C{r}+addizionali)+MAX($K{r}*reg_loc,reg_loc_min*$B{r})/2))))'
                 ),
             ).number_format = S.EURO
@@ -2420,7 +2500,7 @@ class Costruttore:
         r = S.sezione(ws, r, "Come si governa una comunione, e cosa conviene scrivere prima", 20, secondaria=True)
         for testo in [
             "Non serve costituire una società. La comunione costituita o mantenuta al solo scopo del godimento di una o più cose è regolata dalle norme sulla comunione e non è un contratto di società, art. 2248 del codice civile. Il contratto di società presuppone che si conferisca per esercitare in comune un'attività economica, art. 2247: possedere insieme un immobile e incassarne il canone non lo è. Se però l'attività diventa organizzata, tipicamente la locazione turistica gestita con servizi oppure il comprare per ristrutturare e rivendere, si scivola nell'impresa e, in mancanza di forma, in una società di fatto con responsabilità illimitata e solidale di tutti.",
-            "Le maggioranze si contano per valore delle quote e non per teste. L'ordinaria amministrazione si decide a maggioranza, che vincola la minoranza dissenziente, ma tutti vanno informati prima, art. 1105. Le innovazioni e gli atti eccedenti l'ordinaria amministrazione richiedono una maggioranza che rappresenti almeno due terzi del valore, art. 1108. Serve invece l'unanimita' per vendere, per costituire diritti reali e per le locazioni di durata superiore a nove anni.",
+            "Le maggioranze si contano per valore delle quote e non per teste. L'ordinaria amministrazione si decide a maggioranza, che vincola la minoranza dissenziente, ma tutti vanno informati prima, art. 1105. Le innovazioni e gli atti eccedenti l'ordinaria amministrazione richiedono una maggioranza che rappresenti almeno due terzi del valore, art. 1108. Serve invece l'unanimità per vendere, per costituire diritti reali e per le locazioni di durata superiore a nove anni.",
             "La regola che decide il destino dell'operazione è l'articolo 1111: ciascun partecipante può sempre domandare lo scioglimento della comunione. Chiunque, in qualsiasi momento, può costringere gli altri a dividere e quindi, su un immobile indivisibile, a vendere. Il correttivo esiste ed è il patto di rimanere in comunione, valido per un massimo di dieci anni e opponibile anche agli aventi causa: oltre i dieci si riduce automaticamente. Va messo per iscritto e rinnovato.",
             "Vale la pena adottare un regolamento della comunione a maggioranza, art. 1106, che disciplini l'ordinaria amministrazione e deleghi la gestione a uno dei partecipanti o a un terzo, definendone poteri e obblighi. Accanto al regolamento conviene un patto che copra ciò che il codice non risolve: patto di indivisione, diritto di prelazione reciproco sulle quote, criterio di valorizzazione della quota in caso di uscita, ripartizione delle spese straordinarie, e cosa succede se uno smette di contribuire.",
             "Ciascuno può disporre della propria quota e cederla a terzi, art. 1103: senza un patto di prelazione ci si può ritrovare in comunione con uno sconosciuto. Ciascuno deve contribuire alle spese in proporzione alla quota, ma può liberarsene rinunciando al proprio diritto, art. 1104, e il cessionario risponde in solido con il cedente dei contributi non versati.",
@@ -2447,98 +2527,7 @@ class Costruttore:
         )
         prima = r
 
-        voci = [
-            ("Prima della proposta", "Visura catastale aggiornata e planimetria depositata",
-             "L'atto è nullo se manca la dichiarazione di conformità fra planimetria e stato di fatto. Non ogni difformità però produce nullità: la Cassazione distingue le irregolarità significative dai difetti minori.",
-             "Agenzia delle Entrate, servizi catastali", "Acquirente o tecnico", "da fare", ""),
-            ("Prima della proposta", "Conformità urbanistica ed edilizia",
-             "È la corrispondenza fra lo stato di fatto e tutti i titoli edilizi della storia del fabbricato. È cosa diversa dalla conformità catastale e va verificata separatamente: è la difformità che blocca davvero la vendita e il mutuo.",
-             "Accesso agli atti in Comune, titoli edilizi", "Tecnico di parte", "da fare", ""),
-            ("Prima della proposta", "Stato legittimo e tolleranze costruttive",
-             "Il decreto Salva Casa ha ampliato le tolleranze dell'articolo 34-bis del DPR 380/2001 per le difformità realizzate prima del 24 maggio 2024, e ha dato valore probatorio alle dichiarazioni del tecnico. Sapere in quale regime ricade l'immobile cambia il costo della regolarizzazione.",
-             "Relazione del tecnico, DL 69/2024 convertito in legge 105/2024", "Tecnico di parte", "da fare", ""),
-            ("Prima della proposta", "Visura ipotecaria ventennale",
-             "Rivela ipoteche, pignoramenti, sequestri, diritti di terzi, servitu' e trascrizioni pregiudizievoli. L'ipoteca del venditore va cancellata prima o contestualmente al rogito.",
-             "Conservatoria dei registri immobiliari", "Notaio o visurista", "da fare", ""),
-            ("Prima della proposta", "Atto di provenienza e continuità delle trascrizioni",
-             "Dice come il venditore è diventato proprietario. Una provenienza per donazione è un rischio concreto per il mutuo, perché l'immobile è aggredibile dai legittimari lesi.",
-             "Atto notarile di acquisto o successione", "Notaio", "da fare", ""),
-            ("Prima della proposta", "Quotazioni OMI della zona e comparabili reali",
-             "Ancora il prezzo a un riferimento verificabile invece che alla richiesta dell'agenzia. Le quotazioni OMI sono semestrali, gratuite e pubbliche.",
-             "Osservatorio del mercato immobiliare, Agenzia delle Entrate", "Acquirente", "da fare", ""),
-            ("Prima della proposta", "Spese condominiali e liberatoria dell'amministratore",
-             "L'acquirente risponde in solido con il venditore delle spese dell'anno in corso e di quello precedente. Vanno letti anche i verbali delle ultime assemblee, per i lavori deliberati e non ancora pagati.",
-             "Consuntivi, riparti, verbali, regolamento", "Amministratore", "da fare", ""),
-            ("Nella proposta", "Condizione sospensiva o risolutiva legata al mutuo",
-             "Senza clausola, se la banca non delibera si perde la caparra e si deve comunque la provvigione. Con la sospensiva il contratto non produce effetti finché la banca non eroga; con la risolutiva il contratto si scioglie se la condizione non si avvera entro il termine.",
-             "Testo della proposta, articoli 1353 e seguenti del codice civile", "Acquirente e legale", "da fare", ""),
-            ("Nella proposta", "Provvigione dell'agenzia legata all'avveramento della condizione",
-             "La provvigione matura alla conclusione dell'affare. Se la condizione non si avvera e nulla è stato pattuito, l'agenzia può comunque pretenderla: va escluso espressamente per iscritto.",
-             "Testo della proposta", "Acquirente e legale", "da fare", ""),
-            ("Nella proposta", "Termine per la stipula del definitivo",
-             "Senza un termine, l'obbligo di concludere resta indeterminato e diventa difficile far valere l'inadempimento della controparte.",
-             "Testo della proposta", "Acquirente e legale", "da fare", ""),
-            ("Nella proposta", "Stato di fatto e di diritto e garanzia di libertà da gravami",
-             "Va scritto che l'immobile è trasferito libero da ipoteche, pesi, vincoli, pegni e da qualsivoglia gravame, e che il venditore garantisce la conformità urbanistica e catastale.",
-             "Testo della proposta", "Acquirente e legale", "da fare", ""),
-            ("Nella proposta", "Natura delle somme versate, acconto o caparra confirmatoria",
-             "La caparra confirmatoria da' diritto al doppio in caso di inadempimento del venditore; l'acconto no. La differenza va scritta, non lasciata implicita.",
-             "Articolo 1385 del codice civile", "Acquirente e legale", "da fare", ""),
-            ("Mutuo", "Farsi consegnare il PIES di ogni banca interpellata",
-             "Il Prospetto Informativo Europeo Standardizzato è il documento personalizzato che la banca deve consegnare gratuitamente prima che il cliente sia vincolato, ed è l'unico modo per confrontare offerte diverse sulla stessa base. Contiene anche una tabella di ammortamento esemplificativa.",
-             "Banca d'Italia, guida al mutuo ipotecario", "Acquirente", "da fare", ""),
-            ("Mutuo", "Usare i sette giorni di riflessione sull'offerta vincolante",
-             "Ricevuta l'offerta vincolante il consumatore ha diritto ad almeno sette giorni di riflessione, durante i quali l'offerta resta ferma per la banca e può essere accettata in qualsiasi momento. Sono giorni per confrontare, non per aspettare.",
-             "Banca d'Italia, guida al mutuo ipotecario", "Acquirente", "da fare", ""),
-            ("Mutuo", "Verificare che il tasso non sia usurario",
-             "Al momento della firma il tasso non può superare la soglia d'usura, determinata sul tasso effettivo globale medio pubblicato trimestralmente. È un controllo di un minuto che si fa una volta sola.",
-             "Banca d'Italia, tassi effettivi globali medi", "Acquirente", "da fare", ""),
-            ("Mutuo", "Confrontare la polizza della banca con il mercato",
-             "La polizza incendio e scoppio è obbligatoria ma il cliente può presentarne una reperita altrove, purchè di protezione equivalente, e la banca deve accettarla. Se si accetta quella proposta dalla banca, il cliente ha diritto di sapere quanta provvigione la compagnia paga alla banca stessa.",
-             "Banca d'Italia, guida al mutuo ipotecario", "Acquirente", "da fare", ""),
-            ("Mutuo", "Controllare la propria posizione in Centrale dei Rischi",
-             "L'accesso ai propri dati è gratuito e si fa online. Una segnalazione dimenticata o una pratica ancora aperta presso un mediatore creditizio pesa sulla delibera: l'incarico di mediazione si può revocare per iscritto, e con esso decade la richiesta in corso.",
-             "Banca d'Italia, accesso alla Centrale dei Rischi", "Acquirente", "da fare", ""),
-            ("Mutuo", "Sapere che la portabilità è gratuita per legge",
-             "Trasferire il mutuo a un'altra banca, cioè la surroga, è per legge senza spese né penali, e non richiede il consenso della banca di partenza. In pratica se ne ottiene una nella vita del mutuo: le banche identificano il surrogatore seriale e negano la delibera, e le surroghe hanno spesso spread più alti proprio per questo.",
-             "Banca d'Italia, guida al mutuo ipotecario", "Acquirente", "n.a.", ""),
-            ("Prima del rogito", "Attestato di prestazione energetica",
-             "È obbligatorio allegarlo all'atto e va indicato negli annunci. Determina anche la classe da cui partire per ogni valutazione di adeguamento futuro.",
-             "APE in corso di validità", "Venditore", "da fare", ""),
-            ("Prima del rogito", "Dichiarazione di conformità o rispondenza degli impianti",
-             "Per gli impianti realizzati dopo il 2008 serve la dichiarazione di conformità ai sensi del DM 37/2008; per i più vecchi può bastare la dichiarazione di rispondenza rilasciata da un tecnico abilitato.",
-             "Dichiarazione dell'installatore o del tecnico", "Venditore", "da fare", ""),
-            ("Prima del rogito", "Trascrizione del preliminare se i tempi sono lunghi",
-             "La trascrizione ai sensi dell'articolo 2645-bis protegge da ipoteche e pignoramenti iscritti dopo la firma e da' privilegio sul credito restitutorio. Ha un costo, e su tempi lunghi o su venditori a rischio lo vale.",
-             "Preliminare in forma notarile", "Notaio", "da fare", ""),
-            ("Prima del rogito", "Verifica dei requisiti prima casa e delle dichiarazioni in atto",
-             "Residenza nel Comune o impegno a trasferirla entro diciotto mesi, assenza di altra abitazione nel Comune, assenza di altra prima casa agevolata in Italia salvo rivendita entro due anni. In comunione legale entrambi i coniugi devono intervenire in atto e rendere le dichiarazioni.",
-             "Guida dell'Agenzia delle Entrate sulle agevolazioni prima casa", "Notaio", "da fare", ""),
-            ("Prima del rogito", "Opzione prezzo-valore richiesta espressamente",
-             "Va chiesta in atto e comporta la tassazione sul valore catastale, il blocco dell'accertamento di valore e la riduzione del trenta per cento dell'onorario notarile.",
-             "Articolo 1 comma 497 legge 266/2005", "Notaio", "da fare", ""),
-            ("Nuova costruzione", "Fideiussione a garanzia degli acconti",
-             "Il decreto legislativo 122/2005 impone al costruttore di consegnare una fideiussione bancaria o assicurativa a garanzia di tutte le somme versate prima del trasferimento. La tutela non è rinunciabile e ogni patto contrario è nullo.",
-             "Decreto legislativo 122/2005", "Notaio", "n.a.", ""),
-            ("Nuova costruzione", "Polizza indennitaria decennale postuma",
-             "Copre i danni materiali da rovina totale o parziale e da gravi difetti costruttivi per dieci anni dall'ultimazione. Va consegnata all'atto e gli estremi vanno indicati nel rogito.",
-             "Decreto legislativo 122/2005, articolo 4", "Notaio", "n.a.", ""),
-            ("Nuova costruzione", "Permesso di costruire, agibilità e accatastamento",
-             "La banca non delibera prima dell'accatastamento definitivo. Vanno verificati il titolo edilizio, il collaudo, l'agibilita' e la corrispondenza fra progetto approvato e stato realizzato.",
-             "Titoli edilizi e certificato di agibilità", "Tecnico di parte", "n.a.", ""),
-            ("Nuova costruzione", "Capitolato, extracapitolato e cronoprogramma",
-             "Distinguere cosa è incluso nel prezzo da cosa è extra evita la sorpresa più cara dell'acquisto sulla carta. Il cronoprogramma con le penali per il ritardo va scritto.",
-             "Contratto di appalto e capitolato", "Acquirente", "n.a.", ""),
-            ("Se si affitta", "Codice identificativo nazionale e adempimenti della locazione breve",
-             "Dal 2026 il CIN va indicato in ogni annuncio e comunicazione. Servono inoltre la comunicazione alla questura degli alloggiati, i dispositivi di sicurezza obbligatori e il rispetto dei regolamenti comunali e condominiali.",
-             "Ministero del turismo, banca dati strutture ricettive", "Proprietario", "n.a.", ""),
-            ("Se si affitta", "Accordo territoriale e attestazione, se canone concordato",
-             "Il canone concordato richiede l'attestazione di conformità rilasciata da un'associazione firmataria dell'accordo territoriale del Comune, senza la quale i benefici fiscali decadono.",
-             "Accordo territoriale del Comune", "Proprietario", "n.a.", ""),
-            ("Se si affitta", "Verifica del regolamento condominiale",
-             "Un regolamento contrattuale può vietare la locazione turistica o l'uso diverso dall'abitazione. Va letto prima di costruire un piano su affitti brevi.",
-             "Regolamento condominiale trascritto", "Proprietario", "n.a.", ""),
-        ]
+        voci = V.VERIFICHE
 
         stato = DataValidation(type="list", formula1='"da fare,in corso,fatto,non applicabile,n.a."', allow_blank=True)
         ws.add_data_validation(stato)
@@ -2580,7 +2569,7 @@ class Costruttore:
     def foglio_asta(self) -> None:
         """Costo reale di un'aggiudicazione all'asta, e confronto con il libero.
 
-        Un'asta valutata con il modello del libero mercato da' un numero che
+        Un'asta valutata con il modello del libero mercato dà un numero che
         sembra ottimo e non lo è, perché le due operazioni differiscono in
         quattro punti che il modello ordinario non vede: non c'è provvigione ma
         c'è il compenso del delegato, il prezzo non si tratta ma si costruisce
@@ -2750,7 +2739,7 @@ class Costruttore:
         voci = [
             ("Identificazione e titolarità", "Visura catastale storica per immobile",
              "Agenzia delle Entrate, catasto", "Art. 29 c. 1-bis legge 52/1985",
-             "Da' categoria, rendita, consistenza e tutte le variazioni subite. La rendita è la base di quasi tutte le imposte, e la sequenza storica delle variazioni è il primo indizio di lavori mai dichiarati.",
+             "Dà categoria, rendita, consistenza e tutte le variazioni subite. La rendita è la base di quasi tutte le imposte, e la sequenza storica delle variazioni è il primo indizio di lavori mai dichiarati.",
              "bloccante", "1 EUR per unità"),
             ("Identificazione e titolarità", "Planimetria catastale depositata",
              "Agenzia delle Entrate, catasto", "Art. 29 c. 1-bis legge 52/1985",
@@ -2762,7 +2751,7 @@ class Costruttore:
              "importante", "circa 2 EUR"),
             ("Identificazione e titolarità", "Ispezione ipotecaria ventennale su immobile e venditore",
              "Conservatoria dei registri immobiliari", "Artt. 2643 e seguenti c.c.",
-             "Rivela ipoteche, pignoramenti, sequestri, domande giudiziali, servitu' trascritte e diritti di terzi. L'ipoteca del venditore si cancella prima o contestualmente al rogito, con tempi e costi da mettere a calendario.",
+             "Rivela ipoteche, pignoramenti, sequestri, domande giudiziali, servitù trascritte e diritti di terzi. L'ipoteca del venditore si cancella prima o contestualmente al rogito, con tempi e costi da mettere a calendario.",
              "bloccante", "80-200 EUR"),
             ("Identificazione e titolarità", "Atto di provenienza e continuità delle trascrizioni",
              "Venditore, notaio rogante", "Artt. 2643 e 2650 c.c.",
@@ -2846,7 +2835,7 @@ class Costruttore:
 
             ("Impianti ed energia", "Dichiarazione di conformità degli impianti",
              "Venditore, installatore", "DM 37/2008",
-             "Elettrico, termico, gas, idrico e ricezione. Serve per l'agibilita' e per qualunque intervento futuro. La sua assenza non blocca l'atto ma sposta sull'acquirente il costo dell'adeguamento e della messa a norma.",
+             "Elettrico, termico, gas, idrico e ricezione. Serve per l'agibilità e per qualunque intervento futuro. La sua assenza non blocca l'atto ma sposta sull'acquirente il costo dell'adeguamento e della messa a norma.",
              "importante", "gratuito dal venditore"),
             ("Impianti ed energia", "Dichiarazione di rispondenza per impianti anteriori al 2008",
              "Tecnico abilitato", "Art. 7 c. 6 DM 37/2008",
@@ -2907,7 +2896,7 @@ class Costruttore:
              "bloccante", "gratuito o piccolo diritto"),
             ("Condominio", "Attestazione sui lavori straordinari deliberati e sul fondo speciale",
              "Amministratore", "Art. 1135 c.c.",
-             "Per le opere di manutenzione straordinaria l'assemblea deve costituire un fondo di importo pari all'opera. Sapere se il fondo esiste e chi lo ha versato dice quale parte della spesa arrivera' all'acquirente.",
+             "Per le opere di manutenzione straordinaria l'assemblea deve costituire un fondo di importo pari all'opera. Sapere se il fondo esiste e chi lo ha versato dice quale parte della spesa arriverà all'acquirente.",
              "importante", "gratuito"),
             ("Condominio", "Documentazione tecnica delle parti comuni",
              "Amministratore", "Norme di settore e regolamenti locali",
@@ -2965,7 +2954,7 @@ class Costruttore:
              "se ricorre", "polizza 0,5-1% del valore"),
             ("Occupazione e tributi", "Se provenienza successoria: successione, accettazione trascritta, voltura",
              "Venditore, notaio", "Artt. 2648 e 2650 c.c.",
-             "Senza accettazione dell'eredita' trascritta la continuità delle trascrizioni si interrompe e il notaio non roga. È un adempimento che il venditore spesso non ha fatto e che richiede tempo.",
+             "Senza accettazione dell'eredità trascritta la continuità delle trascrizioni si interrompe e il notaio non roga. È un adempimento che il venditore spesso non ha fatto e che richiede tempo.",
              "se ricorre", "a carico del venditore"),
             ("Occupazione e tributi", "Rilievo metrico e verifica delle superfici dichiarate",
              "Tecnico incaricato dall'acquirente", "DPR 138/1998, allegato C",
@@ -2981,7 +2970,7 @@ class Costruttore:
              "bloccante", "gratuito"),
             ("Garanzie e dichiarazioni", "Dichiarazione su oneri e diritti di terzi non apparenti",
              "Venditore, in atto e nella proposta", "Art. 1489 c.c.",
-             "È la voce che nessuno chiede e che nessuna visura copre. Servitu' non apparenti, comodati, diritti personali di godimento e oneri reali non si trascrivono e non compaiono da nessuna parte: se non sono dichiarati nel contratto e il compratore non ne aveva conoscenza, si può domandare la risoluzione o la riduzione del prezzo, ma occorre poterlo provare.",
+             "È la voce che nessuno chiede e che nessuna visura copre. Servitù non apparenti, comodati, diritti personali di godimento e oneri reali non si trascrivono e non compaiono da nessuna parte: se non sono dichiarati nel contratto e il compratore non ne aveva conoscenza, si può domandare la risoluzione o la riduzione del prezzo, ma occorre poterlo provare.",
              "bloccante", "gratuito"),
             ("Garanzie e dichiarazioni", "Assenso alla cancellazione dell'ipoteca e verifica dell'avvenuta cancellazione",
              "Banca creditrice, conservatoria", "Art. 2882 c.c., art. 40-bis d.lgs. 385/1993",
@@ -3013,7 +3002,7 @@ class Costruttore:
              "bloccante", "gratuito o vigenza 10 EUR"),
             ("Garanzie e dichiarazioni", "Verifica delle prelazioni legali applicabili",
              "Notaio, Comune, Soprintendenza", "Art. 732 c.c., d.lgs. 42/2004, legge 590/1965",
-             "Coeredi, beni culturali, fondi agricoli confinanti e, per gli immobili urbani non abitativi, il conduttore. Una prelazione non rispettata da' al titolare il riscatto contro l'acquirente, quindi va esclusa per iscritto prima e non spiegata dopo.",
+             "Coeredi, beni culturali, fondi agricoli confinanti e, per gli immobili urbani non abitativi, il conduttore. Una prelazione non rispettata dà al titolare il riscatto contro l'acquirente, quindi va esclusa per iscritto prima e non spiegata dopo.",
              "importante", "compreso nella relazione"),
             ("Garanzie e dichiarazioni", "Dichiarazione in atto su mediazione e modalità di pagamento",
              "Acquirente e venditore, in atto", "Art. 35 c. 22 DL 223/2006",
@@ -3269,7 +3258,7 @@ class Costruttore:
         riga_aliq = r
         r = S.campo(ws, r, "Aliquota sul canone", "=ced_libero", S.PERC, nota="Predefinita alla cedolare secca a canone libero. Si può sovrascrivere con 10% per il concordato o con l'aliquota marginale per il regime ordinario.", input_utente=True)
         self.nome("aliquota_conf", ws, f"B{riga_aliq}")
-        r = S.nota_riga(ws, r, "Tutto il resto arriva dagli altri fogli: tasso e durata dal foglio Mutuo, sfitto, morosità, manutenzione, assicurazione e aliquota IMU dal foglio Locazione, provvigione, notaio e altri costi dal foglio Immobile, soglia di rendimento dal foglio Scenari.")
+        r = S.nota_riga(ws, r, "Tutto il resto arriva dagli altri fogli: tasso e durata dal foglio Mutuo, sfitto, morosità, manutenzione, assicurazione, gestione affidata a terzi, costo del proprio tempo e aliquota IMU dal foglio Locazione, provvigione, notaio e altri costi dal foglio Immobile, soglia di rendimento dal foglio Scenari.")
         r = S.nota_riga(ws, r, "Il regime di acquisto si dichiara per riga, nelle due colonne in coda al foglio Annunci: prima casa e venditore impresa. Le colonne \"Prima casa\" e \"Da impresa\" di questo foglio mostrano il regime che la riga sta effettivamente usando, e sono quelle che le formule delle imposte e dei costi accessori leggono. Lasciare vuota la cella nel registro non è un NO: significa che la riga eredita il regime impostato nel foglio Immobile, quindi un registro compilato senza toccare quelle colonne si comporta esattamente come prima.")
         r = S.nota_riga(ws, r, "Restano globali due assunzioni che il registro non porta: l'opzione prezzo-valore e la qualifica di immobile di lusso, cioè la categoria A/1, A/8 o A/9, entrambe prese dal foglio Immobile. La prima è una scelta che si esercita in atto e che conviene quasi sempre, la seconda riguarda un caso raro: se in lista c'è un immobile di lusso accanto a immobili ordinari, quello va valutato a parte.")
         r = S.nota_riga(ws, r, "Una cosa che il foglio non può controllare per costruzione: l'agevolazione prima casa si usa una volta sola, mentre qui possono esserci più righe che la dichiarano. È corretto così, perché ogni riga è un'alternativa all'altra e non un acquisto che si somma agli altri, ma la lettura giusta della graduatoria è che il bonus andrà a una sola di quelle righe.")
@@ -3324,8 +3313,8 @@ class Costruttore:
             ws.cell(
                 row=r, column=15,
                 value=(
-                    f'=IF({vuoto},"",$H{r}*quota_condominio+$D{r}*manut_pct+assicurazione'
-                    f'+$F{r}*riv_rendita*imu_molt*imu_aliquota+$D{r}*ristrutt_pct/ristrutt_anni)'
+                    f'=IF({vuoto},"",$H{r}*quota_condominio+$D{r}*manut_pct+assicurazione+costo_tempo'
+                    f'+$F{r}*riv_rendita*{moltiplicatore_imu(f"Annunci!$X{s}")}*imu_aliquota+$D{r}*ristrutt_pct/ristrutt_anni+$N{r}*gestione_pct)'
                 ),
             ).number_format = S.EURO
             ws.cell(row=r, column=16, value=f'=IF({vuoto},"",$N{r}-$O{r})').number_format = S.EURO

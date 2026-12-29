@@ -2,6 +2,8 @@
 
 Strumento locale per valutare l'acquisto di un immobile residenziale in Italia, nelle tre destinazioni possibili: abitazione propria, messa a reddito, investimento puro. Produce un workbook Excel di ventun fogli con formule vive, un registro degli immobili in valutazione, una scheda di una pagina da portare in trattativa e una trattazione matematica di trentadue pagine che deriva ogni formula del modello.
 
+Lo stesso modello sta diventando un'applicazione web con accesso riservato, in cui ogni organizzazione vede solo i propri immobili. È scritta e provata in locale e non è ancora in rete.
+
 Nasce da una decisione reale e non da un esercizio, e questo spiega due sue caratteristiche. La prima è che ogni numero porta la fonte e la data di verifica: nessun parametro fiscale entra nel modello senza una fonte citata, e le lacune sono elencate invece di essere taciute. La seconda è che i limiti sono dichiarati nella cella che li produce, non in una nota in fondo: un limite scritto dove il numero si legge è un presidio, mentre un limite scritto in un documento che nessuno apre è un alibi.
 
 Licenza MIT. Le aliquote implementate sono quelle vigenti alla data di revisione dichiarata in `src/immobiliare/parametri.py`, oggi il 28 agosto 2026, e cambiano con ogni legge di bilancio.
@@ -10,8 +12,15 @@ Licenza MIT. Le aliquote implementate sono quelle vigenti alla data di revisione
 
 ## Indice
 
+<!-- sync-readme:toc:start -->
+[A che domande risponde](#a-che-domande-risponde) · [Che cosa produce](#che-cosa-produce) · [L'applicazione web](#lapplicazione-web) · [Installazione](#installazione)
+
+<details>
+<summary>Tutte le sezioni</summary>
+
 - [A che domande risponde](#a-che-domande-risponde)
 - [Che cosa produce](#che-cosa-produce)
+- [L'applicazione web](#lapplicazione-web)
 - [Installazione](#installazione)
 - [Il percorso operativo](#il-percorso-operativo)
 - [I comandi](#i-comandi)
@@ -23,6 +32,9 @@ Licenza MIT. Le aliquote implementate sono quelle vigenti alla data di revisione
 - [Perimetro, e cosa resta fuori](#perimetro-e-cosa-resta-fuori)
 - [Vincoli sui dati](#vincoli-sui-dati)
 - [Limiti dichiarati](#limiti-dichiarati)
+
+</details>
+<!-- sync-readme:toc:end -->
 
 ---
 
@@ -57,6 +69,23 @@ Una pagina PDF con i quattro numeri che servono in agenzia: costo reale, rendime
 ### La trattazione matematica
 
 `docs/matematica/matematica-finanziaria.tex`, trentadue pagine, si compila con gli script del progetto. Formalizza ogni calcolo partendo dalle definizioni, con un capitolo iniziale che spiega la notazione a chi non è abituato alle formule e una lettura a parole di ogni formula, chiusa da un numero concreto. Contiene la tavola che lega ventotto simboli alla cella del workbook e alla funzione Python, il caso di riferimento svolto con ventiquattro valori verificati, e l'elenco dei limiti.
+
+## L'applicazione web
+
+Sta in `app/` e porta il modello nel browser, in sei aree: immobile con le verifiche, costo dell'operazione, finanziamento con simulatore e surroga, messa a reddito con sei regimi a confronto, decisione con scenari e rischio, portafoglio. Il calcolo gira nel browser di chi la usa; il server conserva gli input e non i risultati, che si ricalcolano a ogni lettura.
+
+È scritta in TypeScript, con React per l'interfaccia e un Worker di Cloudflare con database D1 per i dati. Davanti è previsto un controllo di accesso della piattaforma, e dentro ogni organizzazione ci sono tre ruoli: lettore, membro e amministratore. Chi amministra la piattaforma crea le organizzazioni e non ne legge i dati. Il motore TypeScript è un porto di quello Python, che resta il riferimento: un generatore produce i casi con il loro esito, e le prove li ricalcolano.
+
+Al 25 dicembre 2026 non è distribuita. Si esegue sulla propria macchina, senza account, con Node 22.
+
+```
+cd app
+npm ci
+npm test
+npm run costruisci
+```
+
+Per lavorarci con la pagina e il server insieme si legge [`docs/struttura-del-progetto.md`](docs/struttura-del-progetto.md); per metterla in rete, [`docs/messa-in-rete.md`](docs/messa-in-rete.md). Gli immobili passano dal registro locale all'applicazione, e dall'applicazione a un workbook, con i due comandi `app` della tabella più sotto.
 
 ## Installazione
 
@@ -118,7 +147,7 @@ Tutti nella forma `python tools/valuta.py <comando>`, e ognuno accetta `--help`.
 | `annunci elenca` | Il registro. |
 | `annunci confronta` | Graduatoria ordinata per scarto sulla quotazione di zona, con il canone che la zona paga e le bandiere rosse ricavate dalle note. |
 | `annunci mancanti` | Che cosa manca su ogni immobile e che cosa quel dato blocca, con la legenda di come si ottiene. |
-| `annunci aggiungi`, `modifica`, `rimuovi` | Scrittura sul registro, con ventidue campi passabili da opzione. |
+| `annunci aggiungi`, `modifica`, `rimuovi` | Scrittura sul registro, con ventotto campi passabili da opzione; i cinque delle aste si scrivono nel CSV. |
 | `annunci importa` | Struttura il testo di un annuncio con il modello locale, da file o da link. |
 | `annunci omi` | Aggancia a un immobile la quotazione della sua zona. |
 | `comune` | Gli atti IMU e l'imposta di soggiorno di un Comune: costruisce il collegamento agli atti e dice che cosa risulta già letto e se vale ancora per l'anno chiesto. |
@@ -127,36 +156,49 @@ Tutti nella forma `python tools/valuta.py <comando>`, e ognuno accetta `--help`.
 | `tassi` | Tassi correnti sulle nuove erogazioni, la catena che scompone il tasso di un mutuo, il confronto con un preventivo. `--risalita` misura le peggiori risalite storiche dell'Euribor. |
 | `indicatori` | Euro short-term rate e inflazione, per tarare le assunzioni. |
 | `scheda --id ID` | La scheda di trattativa in LaTeX. |
+| `catasto` | Particella, pericolosità, quotazioni e loro andamento, da un servizio esterno con chiave personale. |
+| `visura` | Rendita, categoria e intestatari, da un programma che gira sulla propria macchina con le proprie credenziali. Le cautele stanno in [`docs/catasto-e-visure.md`](docs/catasto-e-visure.md). |
+| `app esporta`, `app workbook` | Dal registro a un file che l'applicazione importa, e da un file dell'applicazione a un workbook riempito. |
 | `llm stato` | Raggiungibilità del modello locale. |
 
 ## Architettura
 
-Python 3.13 con `openpyxl` come unica dipendenza obbligatoria: tutto il resto è libreria standard. La scelta è vincolata dall'obiettivo, cioè uno strumento locale che deve funzionare fra due anni su una macchina qualsiasi senza ricostruire un ambiente. Sono state escluse tre strade che sarebbero state naturali: un'applicazione web, che avrebbe richiesto un processo in esecuzione perdendo la portabilità del file; Pandas, che a questi volumi aggiunge peso di installazione senza dare nulla; un database, che per poche decine di righe destinate anche alla lettura umana è una complicazione, mentre un CSV si apre in Excel, si modifica a mano e si versiona.
+Lo strumento locale è in Python 3.13 con `openpyxl` come unica dipendenza obbligatoria: tutto il resto è libreria standard. La scelta è vincolata dall'obiettivo, cioè un programma che deve funzionare fra due anni su una macchina qualsiasi senza ricostruire un ambiente. Sono state escluse tre strade che sarebbero state naturali: un'interfaccia web al posto del file, che avrebbe richiesto un processo in esecuzione, e che infatti è nata dopo e accanto, con uno scopo proprio; Pandas, che a questi volumi aggiunge peso di installazione senza dare nulla; un database, che per poche decine di righe destinate anche alla lettura umana è una complicazione, mentre un CSV si apre in Excel, si modifica a mano e si versiona.
 
 ```
 src/immobiliare/          la libreria, che si importa e non si esegue
-  parametri.py    (454)   valori normativi in dataclass congelate, ciascuno con la fonte
-  calcoli.py      (858)   il motore: imposte, mutuo, locazione, metriche, inflazione
-  excel_builder.py (3445) il generatore del workbook
-  stile.py        (250)   stili, colori, helper delle celle e dei collegamenti
-  annunci.py      (810)   registro, acquisizione, riversamento nel workbook
-  omi.py          (472)   quotazioni dell'Osservatorio del mercato immobiliare
-  comuni.py       (259)   atti IMU e imposta di soggiorno, per Comune
-  tassi.py        (398)   tassi bancari e serie storiche dalla BCE
-  indicatori.py   (219)   euro short-term rate e prezzi al consumo ISTAT
-  scheda.py       (431)   la scheda di trattativa in LaTeX
-  llm_locale.py   (103)   cliente Ollama, opzionale
+  parametri.py            valori normativi in dataclass congelate, ciascuno con la fonte
+  calcoli.py              il motore: imposte, mutuo, simulatore, surroga, regimi, scenari
+  rischio.py              la simulazione probabilistica su estrazioni date, e il tornado
+  excel_builder.py        il generatore del workbook
+  stile.py                stili, colori, helper delle celle e dei collegamenti
+  verifiche.py            il catalogo delle verifiche pre-acquisto
+  annunci.py              registro, acquisizione, riversamento nel workbook
+  ponte.py                il documento JSON fra registro, applicazione e workbook
+  omi.py                  quotazioni dell'Osservatorio del mercato immobiliare
+  comuni.py               atti IMU e imposta di soggiorno, per Comune
+  zornade.py              particelle, rischio e quotazioni da Zornade, opzionale
+  visura.py               rendita e intestatari da visura-api in locale, opzionale
+  tassi.py                tassi bancari e serie storiche dalla BCE
+  indicatori.py           euro short-term rate e prezzi al consumo ISTAT
+  scheda.py               la scheda di trattativa in LaTeX
+  llm_locale.py           cliente Ollama, opzionale
 
-tools/                    gli eseguibili, che si lanciano
-  valuta.py       (1242)  la riga di comando, unica interfaccia
+tools/                    gli eseguibili, che si lanciano, con l'elenco in tools/README.md
+  valuta.py               la riga di comando
+  genera-motore.py        parametri e casi di riscontro per il motore TypeScript
   verifica-excel.ps1      apre il workbook con Excel e cerca le celle in errore
-  md-unwrap.py            attua la convenzione Markdown del progetto
-  collega-riferimenti.py  converte in collegamenti i nomi di file citati nella prosa
-  fix-accents.py, fix-missing-accents.py, fix-dashes.py   tipografia italiana
 
+app/                      l'applicazione web in TypeScript
+  src/motore/             il porto del motore Python
+  src/condiviso/          le regole che server e browser applicano entrambi
+  src/server/             il Worker: identità, autorizzazione, rotte
+  src/interfaccia/        il guscio
+  src/sezioni/            le sei aree e l'amministrazione
+  migrazioni/, test/      lo schema del database e le prove
 scripts/                  build e setup dell'ambiente LaTeX
-tests/                    settantaquattro test in due file
-docs/                     sedici documenti, con l'indice in docs/README.md
+tests/                    le prove dello strumento locale, in sei file
+docs/                     venti documenti, con l'indice in docs/README.md
 data/                     registro annunci e cache OMI non versionati; il registro
                           delle verifiche comunali sì, perché non ha nulla di privato
 output/                   il workbook e le cartelle per immobile, non versionati
@@ -176,7 +218,7 @@ La ragione comune, distesa in ADR-013 e nella voce 8 dello studio didattico, è 
 
 ## Il modello di calcolo
 
-Il riferimento completo, con la formula e la norma di ogni voce, è in [`docs/guida-tecnica(catena-calcolo-e-normativa).md`](<docs/guida-tecnica(catena-calcolo-e-normativa).md>); le derivazioni in [`docs/matematica/matematica-finanziaria.tex`](docs/matematica/matematica-finanziaria.tex). Qui i punti che caratterizzano il modello.
+Il riferimento completo, con la formula e la norma di ogni voce, è in [`docs/guida-tecnica(catena-calcolo-e-normativa).md`](docs/guida-tecnica%28catena-calcolo-e-normativa%29.md); le derivazioni in [`docs/matematica/matematica-finanziaria.tex`](docs/matematica/matematica-finanziaria.tex). Qui i punti che caratterizzano il modello.
 
 **Le imposte di trasferimento** sono calcolate nei quattro casi, con la base imponibile come funzione a tratti: con l'opzione prezzo-valore la base è il valore catastale e non il prezzo, quindi l'imposta di registro diventa una costante rispetto al prezzo. La conseguenza matematica è che il costo totale è affine nel prezzo, nella forma prezzo per uno più una quota marginale, più una parte fissa, e che l'incidenza percentuale dei costi accessori non è un parametro del modello ma una funzione decrescente del prezzo.
 
@@ -184,7 +226,7 @@ Il riferimento completo, con la formula e la norma di ogni voce, è in [`docs/gu
 
 **L'ammortamento alla francese** ha la rata derivata dall'equivalenza finanziaria e il debito residuo in forma chiusa, risolto come ricorsione affine col metodo del punto fisso. Il simulatore aggiunge rimborsi volontari nelle due modalità di imputazione, che sullo stesso versamento danno risultati molto diversi, e un percorso del tasso a sei gradini.
 
-**Lo scenario di risalita del tasso** non è lasciato all'intuizione. La serie mensile dell'Euribor a tre mesi pubblicata dalla BCE parte dal gennaio 1994, e la peggiore finestra di dodici mesi che contiene è un rialzo di 3,78 punti, fra giugno 2022 e giugno 2023. Chi simula un punto percentuale sta simulando un quinto di quanto è appena successo. La misura è la peggiore finestra di durata fissata e non l'escursione fra massimo e minimo assoluti, che darebbe più di otto punti fra due estremi distanti ventisei anni.
+**Lo scenario di risalita del tasso** non è lasciato all'intuizione. La serie mensile dell'Euribor a tre mesi pubblicata dalla BCE parte dal gennaio 1994, e la peggiore finestra di dodici mesi che contiene è un rialzo di 3,78 punti, fra giugno 2022 e giugno 2023. Chi simula un punto percentuale sta simulando poco più di un quarto di quanto è successo in quei dodici mesi. La misura è la peggiore finestra di durata fissata e non l'escursione fra massimo e minimo assoluti, che darebbe più di otto punti fra due estremi distanti ventisei anni.
 
 **L'effetto dell'inflazione** è scomposto per componente, perché non agisce nello stesso verso su tutte: il debito è nominale e l'inflazione lo erode a favore di chi lo ha contratto, la rata di un fisso si alleggerisce, il canone in cedolare secca non è indicizzabile e perde l'intera inflazione, l'immobile si rivaluta nominalmente e in termini reali solo se supera l'inflazione. Da qui esce una quantificazione che il modello prima non permetteva: la cedolare secca obbliga a rinunciare all'aggiornamento ISTAT del canone, e su venticinque anni quella rinuncia vale più del risparmio d'imposta che l'aveva motivata.
 
@@ -192,7 +234,7 @@ Il riferimento completo, con la formula e la norma di ogni voce, è in [`docs/gu
 
 ## Le fonti dei dati
 
-Settantacinque fonti, ciascuna con l'uso tecnico dichiarato e lo stato di verifica, in [`docs/fonti.md`](docs/fonti.md). Le istituzionali prevalgono sempre sulle divulgative, e nessun parametro del modello poggia su una fonte non verificata.
+Il registro delle fonti è [`docs/fonti.md`](docs/fonti.md), con l'uso tecnico e lo stato di verifica di ciascuna. Le istituzionali prevalgono sempre sulle divulgative, e nessun parametro del modello poggia su una fonte non verificata.
 
 | Fonte | Che cosa fornisce | Come entra |
 |---|---|---|
@@ -218,7 +260,7 @@ Quattro livelli, descritti in [`.claude/context/dev-testing.md`](.claude/context
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\verifica-excel.ps1
 ```
 
-**I test automatici,** settantuno in due file: quarantacinque sul motore di calcolo e sui moduli di dominio, ventisei sulla struttura del workbook e sull'acquisizione.
+**I test automatici,** in sei file: motore di calcolo e moduli di dominio, struttura del workbook e acquisizione, simulazione del rischio, simulatore del mutuo e analisi, servizi catastali, passaggio dei dati con l'applicazione. Una parte congela i numeri che Excel calcola sugli stessi casi, perché le due implementazioni non divergano in silenzio. L'applicazione web ha le proprie prove sotto `app/test/`, che si eseguono con `npm test` da `app/`.
 
 ```
 python -m pytest tests
@@ -232,20 +274,21 @@ Presidiano soprattutto i difetti che non producono errori. Il contratto posizion
 
 ## La documentazione
 
-Quindici documenti sotto `docs/`, organizzati **per tipo di domanda** e non per argomento. L'indice è [`docs/README.md`](docs/README.md), da aprire quando non si sa dove cercare.
+Venti documenti sotto `docs/`, organizzati **per tipo di domanda** e non per argomento. L'indice è [`docs/README.md`](docs/README.md), da aprire quando non si sa dove cercare.
 
 | La domanda | Il documento |
 |---|---|
 | Come si fa? | [`manuale-operativo.md`](docs/manuale-operativo.md) |
 | Come si usa il foglio di calcolo? | [`guida-al-workbook.md`](docs/guida-al-workbook.md) |
 | Come comincio da zero? | [`da-zero.md`](docs/da-zero.md) |
-| Perché quel numero è quel numero? | [`fiscalita-acquisto.md`](docs/fiscalita-acquisto.md), [`fiscalita-locazione.md`](docs/fiscalita-locazione.md), [`due-diligence.md`](docs/due-diligence.md), [`perizia-pre-acquisto.md`](docs/perizia-pre-acquisto.md), [`aste-immobiliari.md`](docs/aste-immobiliari.md), [`comprare-in-piu-persone.md`](docs/comprare-in-piu-persone.md), [`raccolta-annunci.md`](docs/raccolta-annunci.md) |
+| Perché quel numero è quel numero? | [`fiscalita-acquisto.md`](docs/fiscalita-acquisto.md), [`fiscalita-locazione.md`](docs/fiscalita-locazione.md), [`due-diligence.md`](docs/due-diligence.md), [`perizia-pre-acquisto.md`](docs/perizia-pre-acquisto.md), [`aste-immobiliari.md`](docs/aste-immobiliari.md), [`comprare-in-piu-persone.md`](docs/comprare-in-piu-persone.md), [`raccolta-annunci.md`](docs/raccolta-annunci.md), [`catasto-e-visure.md`](docs/catasto-e-visure.md) |
 | Con quale criterio? | [`metodo-e-metriche.md`](docs/metodo-e-metriche.md) |
-| Come è costruito? | [`guida-tecnica(catena-calcolo-e-normativa).md`](<docs/guida-tecnica(catena-calcolo-e-normativa).md>), [`matematica/matematica-finanziaria.tex`](docs/matematica/matematica-finanziaria.tex) |
+| Come è costruito? | [`guida-tecnica(catena-calcolo-e-normativa).md`](docs/guida-tecnica%28catena-calcolo-e-normativa%29.md), [`matematica/matematica-finanziaria.tex`](docs/matematica/matematica-finanziaria.tex) |
+| Come è fatta l'applicazione, e come si mette in rete? | [`struttura-del-progetto.md`](docs/struttura-del-progetto.md), [`architettura-web.md`](docs/architettura-web.md), [`messa-in-rete.md`](docs/messa-in-rete.md), [`wrangler.md`](docs/wrangler.md) |
 | Da dove viene questo dato? | [`fonti.md`](docs/fonti.md) |
 | Come lo apro in Obsidian? | [`vault-obsidian.md`](docs/vault-obsidian.md) |
 
-Sotto `.claude/` vivono la memoria di progetto e le decisioni: `memory/index.md` dà lo stato corrente, `memory/progress.md` è il work-log, `memory/decisions.md` raccoglie venti decisioni con la motivazione di ciascuna. Il pacchetto `context/studio-didattico` racconta in dodici voci perché una scelta è fatta così, ciascuna con l'approfondimento sul codice reale: si legge prima di rifarla diversamente.
+Sotto `.claude/` vivono la memoria di progetto e le decisioni: `memory/index.md` dà lo stato corrente, `memory/progress.md` è il work-log, `memory/decisions.md` raccoglie le decisioni con la motivazione di ciascuna. Lo studio didattico in `context/` racconta perché una scelta è fatta così, ciascuna con l'approfondimento sul codice reale: si legge prima di rifarla diversamente.
 
 ## Perimetro, e cosa resta fuori
 
@@ -257,7 +300,7 @@ Restano fuori per scelta esplicita. **La ristrutturazione come progetto**, con c
 
 Il registro `data/annunci.csv` non è versionato, e la ragione non è tecnica: porta i link agli immobili in trattativa e la colonna del prezzo obiettivo, che è una strategia di acquisto. Non è versionata `_notes/`, che raccoglie documentazione di trattative reali e materiale di terzi. Non è versionato `output/`, che si rigenera da un comando.
 
-Nessun prodotto di questo progetto esce dalla macchina: non pagine ospitate, non documenti su piattaforme di terzi, non caricamenti. Vale anche quando il singolo contenuto sembra innocuo, perché il perimetro è una proprietà del progetto e non del file.
+Il perimetro di ciò che esce dalla macchina è cambiato il 4 settembre 2026, quando il progetto ha deciso di diventare anche un'applicazione web autenticata, con lo scopo di usarlo dal browser e di venderlo a un'agenzia immobiliare. La distinzione che vale da allora è questa: possono stare in rete il modello di calcolo, che è pubblico per costruzione e documentato qui dentro, e i dati che un utente inserisce nel proprio account, protetti da autenticazione e isolati per organizzazione. Non ci vanno, e non ci vanno nemmeno per comodità di prova, il registro degli annunci con i prezzi obiettivo, il materiale sotto `_notes/`, i recapiti di terzi e i documenti di una trattativa reale. Resta esclusa la pubblicazione della documentazione su piattaforme di terzi, che è una scelta separata dal servire un'applicazione. La direzione, le piattaforme misurate e le alternative scartate stanno in [`docs/architettura-web.md`](docs/architettura-web.md). L'esportazione verso l'applicazione segue la stessa regola: dal registro non escono prezzo obiettivo, agenzia, contatto, note e link.
 
 Il prelievo automatico di un annuncio verifica il `robots.txt` prima di ogni richiesta, e quando il portale risponde negando l'accesso non si insiste: si copia il testo a mano. Il modello linguistico che struttura un annuncio è locale, perché il testo di un annuncio dice quali immobili si sta valutando e a che prezzo.
 
@@ -265,6 +308,6 @@ Il prelievo automatico di un annuncio verifica il `robots.txt` prima di ogni ric
 
 Ciascuno compare anche nella cella del foglio che lo produce.
 
-Il tasso interno di rendimento non pesa il rischio e assume il reinvestimento dei flussi allo stesso tasso. La formula della leva vale con costo del debito costante, che in un ammortamento non è. Il prezzo massimo sostenibile è esatto solo sul tratto in cui il costo totale è lineare nel prezzo, e il minimo di legge dell'imposta di registro lo rompe: il foglio affianca al risultato una cella che ricalcola il rendimento a quel prezzo con le formule esatte e mostra lo scarto dalla soglia. Il diagramma a tornado è univariato e non vede le interazioni. La simulazione estrae variabili indipendenti, mentre nella realtà tassi, prezzi, sfitto e morosità si muovono insieme: introdurre una correlazione richiederebbe di stimare una matrice che nessuno ha, e sostituirebbe un'assunzione dichiarata con una nascosta. Il piano del mutuo è tabulato su quarant'anni e può non chiudersi entro la tabella, e il foglio lo dichiara con una riga di esito. Il confronto comprare-affittare assume disciplina perfetta di chi investe la differenza. Lo scarto sulla quotazione di zona collassa un intervallo sulla sua media, e la quotazione OMI non vede stato di conservazione, piano, affaccio né classe energetica. Il modello non prezza il lavoro di gestione oltre al costo figurativo dichiarato.
+Il tasso interno di rendimento non pesa il rischio e assume il reinvestimento dei flussi allo stesso tasso. La formula della leva vale con costo del debito costante, che in un ammortamento non è. Il prezzo massimo sostenibile è esatto solo sul tratto in cui il costo totale è lineare nel prezzo, e il minimo di legge dell'imposta di registro lo rompe: il foglio affianca al risultato una cella che ricalcola il rendimento a quel prezzo con le formule esatte e mostra lo scarto dalla soglia. Il diagramma a tornado è univariato e non vede le interazioni. La simulazione lega le variabili con un solo fattore comune, il cui peso è un'assunzione dichiarata nel foglio e non una stima: una matrice di correlazione vera richiederebbe dati che il progetto non ha. Il piano del mutuo è tabulato su quarant'anni e può non chiudersi entro la tabella, e il foglio lo dichiara con una riga di esito. Il confronto comprare-affittare assume disciplina perfetta di chi investe la differenza. Lo scarto sulla quotazione di zona collassa un intervallo sulla sua media, e la quotazione OMI non vede stato di conservazione, piano, affaccio né classe energetica. Il modello non prezza il lavoro di gestione oltre al costo figurativo dichiarato.
 
 E il limite che li comprende tutti: questo è uno strumento di analisi personale, non una consulenza fiscale, legale o finanziaria. Serve ad arrivare preparati a tre conversazioni, con un notaio, un commercialista e un tecnico abilitato, non a sostituirle.
