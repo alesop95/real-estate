@@ -791,6 +791,38 @@
     "dove": ".claude/templates/anonymization/BONIFICA-STORIA.md, sezione Quando si fa e quando non si fa: gia nel template, con il criterio del luogo e il costo asimmetrico"
   },
   {
+    "progetto": "92ab8dd14a43",
+    "id": "L-026",
+    "commit": "",
+    "data": "2026-12-27",
+    "dove": "coperta da L-032: gancio-globale e chiudi-sessione",
+    "parita": "segreti-prima-del-commit"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-032",
+    "commit": "",
+    "data": "2026-12-27",
+    "dove": ".githooks/pre-commit.d/segreti, gancio-globale, chiudi-sessione e presidio-segreti.py",
+    "parita": "segreti-prima-del-commit"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-033",
+    "commit": "",
+    "data": "2026-12-27",
+    "dove": ".claude/templates/tools/lezioni-template.py",
+    "parita": "strumenti-condivisi"
+  },
+  {
+    "progetto": "92ab8dd14a43",
+    "id": "L-034",
+    "commit": "",
+    "data": "2026-12-27",
+    "dove": ".claude/templates/tools/presidio-segreti.py",
+    "parita": "segreti-prima-del-commit"
+  },
+  {
     "progetto": "941bd9d8c31a",
     "id": "L-001",
     "commit": "",
@@ -1045,6 +1077,78 @@
     "data": "2026-12-21",
     "dove": ".claude/templates/tools/pulisci-scratchpad.py",
     "parita": "scratchpad"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-033",
+    "commit": "",
+    "data": "2026-12-22",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-034",
+    "commit": "",
+    "data": "2026-12-23",
+    "dove": ".claude/skills/prove-che-misurano/FONTI-E-ARTEFATTI.md",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-035",
+    "commit": "",
+    "data": "2026-12-23",
+    "dove": ".claude/templates/operations-log/README.md",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-036",
+    "commit": "",
+    "data": "2026-12-23",
+    "dove": ".claude/templates/craft-apps/README.md",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-037",
+    "commit": "",
+    "data": "2026-12-23",
+    "dove": ".claude/templates/tools/allinea-dal-template.py",
+    "parita": "passata"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-038",
+    "commit": "",
+    "data": "2026-12-23",
+    "dove": ".claude/templates/tools/README.md",
+    "parita": "istruzioni"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-039",
+    "commit": "",
+    "data": "2026-12-23",
+    "dove": ".claude/templates/memoria-di-progetto/tools/lint-memoria.py",
+    "parita": "strumenti-condivisi"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-040",
+    "commit": "",
+    "data": "2026-12-23",
+    "dove": ".claude/templates/tools/README.md; .claude/templates/anonymization/tools/Test-Anonymization.py",
+    "parita": "passata"
+  },
+  {
+    "progetto": "941bd9d8c31a",
+    "id": "L-041",
+    "commit": "",
+    "data": "2026-12-23",
+    "dove": ".claude/templates/tools/README.md",
+    "parita": "istruzioni"
   },
   {
     "progetto": "9546cca6109b",

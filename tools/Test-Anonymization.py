@@ -570,7 +570,7 @@ def autotest():
         ("vedi " + utenti + "/utente/Documents/a.txt", True, "cartella di macOS in una frase"),
         ("app.get('" + casa + "')", False, "rotta /home senza nome"),
         ('src="' + casa + '/hero.jpg"', False, "immagine servita sotto /home"),
-        ("http://esempio.it" + casa + "/a/b", False, "rotta dentro un indirizzo"),
+        ("http://example.invalid" + casa + "/a/b", False, "rotta dentro un indirizzo"),
         ("app" + casa + "/views/x", False, "cartella home relativa"),
     ]
     for testo, atteso, nome in casi_percorso:

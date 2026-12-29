@@ -2,6 +2,18 @@
 
 > Append-only, in ordine cronologico inverso. Ogni voce riporta data, file toccati, motivo.
 
+## 2026-12-27, strumenti di progetto portati alla versione nuova
+
+Gli strumenti di progetto sono passati alla versione registrata in `.claude/allineamento-template.json`. Il cambiamento che si nota è nella chiusura e nel commit: se manca il controllo di password e chiavi, oppure `gitleaks`, il commit si ferma invece di proseguire senza dirlo. Provato su una copia: un file pulito passa, una chiave finta ferma il commit.
+
+I file portati coincidono con quelli del commit a monte. Fanno eccezione i due generati sotto `.codex/`, che lo strumento aveva scritto con una versione non ancora committata del generatore: sono stati rigenerati con la copia del progetto e non cambiano.
+
+**Didattica:** nessuna, sono strumenti di progetto e non codice del prodotto. studio-didattico-master.md: verificata, nessun cambio
+
+Le altre schede che coprono questi file non ne parlano: current-work.md: verificata, nessun cambio. STACK.md: verificata, nessun cambio.
+
+File toccati: `tools/`, `.claude/context/deployment.md`, `.githooks/pre-commit.d/segreti`, `.claude/templates/`, `.claude/skills/prove-che-misurano/`, `.claude/allineamento-template.json`, `.claude/memory/index.md`. **Template:** nessuna
+
 ## 2026-12-27, scelto l'accesso di Cloudflare con il metodo di pagamento
 
 Il proprietario ha scelto la prima delle due strade, registrata in ADR-036, e i documenti che davano la questione aperta sono stati aggiornati. Su questa postazione wrangler non è autenticato, perché il token del passo 2 è rimasto sull'altra macchina: l'accesso va ripetuto prima del passo 3. A fine giornata non era ancora fatto e su Cloudflare non esiste niente.

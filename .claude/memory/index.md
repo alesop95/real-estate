@@ -6,12 +6,12 @@
 
 ```
 Branch attivo:         web-allineamento-catasto
-Commit di riferimento: 2449d8c
+Commit di riferimento: c17483b
 Data snapshot:         2026-12-27
 Albero autorevole:     unico
 ```
 
-Aggiornato il 27 dicembre 2026. Il lavoro è sul branch `web-allineamento-catasto`, aperto da `web`. Il lavoro fatto dal 25 dicembre è in sette commit, da `991028f` a `2449d8c`, pubblicati il 27 dicembre, e sull'ultimo le verifiche di GitHub sono passate tutte, prove Python su Linux comprese; la [richiesta di unione verso `main`](https://github.com/alesop95/real-estate/pull/1) è aperta e si fonde al passo 9 della messa in rete, perché la fusione avvia la distribuzione, che senza l'identificativo del database e senza il token fra i segreti del repository fallisce.
+Aggiornato il 27 dicembre 2026. Il lavoro è sul branch `web-allineamento-catasto`, aperto da `web`. Il lavoro fatto dal 25 dicembre è in otto commit, da `991028f` a `c17483b`, pubblicati il 27 dicembre, e su `2449d8c` le verifiche di GitHub sono passate tutte, prove Python su Linux comprese; la [richiesta di unione verso `main`](https://github.com/alesop95/real-estate/pull/1) è aperta e si fonde al passo 9 della messa in rete, perché la fusione avvia la distribuzione, che senza l'identificativo del database e senza il token fra i segreti del repository fallisce.
 
 Lo strumento locale è completo. Genera un workbook di ventun fogli con formule vive, e dal 25 dicembre ha tre comandi in più: `catasto` e `visura` per i dati di due servizi esterni facoltativi, `app` per scambiare gli immobili con l'applicazione. La revisione fiscale è quella del 28 agosto 2026, con le risalite dell'Euribor verificate il primo settembre.
 

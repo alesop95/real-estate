@@ -36,6 +36,10 @@ Il contenuto di quegli strumenti dice che cosa si può chiedere. EffectCraft esp
 
 Per le nove applicazioni non installate qui, la lettura dei sorgenti dice che tutte hanno il sottocomando `mcp` e un canale `--control`, con un vocabolario di strumenti che però non è uniforme. Sei applicazioni, fra cui le tre installate, condividono un nucleo di cinque strumenti dai nomi uguali; le altre usano nomi propri, per esempio `execute` e `inspect_document` invece di `command_run` e `doc_inspect`. Chi scrive un'automazione che attraversi due applicazioni non può quindi presumere un'interfaccia comune, e conviene che la scopra con lo strumento di elenco invece che darla per nota.
 
+### Verificare il passaggio dai solidi alle scene 3D
+
+Per un lavoro che usa CAD e scene, scegliere l'applicazione per il formato da mantenere. Rileggere lo STEP con il secondo motore e confrontare corpi e quote con il riferimento; nell'esportazione della mesh verificare separatamente unità e orientamento. SolidCraft è un'applicazione CAD parametrica indipendente distribuita anche dal launcher ArtCraft. Prima di configurare un collegamento MCP persistente, provare inizializzazione e scoperta su stdio nella cartella consentita. Misurare strumenti e byte della risposta separatamente dai token del client. In MS-429 del progetto monitor SolidCraft 0.67.1 ha riletto due STEP da otto solidi, e il catalogo locale contava dieci strumenti. Stato Linux e passaggio a Blender restavano da verificare.
+
 ## Il costo di contesto è la prima decisione di progetto
 
 Il numero di PdfCraft merita di essere guardato per quello che è. Un solo server collegato in modo completo porta in ogni sessione, prima che l'utente abbia scritto qualcosa, più o meno il contesto che costerebbe leggere trenta file di codice. Collegati tutti e tre quelli installati qui in modo completo, il conto arriva a circa 45 000 token. Collegate ipoteticamente tutte e dodici, si supererebbero i centomila, cioè quasi il limite oltre il quale la regola `token-economy.md` segnala che la qualità delle risposte degrada per accumulo di rumore.

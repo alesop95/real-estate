@@ -35,6 +35,8 @@ Chi preferisce un ambiente isolato usi `pyproject.toml`, che dichiara la stessa 
 
 ## Ambiente di verifica
 
+Per committare serve `gitleaks` 8.19 o superiore, che cerca password e chiavi nei file in stage: su Windows si installa con `winget install Gitleaks.Gitleaks`, poi si riapre il terminale. Dal 27 dicembre 2026 `chiudi` e il passo `segreti` in `.githooks/` fermano il commit se il programma, Python o lo strumento mancano, perché un controllo che non ha potuto guardare non è un controllo superato.
+
 La verifica del workbook richiede Excel installato, perché usa l'automazione COM per aprire il file e forzare il ricalcolo. È un requisito di sviluppo, non d'uso: il workbook si apre anche con LibreOffice o Google Sheets, dove però la validazione a tendina e la formattazione condizionale possono rendere in modo diverso e la verifica automatica non è disponibile.
 
 ```

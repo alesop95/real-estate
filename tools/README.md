@@ -6,11 +6,11 @@ Tutti si lanciano dalla radice con `python tools/<nome>`. Dove la colonna dice c
 
 | Strumento | Che cosa controlla | Riscrive | Configurazione |
 |---|---|---|---|
-| `chiudi-sessione.ps1`, `chiudi-sessione.sh` | esegue insieme i controlli qui sotto; con `-SoloControlli` si ferma lì, senza esegue commit, push e pulizia della sessione | sì, senza `-SoloControlli` | `controlli-progetto.txt` |
+| `chiudi-sessione.ps1`, `chiudi-sessione.sh` | esegue insieme i controlli qui sotto; con `-SoloControlli` si ferma lì, senza quell'opzione esegue commit, push e pulizia della sessione | sì, senza `-SoloControlli` | `controlli-progetto.txt` |
 | `Test-Anonymization.py` | dati di terzi e importi di trattativa nei file pubblicabili | no | `_notes/.anonymization-patterns.json`, privato |
 | `guardia-pubblicazione.py` | cartelle private ignorate da git, documenti impaginati tracciati per errore | no | nessuna |
 | `check-visibilita.py` | la visibilità dichiarata nel `CLAUDE.md` contro quella osservata | no | nessuna |
-| `presidio-segreti.py` | chiavi e token nei file in stage, con gitleaks | no | nessuna |
+| `presidio-segreti.py` | chiavi e token nei file in stage, con gitleaks; se gitleaks manca il commit si ferma | no | nessuna |
 | `check-eol.py` | fini riga miste nello stesso file | no | nessuna |
 | `md-unwrap.py` | paragrafi Markdown spezzati su più righe | sì | nessuna |
 | `fix-accents.py`, `fix-missing-accents.py` | accenti scritti con l'apostrofo o mancanti | sì | `accents-exclude.txt` |
